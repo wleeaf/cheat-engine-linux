@@ -63,6 +63,8 @@ class StructureDissector;
 class AgentPanel;
 class ChangeAddressDialog;
 class ScriptEditor;
+class UpdateChecker;
+struct ReleaseInfo;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -162,8 +164,12 @@ private:
     bool releaseTargetUsersOnce(bool force);
     bool scanInProgress_ = false;   // a scan worker is using process_
     QAction* pauseAction_ = nullptr;   // Process > Pause the process
-    QPointer<ce::gui::ChangeAddressDialog> openAddressDialog_;
-    QHash<int, QPointer<ScriptEditor>> scriptEditors_;   // record id -> its open script editor   // reads process_ while open
+    QPointer<ce::gui::ChangeAddressDialog> openAddressDialog_;   // reads process_ while open
+    QHash<int, QPointer<ScriptEditor>> scriptEditors_;   // record id -> its open script editor
+    UpdateChecker* updateChecker_ = nullptr;
+    QPointer<QPushButton> updateNotice_;                 // status bar "update available" button
+    void checkForUpdates();
+    void showUpdateDialog(const ReleaseInfo& release);
     void trackTargetWindow(QWidget* window) { targetWindows_.push_back(window); }
     std::vector<QPointer<ScriptEditor>> unboundEditors_;   // opened before any target
     std::vector<QPointer<QWidget>> targetWindows_;

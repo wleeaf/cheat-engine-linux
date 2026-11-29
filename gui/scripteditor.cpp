@@ -1,3 +1,4 @@
+#include "gui/icons.hpp"
 #include "gui/scripteditor.hpp"
 #include "gui/code_editor.hpp"
 #include "gui/autoasmoperation.hpp"
@@ -149,32 +150,32 @@ ScriptEditor::ScriptEditor(ProcessHandle* proc, AutoAssembler* autoAsm, QWidget*
     defaultDescription_ = tr("Auto Assembler script");
 
     setWindowTitle(tr("Auto Assembler"));
-    resize(860, 600);   // wide enough for the whole toolbar, Templates included
+    resize(1040, 620);   // wide enough for the whole toolbar, Templates included
 
     // Toolbar
     auto* toolbar = new QToolBar;
     toolbar->setMovable(false);
-    executeBtn_ = new QAction(tr("Execute"), this);
+    executeBtn_ = new QAction(icon(IconId::Run, IconTone::OnAccent), tr("Execute"), this);
     executeBtn_->setEnabled(proc_ && autoAsm_);
     executeBtn_->setObjectName("primaryButton");
     executeBtn_->setToolTip(tr("Enable the script in the selected process"));
     connect(executeBtn_, &QAction::triggered, this, &ScriptEditor::onExecute);
 
-    disableBtn_ = new QAction(tr("Disable"), this);
+    disableBtn_ = new QAction(icon(IconId::Stop), tr("Disable"), this);
     disableBtn_->setEnabled(false);
     connect(disableBtn_, &QAction::triggered, this, &ScriptEditor::onDisable);
 
-    auto* checkBtn = new QAction(tr("Syntax Check"), this);
+    auto* checkBtn = new QAction(icon(IconId::Check), tr("Syntax Check"), this);
     connect(checkBtn, &QAction::triggered, this, &ScriptEditor::onCheck);
 
-    auto* addTableBtn = new QAction(tr("Add to Cheat Table"), this);
+    auto* addTableBtn = new QAction(icon(IconId::AddAddress), tr("Add to Cheat Table"), this);
     addTableBtn_ = addTableBtn;
     addTableBtn_->setEnabled(false);
     addTableBtn->setToolTip(tr("Save this script as a cheat-table entry whose checkbox "
                             "enables/disables it."));
     connect(addTableBtn, &QAction::triggered, this, &ScriptEditor::onAddToTable);
 
-    auto* loadBtn = new QAction(tr("Load"), this);
+    auto* loadBtn = new QAction(icon(IconId::Open), tr("Load"), this);
     connect(loadBtn, &QAction::triggered, this, [this]() {
         QPointer<ScriptEditor> self(this);
         auto path = QFileDialog::getOpenFileName(this, tr("Load Script"), "", tr("CE Scripts (*.cea *.CEA *.asm);;All Files (*)"));
@@ -185,7 +186,7 @@ ScriptEditor::ScriptEditor(ProcessHandle* proc, AutoAssembler* autoAsm, QWidget*
         } else QMessageBox::warning(this, tr("Load failed"), f.errorString());
     });
 
-    auto* saveBtn = new QAction(tr("Save"), this);
+    auto* saveBtn = new QAction(icon(IconId::Save), tr("Save"), this);
     connect(saveBtn, &QAction::triggered, this, [this]() {
         QPointer<ScriptEditor> self(this);
         auto path = QFileDialog::getSaveFileName(this, tr("Save Script"), "", tr("CE Scripts (*.cea *.CEA);;All Files (*)"));
@@ -207,7 +208,10 @@ ScriptEditor::ScriptEditor(ProcessHandle* proc, AutoAssembler* autoAsm, QWidget*
     toolbar->addAction(saveBtn);
     toolbar->addSeparator();
 
-    toolbar->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    toolbar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    // Icons beside the labels; small icons and padding keep the row on screen.
+    toolbar->setIconSize(QSize(16, 16));
+    toolbar->setStyleSheet(QStringLiteral("QToolButton { padding: 4px 7px; }"));
     toolbar->widgetForAction(executeBtn_)->setObjectName("primaryButton");
     executeBtn_->setShortcut(QKeySequence("Ctrl+Return"));
     addAction(executeBtn_);
@@ -251,7 +255,7 @@ ScriptEditor::ScriptEditor(ProcessHandle* proc, AutoAssembler* autoAsm, QWidget*
             editor_->insertPlainText(body);
         });
     }
-    auto* templateAction = toolbar->addAction(tr("Templates"));
+    auto* templateAction = toolbar->addAction(icon(IconId::Template), tr("Templates"));
     templateAction->setMenu(templateMenu);
     templateAction->setToolTip(tr("Generate a template for the selected instruction (Ctrl+I)"));
     if (auto* button = qobject_cast<QToolButton*>(toolbar->widgetForAction(templateAction)))

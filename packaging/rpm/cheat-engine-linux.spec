@@ -170,7 +170,8 @@ fi
 # The bundled Keystone runtime library (its soname).
 %{_libdir}/libkeystone.so.*
 %{_datadir}/applications/cheatengine.desktop
-%{_datadir}/icons/hicolor/128x128/apps/cheatengine.png
+%{_datadir}/icons/hicolor/*/apps/cheatengine.png
+%{_datadir}/icons/hicolor/scalable/apps/cheatengine.svg
 %{_datadir}/metainfo/io.github.wleeaf.CheatEngineLinux.metainfo.xml
 %{_datadir}/mime/packages/cheat-engine-linux.mime.xml
 %doc %{_datadir}/doc/cheat-engine-linux

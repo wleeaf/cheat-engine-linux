@@ -103,31 +103,11 @@ int main(int argc, char* argv[]) {
     // the built-in resources; see gui/i18n.cpp.
     ce::gui::installTranslators(app);
 
-    // Set application icon — resolve exe path via /proc/self/exe
+    // The application icon at every size it is drawn at, so a 16 px title bar
+    // or taskbar uses the simplified small artwork instead of a shrunk large one.
     QIcon appIcon;
-    char exeBuf[4096];
-    ssize_t exeLen = readlink("/proc/self/exe", exeBuf, sizeof(exeBuf) - 1);
-    if (exeLen > 0) {
-        exeBuf[exeLen] = 0;
-        auto exeDir = QFileInfo(exeBuf).absolutePath();
-        QStringList iconPaths = {
-            exeDir + "/cheatengine.png",
-            exeDir + "/../packaging/cheatengine.png",
-        };
-        for (auto& p : iconPaths) {
-            QPixmap pm(p);
-            if (!pm.isNull()) {
-                appIcon = QIcon(pm);
-                break;
-            }
-        }
-    }
-
-    // Fallback to embedded resource
-    if (appIcon.isNull()) {
-        QPixmap pm(":/icon.png");
-        if (!pm.isNull()) appIcon = QIcon(pm);
-    }
+    for (int size : {16, 24, 32, 48, 64, 128, 256})
+        appIcon.addFile(QStringLiteral(":/icons/cheatengine-%1.png").arg(size), QSize(size, size));
 
     app.setWindowIcon(appIcon);
 

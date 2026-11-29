@@ -1,6 +1,7 @@
 /// Settings dialog. All values persist via QSettings; runtime consumers read them
 /// lazily, and an absent key falls back to the same defaults seen here.
 
+#include "gui/updater.hpp"
 #include "gui/settingsdialog.hpp"
 #include "gui/theme.hpp"
 #include <QVBoxLayout>
@@ -340,7 +341,7 @@ QWidget* SettingsDialog::buildHotkeysPage() {
 QWidget* SettingsDialog::buildNetworkPage() {
     auto* w = new QWidget;
     auto* form = makePage(w, tr("Network"),
-        tr("The ceserver that File > Connect to ceserver offers by default."));
+        tr("The ceserver that File > Connect to ceserver offers by default, and update checks."));
     QSettings s;
     ceserverHostEdit_ = sized(new QLineEdit(s.value(NET_CESERVER_HOST_KEY, "127.0.0.1").toString()));
     ceserverHostEdit_->setPlaceholderText(tr("host name or IP address"));
@@ -350,6 +351,13 @@ QWidget* SettingsDialog::buildNetworkPage() {
     ceserverPortSpin_->setGroupSeparatorShown(false);
     ceserverPortSpin_->setValue(s.value(NET_CESERVER_PORT_KEY, 52736).toInt());
     form->addRow(tr("ceserver port:"), ceserverPortSpin_);
+    updateCheck_ = new QCheckBox(tr("Check for updates automatically"));
+    updateCheck_->setChecked(automaticUpdateChecksEnabled());
+    updateCheck_->setEnabled(automaticUpdateChecksAllowed());
+    form->addRow(tr("Updates:"), updateCheck_);
+    form->addRow("", hint(tr("At most once a day, Cheat Engine asks GitHub for the latest release "
+                             "and shows a button when there is a newer one. Help > Check for Updates "
+                             "asks at any time.")));
     return w;
 }
 
@@ -514,6 +522,7 @@ void SettingsDialog::onApply() {
 
     s.setValue(NET_CESERVER_HOST_KEY, ceserverHostEdit_->text().trimmed());
     s.setValue(NET_CESERVER_PORT_KEY, ceserverPortSpin_->value());
+    if (updateCheck_->isEnabled()) setAutomaticUpdateChecksEnabled(updateCheck_->isChecked());
 
     // Read the key before showAgentProvider, which clears the field.
     const QString key = agentKeyEdit_->text().trimmed();

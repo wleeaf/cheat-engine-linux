@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#141a5e"/>
+      <stop offset="0.5" stop-color="#2a4fd6"/>
+      <stop offset="1" stop-color="#0fb5d8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.584" cy="0.416" r="0.22">
+      <stop offset="0" stop-color="#7ff0ff" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#7ff0ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cell" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#a8f1ff"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#06103f" flood-opacity="0.45"/>
+    </filter>
+    <clipPath id="sq"><rect x="16" y="16" width="480" height="480" rx="112"/></clipPath>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/>
+  <g clip-path="url(#sq)">
+    <rect x="92.0" y="92.0" width="70.0" height="70.0" rx="16" fill="#cfe9ff" fill-opacity="0.09"/><rect x="178.0" y="92.0" width="70.0" height="70.0" rx="16" fill="#cfe9ff" fill-opacity="0.14"/><rect x="264.0" y="92.0" width="70.0" height="70.0" rx="16" fill="#cfe9ff" fill-opacity="0.19"/><rect x="350.0" y="92.0" width="70.0" height="70.0" rx="16" fill="#cfe9ff" fill-opacity="0.14"/><rect x="92.0" y="178.0" width="70.0" height="70.0" rx="16" fill="#cfe9ff" fill-opacity="0.14"/><rect x="178.0" y="178.0" width="70.0" height="70.0" rx="16" fill="#cfe9ff" fill-opacity="0.19"/><rect x="350.0" y="178.0" width="70.0" height="70.0" rx="16" fill="#cfe9ff" fill-opacity="0.19"/><rect x="92.0" y="264.0" width="70.0" height="70.0" rx="16" fill="#cfe9ff" fill-opacity="0.09"/><rect x="178.0" y="264.0" width="70.0" height="70.0" rx="16" fill="#cfe9ff" fill-opacity="0.14"/><rect x="264.0" y="264.0" width="70.0" height="70.0" rx="16" fill="#cfe9ff" fill-opacity="0.19"/><rect x="350.0" y="264.0" width="70.0" height="70.0" rx="16" fill="#cfe9ff" fill-opacity="0.14"/><rect x="92.0" y="350.0" width="70.0" height="70.0" rx="16" fill="#cfe9ff" fill-opacity="0.07"/><rect x="178.0" y="350.0" width="70.0" height="70.0" rx="16" fill="#cfe9ff" fill-opacity="0.09"/><rect x="264.0" y="350.0" width="70.0" height="70.0" rx="16" fill="#cfe9ff" fill-opacity="0.14"/><rect x="350.0" y="350.0" width="70.0" height="70.0" rx="16" fill="#cfe9ff" fill-opacity="0.09"/>
+    <rect x="0" y="0" width="512" height="512" fill="url(#glow)"/>
+    <rect x="16" y="16" width="480" height="480" fill="url(#sheen)"/>
+  </g>
+  <rect x="16.5" y="16.5" width="479" height="479" rx="111.5" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="3"/>
+  <g filter="url(#shadow)">
+    <rect x="264.0" y="178.0" width="70.0" height="70.0" rx="16" fill="url(#cell)"/>
+    <g fill="none" stroke="#ffffff" stroke-linecap="round">
+    <circle cx="299.0" cy="213.0" r="68.6" stroke-width="22"/>
+    <line x1="299.0" y1="110.4" x2="299.0" y2="168.4" stroke-width="22"/>
+    <line x1="299.0" y1="257.6" x2="299.0" y2="315.6" stroke-width="22"/>
+    <line x1="196.4" y1="213.0" x2="254.4" y2="213.0" stroke-width="22"/>
+    <line x1="343.6" y1="213.0" x2="401.6" y2="213.0" stroke-width="22"/>
+    </g>
+  </g>
+</svg>

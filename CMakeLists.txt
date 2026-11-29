@@ -19,6 +19,9 @@ if(CECORE_SANITIZE)
     message(STATUS "Sanitizers: ASan + UBSan enabled")
 endif()
 option(CECORE_TSAN "Build with ThreadSanitizer (data races)" OFF)
+# Distribution packages that update through their package manager can turn the
+# GUI's daily background update check off (Help > Check for Updates stays).
+option(CECORE_UPDATE_CHECK "Check GitHub for a newer release in the background (GUI)" ON)
 if(CECORE_TSAN)
     if(CECORE_SANITIZE)
         message(FATAL_ERROR "CECORE_TSAN cannot be combined with CECORE_SANITIZE")
@@ -435,6 +438,8 @@ if(Qt6_FOUND)
         gui/resources.qrc
         gui/main.cpp
         gui/theme.cpp
+        gui/icons.cpp
+        gui/updater.cpp
         gui/i18n.cpp
         gui/mainwindow.cpp
         gui/mainwindow_menus.cpp
@@ -497,6 +502,9 @@ if(Qt6_FOUND)
     )
     target_include_directories(cheatengine PRIVATE ${LUA_DIR})
     target_link_libraries(cheatengine PRIVATE cecore md4c Qt6::Widgets Qt6::Network Qt6::DBus)
+    if(NOT CECORE_UPDATE_CHECK)
+        target_compile_definitions(cheatengine PRIVATE CECORE_NO_UPDATE_CHECK)
+    endif()
     # Global hotkeys need X11 (XGrabKey). Optional: without it, hotkeys fall back
     # to Qt::ApplicationShortcut (only active when a cheatengine window is focused).
     find_package(X11)
@@ -568,6 +576,7 @@ if(Qt6_FOUND)
             gui/exceptionlists.cpp
             gui/changeregisters.cpp
             gui/memorybrowser.cpp      # current-instruction highlight is verified here
+            gui/icons.cpp
             gui/memviewpreferences.cpp # (memorybrowser dependency)
             gui/theme.cpp   # debuggerwindow now uses ce::gui::editorPalette()
         )
@@ -607,6 +616,7 @@ if(Qt6_FOUND)
         qt_add_executable(gui_hexview_smoke
             test/gui_hexview_smoke.cpp
             gui/memorybrowser.cpp
+            gui/icons.cpp
             gui/memviewpreferences.cpp
             gui/theme.cpp
         )
@@ -617,6 +627,7 @@ if(Qt6_FOUND)
         qt_add_executable(gui_disasm_smoke
             test/gui_disasm_smoke.cpp
             gui/memorybrowser.cpp
+            gui/icons.cpp
             gui/memviewpreferences.cpp
             gui/theme.cpp
         )
@@ -650,6 +661,7 @@ if(Qt6_FOUND)
         qt_add_executable(gui_search_smoke
             test/gui_search_smoke.cpp
             gui/memorybrowser.cpp
+            gui/icons.cpp
             gui/memviewpreferences.cpp
             gui/theme.cpp
         )
@@ -673,6 +685,16 @@ if(Qt6_FOUND)
         target_include_directories(gui_theme_smoke PRIVATE ${CMAKE_SOURCE_DIR})
         target_link_libraries(gui_theme_smoke PRIVATE Qt6::Widgets)
 
+        # Offscreen smoke test for the icon set: every glyph draws at each size
+        # and follows the theme. `gui_icons_smoke --shot sheet.png` saves them all.
+        qt_add_executable(gui_icons_smoke
+            test/gui_icons_smoke.cpp
+            gui/icons.cpp
+            gui/theme.cpp
+        )
+        target_include_directories(gui_icons_smoke PRIVATE ${CMAKE_SOURCE_DIR})
+        target_link_libraries(gui_icons_smoke PRIVATE Qt6::Widgets)
+
         # Offscreen smoke test for the Help windows: renders the shipped
         # Markdown and checks that Qt's importer no longer drops the blocks
         # after README.md's <img>. `gui_help_smoke --shot out.png` also saves
@@ -694,6 +716,7 @@ if(Qt6_FOUND)
         qt_add_executable(gui_browser_shot
             test/gui_browser_shot.cpp
             gui/memorybrowser.cpp
+            gui/icons.cpp
             gui/memviewpreferences.cpp
             gui/theme.cpp
         )
@@ -713,6 +736,7 @@ if(Qt6_FOUND)
         qt_add_executable(gui_script_shot
             test/gui_script_shot.cpp
             gui/scripteditor.cpp
+            gui/icons.cpp
             gui/theme.cpp
         )
         target_include_directories(gui_script_shot PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
@@ -992,8 +1016,15 @@ if(TARGET cheatengine)
     install(TARGETS cheatengine cetutorial cegtutorial RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     install(FILES packaging/cheatengine.desktop
             DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-    install(FILES packaging/cheatengine.png   # a 128x128 image
-            DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/128x128/apps)
+    # The application icon: the simplified artwork for the small sizes, the
+    # full one above, and the SVG for any other size.
+    foreach(size 16 24 32 48 64 128 256 512)
+        install(FILES packaging/icons/cheatengine-${size}.png
+                DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps
+                RENAME cheatengine.png)
+    endforeach()
+    install(FILES packaging/icons/cheatengine.svg
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
     install(FILES packaging/io.github.wleeaf.CheatEngineLinux.metainfo.xml
             DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
     install(FILES packaging/cheat-engine-linux.mime.xml

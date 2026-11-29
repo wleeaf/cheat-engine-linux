@@ -15,6 +15,24 @@ reimplementation of Cheat Engine).
 
 ## Unreleased
 
+### New icon, icons throughout, and updates
+
+- A new application icon, drawn for this project: a memory grid with the
+  found value locked in a target reticle, with simplified artwork for the
+  16 to 32 pixel sizes and an SVG for the rest. It replaces Cheat Engine's
+  Windows logo.
+- Icons for the main window's buttons, the Memory Viewer's navigation and
+  debug toolbars, the Auto Assembler's toolbar and the main menus. They are
+  drawn as vectors, sharp at any scale, and recolour with the light and dark
+  themes.
+- Update checks: at most once a day Cheat Engine asks GitHub for the latest
+  release and, when there is a newer one, shows a button in the status bar
+  with what's new. The AppImage updates itself in place (the download is
+  checked against the release's SHA-256 sum first) and restarts; a .deb,
+  .rpm or source install gets the download page. Help > Check for Updates
+  asks at any time, Settings > Network turns the daily check off, as does
+  `CE_NO_UPDATE_CHECK=1` or building with `-DCECORE_UPDATE_CHECK=OFF`.
+
 ### Editing and other interface fixes
 
 - Cheat table: double-click a cell to change it. Type opens a list of every

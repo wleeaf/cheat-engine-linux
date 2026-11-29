@@ -3,6 +3,8 @@
 #include "core/target_capabilities.hpp"
 #include "arch/target_arch.hpp"
 #include <csignal>
+#include "gui/updater.hpp"
+#include "gui/icons.hpp"
 #include "gui/mainwindow.hpp"
 #include "gui/code_editor.hpp"
 #include "core/local_target.hpp"
@@ -384,11 +386,11 @@ void MainWindow::setupUi() {
     addressListView_->setMinimumHeight(140);
 
     auto* bottomBar = new QHBoxLayout;
-    auto* advBtn = new QPushButton(tr("Advanced Options"));
+    auto* advBtn = new QPushButton(icon(IconId::Settings), tr("Advanced Options"));
     // CE "Advanced Options" = the Code list (AdvancedOptionsUnit): a persistent
     // list of code addresses from find-what-writes, with disassemble/NOP/restore.
     connect(advBtn, &QPushButton::clicked, this, &MainWindow::showAdvancedOptions);
-    auto* extrasBtn = new QPushButton(tr("Table Extras"));
+    auto* extrasBtn = new QPushButton(icon(IconId::Extras), tr("Table Extras"));
     // CE "Table Extras" opens the table notes (Comments) — a free-text memo saved
     // with the table. (Save/Load now live in the File menu.)
     connect(extrasBtn, &QPushButton::clicked, this, &MainWindow::showComments);
@@ -416,33 +418,16 @@ void MainWindow::buildProcessBar(UiParts& parts) {
     // Remove the default button padding so the icon fills the button instead of
     // being clipped by the frame.
     openBtn->setStyleSheet("QPushButton { padding: 0px; }");
-    // Prefer the bundled app icon; if it isn't available, draw a crosshair
-    // target (thematic for a scanner) instead of falling back to plain text.
-    // A crisp, purpose-drawn "find process" magnifying glass (drawn at 4x and
-    // downscaled) rather than the scaled app logo, so it reads cleanly at button
-    // size. The accent blue is legible on both the light and dark process bar.
-    QPixmap btnIcon(88, 88);
-    btnIcon.setDevicePixelRatio(1.0);
-    btnIcon.fill(Qt::transparent);
-    {
-        QPainter p(&btnIcon);
-        p.setRenderHint(QPainter::Antialiasing);
-        QPen pen(QColor(0x3f, 0x77, 0xe6));   // accent blue
-        pen.setWidthF(8);
-        pen.setCapStyle(Qt::RoundCap);
-        p.setPen(pen);
-        p.setBrush(Qt::NoBrush);
-        p.drawEllipse(QPointF(36, 36), 22, 22);      // lens
-        p.drawLine(QPointF(52, 52), QPointF(74, 74)); // handle
-    }
-    openBtn->setIcon(QIcon(btnIcon.scaled(24, 24, Qt::KeepAspectRatio, Qt::SmoothTransformation)));
+    // The process glyph (a window under a target reticle, the app icon's motif)
+    // in the accent colour, which reads on both the light and dark process bar.
+    openBtn->setIcon(icon(IconId::Process, IconTone::Accent));
     openBtn->setIconSize(QSize(24, 24));
     connect(openBtn, &QPushButton::clicked, this, &MainWindow::onOpenProcess);
     processLabel_ = new QLabel(tr("No process selected"));
     processLabel_->setObjectName("processLabel");
     processLabel_->setStyleSheet(QString("font-weight: 600; font-size: %1pt;")
         .arg(QApplication::font().pointSizeF() * 1.1, 0, 'f', 1));
-    processDetail_ = new QLabel(tr("Press Ctrl+O or click the magnifier to choose a process."));
+    processDetail_ = new QLabel(tr("Press Ctrl+O or click the process button to choose a process."));
     processDetail_->setObjectName("processDetail");
     processDetail_->setProperty("secondary", true);
     processBar->addWidget(openBtn);
@@ -549,11 +534,11 @@ void MainWindow::buildResultsPane(UiParts& parts) {
     leftLayout->addLayout(foundRow);
 
     auto* leftBtns = new QHBoxLayout;
-    auto* memViewBtn = new QPushButton(tr("Memory View"));
+    auto* memViewBtn = new QPushButton(icon(IconId::MemoryView), tr("Memory View"));
     memViewBtn->setObjectName("memoryViewButton");
     memViewBtn->setToolTip(tr("Browse the selected process's memory"));
     connect(memViewBtn, &QPushButton::clicked, this, &MainWindow::onMemoryView);
-    auto* addAddrBtn = new QPushButton(tr("Add Address"));
+    auto* addAddrBtn = new QPushButton(icon(IconId::AddAddress), tr("Add Address"));
     connect(addAddrBtn, &QPushButton::clicked, this, &MainWindow::addAddressManually);
     leftBtns->addWidget(memViewBtn);
     leftBtns->addWidget(addAddrBtn);
@@ -685,13 +670,13 @@ void MainWindow::buildScanControls(UiParts& parts) {
 
     // Buttons
     auto* btnLayout = new QHBoxLayout;
-    firstScanBtn_ = new QPushButton(tr("First Scan"));
+    firstScanBtn_ = new QPushButton(icon(IconId::Scan, IconTone::OnAccent), tr("First Scan"));
     // Accent "primary action" styling comes from the theme (QPushButton#primaryButton).
     firstScanBtn_->setObjectName("primaryButton");
-    nextScanBtn_ = new QPushButton(tr("Next Scan"));
+    nextScanBtn_ = new QPushButton(icon(IconId::NextScan), tr("Next Scan"));
     nextScanBtn_->setObjectName("nextScanButton");
     nextScanBtn_->setEnabled(false);
-    undoScanBtn_ = new QPushButton(tr("Undo Scan"));
+    undoScanBtn_ = new QPushButton(icon(IconId::Undo), tr("Undo Scan"));
     undoScanBtn_->setEnabled(false);
     connect(firstScanBtn_, &QPushButton::clicked, this, &MainWindow::onFirstScan);
     connect(nextScanBtn_, &QPushButton::clicked, this, &MainWindow::onNextScan);
@@ -931,6 +916,30 @@ void MainWindow::buildAddressList() {
     setLuaMainForm(this);
     // Run the user's autorun/ Lua scripts (CE autorun/) once the window is fully up.
     QTimer::singleShot(0, this, [this]() { runAutorunScripts(); });
+    // Updates: a background check a few seconds after start (at most daily, off
+    // in Settings > Network); a newer release shows as a button in the status bar.
+    updateChecker_ = new UpdateChecker(this);
+    connect(updateChecker_, &UpdateChecker::updateAvailable, this,
+            [this](const ReleaseInfo& release, bool userAsked) {
+        if (userAsked) { showUpdateDialog(release); return; }
+        if (updateNotice_) updateNotice_->deleteLater();
+        updateNotice_ = new QPushButton(icon(IconId::Update, IconTone::OnAccent),
+                                        tr("Update available: %1").arg(release.version));
+        updateNotice_->setProperty("primary", true);
+        updateNotice_->setToolTip(tr("Cheat Engine for Linux %1 is out. Click for what's new and to update.")
+                                      .arg(release.version));
+        connect(updateNotice_, &QPushButton::clicked, this, [this, release]() { showUpdateDialog(release); });
+        statusBar()->addPermanentWidget(updateNotice_);
+    });
+    connect(updateChecker_, &UpdateChecker::upToDate, this, [this](const QString& latest) {
+        QMessageBox::information(this, tr("Check for Updates"),
+            tr("You have the latest version (%1).").arg(versionNewer(currentVersion(), latest) ? currentVersion() : latest));
+    });
+    connect(updateChecker_, &UpdateChecker::checkFailed, this, [this](const QString& reason) {
+        QMessageBox::warning(this, tr("Check for Updates"),
+            tr("Could not check for updates: %1").arg(reason));
+    });
+    QTimer::singleShot(5000, updateChecker_, &UpdateChecker::checkIfDue);
     addressListView_ = new QTableView;
     addressListView_->setModel(addressListModel_);
     addressListView_->setAlternatingRowColors(true);   // activates the theme's zebra rows
@@ -1948,6 +1957,26 @@ QByteArray MainWindow::tableFingerprint() const {
 }
 
 void MainWindow::markTableSaved() { savedTableFingerprint_ = tableFingerprint(); }
+
+void MainWindow::checkForUpdates() { if (updateChecker_) updateChecker_->checkNow(); }
+
+void MainWindow::showUpdateDialog(const ReleaseInfo& release) {
+    auto* dialog = new UpdateDialog(release, this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    connect(dialog, &UpdateDialog::restartRequested, this, [this]() {
+        // As for a language change: closing offers to save the table and
+        // releases the target first, then the new AppImage starts.
+        if (!close()) return;
+        if (!ce::gui::launchRestart())
+            QMessageBox::warning(nullptr, tr("Update"),
+                tr("Cheat Engine could not restart itself. Start it again to use the new version."));
+        QCoreApplication::quit();
+    });
+    connect(dialog, &QDialog::finished, this, [this]() {
+        if (updateNotice_) updateNotice_->deleteLater();
+    });
+    dialog->show();
+}
 
 void MainWindow::restartAfterLanguageChange() {
     // closeEvent() offers to save the table and releases the target users

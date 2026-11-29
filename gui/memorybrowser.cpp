@@ -1,4 +1,5 @@
 #include "arch/target_arch.hpp"
+#include "gui/icons.hpp"
 #include "gui/memorybrowser.hpp"
 #include <bit>
 #include "debug/patch.hpp"
@@ -1942,11 +1943,11 @@ void MemoryBrowser::buildToolbars() {
     // Toolbar
     auto* toolbar = new QToolBar;
     toolbar->setMovable(false);
-    backAct_ = toolbar->addAction("◀");
+    backAct_ = toolbar->addAction(icon(IconId::Back), tr("Back"));
     backAct_->setToolTip(tr("Back (Alt+Left)"));
     backAct_->setEnabled(false);
     connect(backAct_, &QAction::triggered, this, &MemoryBrowser::goBack);
-    fwdAct_ = toolbar->addAction("▶");
+    fwdAct_ = toolbar->addAction(icon(IconId::Forward), tr("Forward"));
     fwdAct_->setToolTip(tr("Forward (Alt+Right)"));
     fwdAct_->setEnabled(false);
     connect(fwdAct_, &QAction::triggered, this, &MemoryBrowser::goForward);
@@ -1960,22 +1961,24 @@ void MemoryBrowser::buildToolbars() {
     connect(addressEdit_, &QLineEdit::returnPressed, this, &MemoryBrowser::onGotoAddress);
     toolbar->addWidget(addressEdit_);
 
-    auto* goBtn = new QPushButton(tr("Go"));
+    auto* goBtn = new QPushButton(icon(IconId::Go), tr("Go"));
     connect(goBtn, &QPushButton::clicked, this, &MemoryBrowser::onGotoAddress);
     toolbar->addWidget(goBtn);
 
     toolbar->addSeparator();
-    auto* refreshBtn = new QPushButton(tr("Refresh"));
+    auto* refreshBtn = new QPushButton(icon(IconId::Refresh), tr("Refresh"));
     connect(refreshBtn, &QPushButton::clicked, this, &MemoryBrowser::onRefresh);
     toolbar->addWidget(refreshBtn);
 
     toolbar->addSeparator();
-    auto* bmToggleBtn = new QPushButton("★");
+    auto* bmToggleBtn = new QPushButton(icon(IconId::Bookmark), QString());
     bmToggleBtn->setToolTip(tr("Toggle bookmark at current address (Ctrl+B)"));
     connect(bmToggleBtn, &QPushButton::clicked, this, &MemoryBrowser::toggleBookmark);
     toolbar->addWidget(bmToggleBtn);
     auto* bmBtn = new QToolButton;
     bmBtn->setText(tr("Bookmarks"));
+    bmBtn->setIcon(icon(IconId::Bookmark));
+    bmBtn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     bmBtn->setPopupMode(QToolButton::InstantPopup);
     bookmarksMenu_ = new QMenu(bmBtn);
     bmBtn->setMenu(bookmarksMenu_);
@@ -1992,7 +1995,13 @@ void MemoryBrowser::buildToolbars() {
     auto* dbgBar = new QToolBar(tr("Debug"));
     debugBar_ = dbgBar;
     dbgBar->setMovable(false);
-    auto* bpAct = dbgBar->addAction(tr("Toggle BP"));
+    // Icons only, as debuggers show them (Cheat Engine's included); each
+    // tooltip names the action and its key. With labels the row did not fit
+    // the window's default width.
+    dbgBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    dbgBar->setIconSize(QSize(20, 20));
+    dbgBar->setStyleSheet(QStringLiteral("QToolButton { padding: 4px 6px; }"));
+    auto* bpAct = dbgBar->addAction(icon(IconId::Breakpoint, IconTone::Danger), tr("Toggle BP"));
     bpAct->setToolTip(tr("Toggle breakpoint at the selected instruction (F5)"));
     bpAct->setShortcut(QKeySequence("F5"));
     if (toggleBreakpointMenu_) connect(toggleBreakpointMenu_, &QAction::triggered, bpAct, &QAction::trigger);
@@ -2013,19 +2022,19 @@ void MemoryBrowser::buildToolbars() {
     // Step / run the paused target from the Memory Viewer (F9/F7/F8). These delegate
     // to the debug session in the Debugger window; the current line re-highlights
     // here on each stop. Harmless no-ops when nothing is paused.
-    { auto* a = dbgBar->addAction(tr("Run"));
+    { auto* a = dbgBar->addAction(icon(IconId::Run, IconTone::Success), tr("Run"));
       a->setToolTip(tr("Continue the paused target (F9)"));
       connect(a, &QAction::triggered, this, [this]() { if (runFn_) runFn_(); }); }
-    { auto* a = dbgBar->addAction(tr("Step"));
+    { auto* a = dbgBar->addAction(icon(IconId::StepInto), tr("Step"));
       a->setToolTip(tr("Step into one instruction (F7)"));
       connect(a, &QAction::triggered, this, [this]() { if (stepIntoFn_) stepIntoFn_(); }); }
-    { auto* a = dbgBar->addAction(tr("Step over"));
+    { auto* a = dbgBar->addAction(icon(IconId::StepOver), tr("Step over"));
       a->setToolTip(tr("Step over one instruction (F8)"));
       connect(a, &QAction::triggered, this, [this]() { if (stepOverFn_) stepOverFn_(); }); }
-    { auto* a = dbgBar->addAction(tr("Execute till return"));
+    { auto* a = dbgBar->addAction(icon(IconId::StepOut), tr("Execute till return"));
       a->setToolTip(tr("Run until the current function returns (Shift+F8)"));
       connect(a, &QAction::triggered, this, [this]() { if (stepOutFn_) stepOutFn_(); }); }
-    { auto* a = dbgBar->addAction(tr("Run to cursor"));
+    { auto* a = dbgBar->addAction(icon(IconId::RunToCursor, IconTone::Success), tr("Run to cursor"));
       a->setToolTip(tr("Continue until the selected instruction (F4)"));
       connect(a, &QAction::triggered, this, [this]() {
           uintptr_t addr = disasmView_->selectedAddress();
@@ -2035,7 +2044,7 @@ void MemoryBrowser::buildToolbars() {
     dbgBar->addSeparator();
     // The full Debugger window owns the debug session; this opens/raises it at the
     // selected address so breakpoints, watches, and the register view are available.
-    auto* dbgAct = dbgBar->addAction(tr("Debugger"));
+    auto* dbgAct = dbgBar->addAction(icon(IconId::Debugger), tr("Debugger"));
     dbgAct->setToolTip(tr("Open the Debugger here to run, step, and set breakpoints"));
     connect(dbgAct, &QAction::triggered, this, [this]() {
         uintptr_t addr = disasmView_->selectedAddress();
@@ -2044,7 +2053,7 @@ void MemoryBrowser::buildToolbars() {
     });
     dbgBar->addSeparator();
     // Disassembler Preferences (CE frmMemviewPreferencesUnit): font + colors.
-    auto* prefsAct = dbgBar->addAction(tr("Preferences"));
+    auto* prefsAct = dbgBar->addAction(icon(IconId::Settings), tr("Preferences"));
     ownViewActions_.push_back(prefsAct);
     prefsAct->setToolTip(tr("Disassembler Preferences: font and colors"));
     connect(prefsAct, &QAction::triggered, this, [this]() {

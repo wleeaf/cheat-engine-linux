@@ -157,6 +157,9 @@ jobs:
       - name: Run GUI theme smoke test (light/dark, offscreen Qt)
         run: ./build/gui_theme_smoke
 
+      - name: Run GUI icon smoke test (every icon, both themes, offscreen Qt)
+        run: ./build/gui_icons_smoke
+
       - name: Run GUI Help Markdown smoke test (offscreen Qt)
         run: ./build/gui_help_smoke
 

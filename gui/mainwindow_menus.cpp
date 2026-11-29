@@ -4,6 +4,7 @@
 #include "core/target_capabilities.hpp"
 #include "arch/target_arch.hpp"
 #include <csignal>
+#include "gui/icons.hpp"
 #include "gui/mainwindow.hpp"
 #include "gui/code_editor.hpp"
 #include "core/local_target.hpp"
@@ -137,11 +138,11 @@ void MainWindow::setupMenus() {
         foundLabel_->setText(tr("Found: 0"));
         updateScanButtons();
     });
-    file->addAction(tr("Open Process..."), QKeySequence("Ctrl+O"), this, &MainWindow::onOpenProcess);
+    file->addAction(icon(IconId::Process), tr("Open Process..."), QKeySequence("Ctrl+O"), this, &MainWindow::onOpenProcess);
     file->addSeparator();
-    file->addAction(tr("Save"), QKeySequence("Ctrl+S"), this, &MainWindow::onSaveTable);
+    file->addAction(icon(IconId::Save), tr("Save"), QKeySequence("Ctrl+S"), this, &MainWindow::onSaveTable);
     file->addAction(tr("Save As..."), QKeySequence("Ctrl+Shift+S"), this, &MainWindow::onSaveTableAs);
-    file->addAction(tr("Load..."), QKeySequence("Ctrl+L"), this, &MainWindow::onLoadTable);
+    file->addAction(icon(IconId::Open), tr("Load..."), QKeySequence("Ctrl+L"), this, &MainWindow::onLoadTable);
     recentMenu_ = file->addMenu(tr("Load Recent")); // populated from QSettings below
     recentMenu_->setToolTipsVisible(true);      // show the full path on hover
     rebuildRecentMenu();
@@ -221,7 +222,7 @@ void MainWindow::buildTableMenus(const MenuBarMenus& menus) {
     edit->addAction(tr("Enable all entries"), this, [this]() { addressListModel_->setAllActive(true); });
     edit->addAction(tr("Disable all entries"), this, [this]() { addressListModel_->setAllActive(false); });
     edit->addSeparator();
-    edit->addAction(tr("Settings..."), this, [this]() { openSettingsDialog(); });
+    edit->addAction(icon(IconId::Settings), tr("Settings..."), this, [this]() { openSettingsDialog(); });
 
 }
 
@@ -340,7 +341,7 @@ void MainWindow::buildMemoryToolMenus(const MenuBarMenus& menus) {
     QMenu* table = menus.table;
     QMenu* tools = menus.tools;
     // ── Table menu ──
-    table->addAction(tr("Auto Assemble..."), QKeySequence("Ctrl+Alt+A"), this, [this]() {
+    table->addAction(icon(IconId::Template), tr("Auto Assemble..."), QKeySequence("Ctrl+Alt+A"), this, [this]() {
         auto* editor = new ScriptEditor(process_.get(), &autoAsm_, this);
         for (auto it = memoryViewers_.rbegin(); it != memoryViewers_.rend(); ++it) {
             if (*it && (*it)->isVisible()) {
@@ -949,7 +950,7 @@ void MainWindow::buildSnapshotMenu(const MenuBarMenus& menus) {
 void MainWindow::buildHelpMenu() {
     // ── Help (CE verbatim) ──
     auto* help = menuBar()->addMenu(tr("&Help"));
-    help->addAction(tr("Cheat Engine Help"), this, [this]() {
+    help->addAction(icon(IconId::Help), tr("Cheat Engine Help"), this, [this]() {
         openHelpDoc("README.md", tr("Cheat Engine for Linux: Help"),
                     "https://github.com/wleeaf/cheat-engine-linux/blob/main/README.md");
     });
@@ -968,7 +969,9 @@ void MainWindow::buildHelpMenu() {
     help->addAction(tr("Cheat Engine Tutorial..."), this, [launchTutorial]() { launchTutorial("cetutorial"); });
     help->addAction(tr("Graphical Tutorial..."), this, [launchTutorial]() { launchTutorial("cegtutorial"); });
     help->addSeparator();
-    help->addAction(tr("About"), this, [this]() {
+    auto* updates = help->addAction(icon(IconId::Update), tr("Check for Updates..."), this, &MainWindow::checkForUpdates);
+    updates->setMenuRole(QAction::ApplicationSpecificRole);
+    help->addAction(icon(IconId::Info), tr("About"), this, [this]() {
         auto* dialog = new AboutDialog(this);
         dialog->setAttribute(Qt::WA_DeleteOnClose);
         dialog->show();

@@ -1,3 +1,5 @@
+#include "gui/updater.hpp"
+#include <QSysInfo>
 #include "gui/mainwindow.hpp"
 #include "gui/aboutdialog.hpp"
 #include "gui/memorybrowser.hpp"
@@ -433,6 +435,36 @@ static void uiSelect(QComboBox* combo, const char* source, const char* context) 
 
 #include "test/gui_visual_review.hpp"
 
+// The update checker's offline parts: version order, GitHub's release answer,
+// and no automatic network check under the test platform.
+static bool updaterChecks() {
+    using namespace ce::gui;
+    const bool order = versionNewer("1.10.0", "1.9.9") && versionNewer("v1.2.1", "1.2.0") &&
+        !versionNewer("1.2.0", "1.2.0") && !versionNewer("1.2.0-rc1", "1.2.0") && versionNewer("2", "1.99.99");
+    const QByteArray json = R"({"tag_name":"v1.3.0","html_url":"https://github.com/wleeaf/cheat-engine-linux/releases/tag/v1.3.0",
+        "body":"## Fixes","draft":false,"prerelease":false,"assets":[
+        {"name":"CheatEngine-1.3.0-x86_64.AppImage","size":123,"browser_download_url":"https://github.com/wleeaf/cheat-engine-linux/releases/download/v1.3.0/CheatEngine-1.3.0-x86_64.AppImage"},
+        {"name":"CheatEngine-1.3.0-x86_64.AppImage.sha256","size":90,"browser_download_url":"https://github.com/wleeaf/cheat-engine-linux/releases/download/v1.3.0/CheatEngine-1.3.0-x86_64.AppImage.sha256"},
+        {"name":"cheat-engine-linux_1.3.0_amd64.deb","size":9,"browser_download_url":"https://github.com/wleeaf/cheat-engine-linux/releases/download/v1.3.0/cheat-engine-linux_1.3.0_amd64.deb"}]})";
+    const ReleaseInfo release = parseRelease(json);
+    const bool x86 = QSysInfo::currentCpuArchitecture() != "arm64";
+    const bool parsed = release.version == "1.3.0" && release.notes == "## Fixes" &&
+        (!x86 || (release.appImageUrl.endsWith("x86_64.AppImage") && release.checksumUrl.endsWith(".sha256") &&
+                  release.appImageSize == 123));
+    // An asset elsewhere than github.com is never downloaded, and a release
+    // without a checksum offers no in-place update.
+    QByteArray foreign = json;
+    foreign.replace("https://github.com/wleeaf/cheat-engine-linux/releases/download/v1.3.0/CheatEngine-1.3.0-x86_64.AppImage.sha256",
+                    "https://example.com/x.sha256");
+    const bool guarded = parseRelease(foreign).appImageUrl.isEmpty() &&
+        parseRelease(R"({"tag_name":"v9.0.0","prerelease":true})").version.isEmpty() &&
+        parseRelease("garbage").version.isEmpty();
+    const bool quiet = !automaticUpdateChecksAllowed();
+    std::printf("  updater: versions %s, release parsing %s, untrusted assets refused %s, no background check offscreen %s\n",
+                order ? "OK" : "FAILED", parsed ? "OK" : "FAILED", guarded ? "OK" : "FAILED", quiet ? "OK" : "FAILED");
+    return order && parsed && guarded && quiet;
+}
+
 static bool visualInteractionChecks() {
     using namespace ce::gui;
     bool pickerOk = false, cancelOk = false, applyOk = false, fontOk = false, historyOk = false, syntaxOk = true;
@@ -781,7 +813,7 @@ int main(int argc, char** argv) {
         waitpid(first, nullptr, 0); waitpid(second, nullptr, 0);
         return result;
     }
-    bool usability = usabilityChecks() && allTypeModelChecks() && allTypeGuiScanChecks() && guiScanFormatChecks() && guiTableSaveChecks() && guiHotkeyRuntimeChecks() && injectionTemplateChecks() && visualInteractionChecks() &&
+    bool usability = updaterChecks() && usabilityChecks() && allTypeModelChecks() && allTypeGuiScanChecks() && guiScanFormatChecks() && guiTableSaveChecks() && guiHotkeyRuntimeChecks() && injectionTemplateChecks() && visualInteractionChecks() &&
         mainWindowRuntimeChecks(first, second);
     bool windowsReleased = false, traceReleased = false, debuggerReleased = false;
     {

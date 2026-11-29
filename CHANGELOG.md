@@ -13,7 +13,26 @@ reimplementation of Cheat Engine).
 
 ---
 
-## Unreleased
+## v1.3.0: double-click editing, a new icon, update checks and a smoother interface (2026-11-30)
+
+Cheat table cells are edited by double-clicking, as in Cheat Engine, and a
+review of every window fixed about thirty awkward interactions. The app has
+its own icon and an icon set throughout, and checks for updates (the
+AppImage updates itself). Tables that put attributes on their records load
+completely, with more of their Lua working; Wine-allocated hooks work for
+games inside Proton and Flatpak containers; and Find what accesses/writes no
+longer fails to start on games that keep starting threads. Details below.
+
+Behaviour changes to note when upgrading:
+
+- Auto Assemble moved from Ctrl+A to Ctrl+Alt+A; Ctrl+A selects all.
+- Double-clicking a record's Address opens Change address; Shift or Ctrl
+  double-click (or Ctrl+B) browses it in the Memory Viewer, as a plain
+  double-click did before.
+- Cheat Engine asks GitHub for the latest release at most once a day. Turn it
+  off in Settings > Network or with `CE_NO_UPDATE_CHECK=1`.
+- Undo Scan is an icon button, and the Memory Viewer's debug toolbar shows
+  icons only; their tooltips name them.
 
 ### New icon, icons throughout, and updates
 

@@ -173,9 +173,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     updateScanButtons();
     setWindowTitle("Cheat Engine");
     {
-        // The default size grows with the text size, within the screen.
+        // The default size grows with the text size, within the screen. The
+        // width is the narrow end: the layout's own minimum still applies, so
+        // the scan controls and the results keep the room they need, and a
+        // wider window is a drag away (and remembered).
         const double textScale = std::max(1.0, fontMetrics().height() / 17.0);
-        QSize size(int(960 * textScale), int(760 * textScale));
+        QSize size(int(640 * textScale), int(760 * textScale));
         if (auto* screen = QGuiApplication::primaryScreen())
             size = size.boundedTo(screen->availableGeometry().size() * 0.92);
         resize(size);
@@ -430,6 +433,10 @@ void MainWindow::buildProcessBar(UiParts& parts) {
     processDetail_ = new QLabel(tr("Press Ctrl+O or click the process button to choose a process."));
     processDetail_->setObjectName("processDetail");
     processDetail_->setProperty("secondary", true);
+    // A hint, not a reason to keep the window wide: in a narrow window it is
+    // cut at the edge instead of setting the window's minimum width.
+    processDetail_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    processDetail_->setMinimumWidth(0);
     processBar->addWidget(openBtn);
     processBar->addWidget(processLabel_, 1);
     mainLayout->addLayout(processBar);
@@ -676,7 +683,12 @@ void MainWindow::buildScanControls(UiParts& parts) {
     nextScanBtn_ = new QPushButton(icon(IconId::NextScan), tr("Next Scan"));
     nextScanBtn_->setObjectName("nextScanButton");
     nextScanBtn_->setEnabled(false);
-    undoScanBtn_ = new QPushButton(icon(IconId::Undo), tr("Undo Scan"));
+    // Undo is the arrow alone (named in its tooltip): with its label the three
+    // scan buttons set the window's minimum width.
+    undoScanBtn_ = new QPushButton(icon(IconId::Undo), QString());
+    undoScanBtn_->setToolTip(tr("Undo Scan: go back to the results before the last scan"));
+    undoScanBtn_->setAccessibleName(tr("Undo Scan"));
+    undoScanBtn_->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     undoScanBtn_->setEnabled(false);
     connect(firstScanBtn_, &QPushButton::clicked, this, &MainWindow::onFirstScan);
     connect(nextScanBtn_, &QPushButton::clicked, this, &MainWindow::onNextScan);

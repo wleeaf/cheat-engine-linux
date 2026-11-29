@@ -49,6 +49,10 @@ reimplementation of Cheat Engine).
 - Added results are selected and scrolled to in the table, with a count in
   the status bar. Keypad Enter adds them too, and Delete removes results.
 - Ctrl+A selects all in the lists; Auto Assemble moved to Ctrl+Alt+A.
+- The main window opens narrower (640 px at normal text size, scaled with
+  the text) and can be made narrower than before: Undo Scan is an icon
+  button, and the process hint is cut at the edge rather than holding the
+  window wide.
 - The scan type list offers only the comparisons the next scan can run, a
   mistyped scan value is reported in the status bar with the cursor back in
   the field (no message box), and Escape cancels a running scan, keeping the

@@ -1,4 +1,8 @@
 // MainWindow: first, next and undo scans, and saving scan results.
+#include <climits>
+#include <QItemSelectionModel>
+#include <QStandardItemModel>
+#include <QKeyEvent>
 #include <bit>
 #include "core/target_capabilities.hpp"
 #include "arch/target_arch.hpp"
@@ -116,7 +120,8 @@ static QString scanWriteErrorText(const ScanResult& result) {
 static double parseUserDouble(const QString& s, bool* ok = nullptr);
 static std::optional<long long> scanIntegerInput(const QString& text, bool hex, bool pointer = false);
 static bool scanTakesValue(ScanCompare compare);
-static void warnBadScanValue(QWidget* parent, const QString& text);
+static void warnBadScanValue(QWidget* parent, const QString& text, QLineEdit* field);
+static void warnScanInput(QWidget* parent, const QString& message, QLineEdit* field);
 
 // Compares that only a next scan can do: they need the previous scan's values.
 static bool scanNeedsPreviousResult(ScanCompare compare) {
@@ -259,12 +264,20 @@ struct ScopedSigstop {
 // used ExcludeUserInputEvents, which only defers input: Qt queued the clicks
 // and keys and replayed them after the scan (a second First Scan click wiped
 // the results it had just produced).
+// Escape is the exception: it runs onEscape (cancel the scan) and is consumed.
 class ScopedInputBlocker : public QObject {
 public:
-    ScopedInputBlocker() { qApp->installEventFilter(this); }
+    explicit ScopedInputBlocker(std::function<void()> onEscape = {}) : onEscape_(std::move(onEscape)) {
+        qApp->installEventFilter(this);
+    }
     ~ScopedInputBlocker() override { qApp->removeEventFilter(this); }
 protected:
     bool eventFilter(QObject*, QEvent* event) override {
+        if (onEscape_ && event->type() == QEvent::KeyPress &&
+            static_cast<QKeyEvent*>(event)->key() == Qt::Key_Escape && !static_cast<QKeyEvent*>(event)->isAutoRepeat()) {
+            onEscape_();
+            return true;
+        }
         switch (event->type()) {
             case QEvent::MouseButtonPress: case QEvent::MouseButtonRelease:
             case QEvent::MouseButtonDblClick: case QEvent::KeyPress: case QEvent::KeyRelease:
@@ -275,6 +288,8 @@ protected:
                 return false;
         }
     }
+private:
+    std::function<void()> onEscape_;
 };
 } // namespace
 
@@ -301,8 +316,13 @@ std::unique_ptr<ScanResult> MainWindow::runScanWithProgress(
 
     // Drive the bar on the UI thread. Paints keep flowing (the bar animates);
     // user input is dropped, not deferred, so no re-entrant or replayed scan.
+    // Escape cancels: the scanner stops early and its partial result is dropped.
+    bool cancelled = false;
+    const QString previousTip = progressBar_->toolTip();
+    progressBar_->setToolTip(tr("Scanning. Press Escape to cancel."));
+    statusBar()->showMessage(tr("Scanning... press Escape to cancel."));
     {
-        ScopedInputBlocker blocker;
+        ScopedInputBlocker blocker([&] { cancelled = true; scanner_->cancel(); });
         while (!done.load(std::memory_order_acquire)) {
             progressBar_->setValue((int)(scanner_->progress() * 100.0f));
             QApplication::processEvents(QEventLoop::AllEvents, 25);
@@ -313,9 +333,15 @@ std::unique_ptr<ScanResult> MainWindow::runScanWithProgress(
 
     progressBar_->setValue(100);
     progressBar_->setVisible(false);
+    progressBar_->setToolTip(previousTip);
+    statusBar()->clearMessage();
     if (valueRefreshTimer_)
         valueRefreshTimer_->start(kValueRefreshMs);
 
+    if (cancelled) {
+        statusBar()->showMessage(tr("Scan cancelled; the previous results are kept."), 5000);
+        return nullptr;
+    }
     if (err) std::rethrow_exception(err);
     return result;
 }
@@ -433,7 +459,7 @@ void MainWindow::onFirstScan() {
         // parseAOB returns false for an empty pattern OR a token that isn't hex
         // or a wildcard (a typo like "8Z") — reject both instead of scanning wrong.
         if (!config.parseAOB(text.toStdString())) {
-            QMessageBox::warning(this, tr("Array of byte scan"), tr("Enter a valid AOB pattern (e.g. \"7F 45 ?? 46\")."));
+            warnScanInput(this, tr("Enter a valid AOB pattern (e.g. \"7F 45 ?? 46\")."), scanValueEdit_);
             return;
         }
         config.alignment = 1;
@@ -441,14 +467,14 @@ void MainWindow::onFirstScan() {
         config.parseBinary(text.toStdString());
         // parseBinary returns void; an empty pattern means nothing was parsed.
         if (config.byteArray.empty()) {
-            QMessageBox::warning(this, tr("Binary scan"), tr("Enter a valid binary pattern (e.g. \"0110??01\")."));
+            warnScanInput(this, tr("Enter a valid binary pattern (e.g. \"0110??01\")."), scanValueEdit_);
             return;
         }
         config.alignment = 1;
     } else if (config.valueType == ValueType::Grouped) {
         std::string error;
         if (!config.parseGrouped(text.toStdString(), &error)) {
-            QMessageBox::warning(this, tr("Grouped scan"), QString::fromStdString(error));
+            warnScanInput(this, QString::fromStdString(error), scanValueEdit_);
             return;
         }
         config.alignment = 1;
@@ -458,19 +484,19 @@ void MainWindow::onFirstScan() {
         config.alignment = 1;
     } else if (config.valueType == ValueType::Float || config.valueType == ValueType::Double) {
         if (!config.parseFloatingValues(text.toStdString(), scanValue2Edit_->text().toStdString())) {
-            QMessageBox::warning(this, tr("Floating scan"), tr("Enter valid numeric values for the selected comparison."));return;
+            warnScanInput(this, tr("Enter valid numeric values for the selected comparison."), scanValueEdit_);return;
         }
     } else if (config.valueType == ValueType::Pointer) {
         auto value = scanIntegerInput(text, intBase == 16, /*pointer=*/true);
-        if (!value && scanTakesValue(config.compareType)) { warnBadScanValue(this, text); return; }
+        if (!value && scanTakesValue(config.compareType)) { warnBadScanValue(this, text, scanValueEdit_); return; }
         config.intValue = value.value_or(0);
     } else if (config.valueType == ValueType::All) {
         if (!config.parseAllValues(text.toStdString(), scanValue2Edit_->text().toStdString(), intBase == 16)) {
-            QMessageBox::warning(this, tr("All scan"), tr("Enter valid numeric values for the selected comparison."));return;
+            warnScanInput(this, tr("Enter valid numeric values for the selected comparison."), scanValueEdit_);return;
         }
     } else {
         auto value = scanIntegerInput(text, intBase == 16);
-        if (!value && scanTakesValue(config.compareType)) { warnBadScanValue(this, text); return; }
+        if (!value && scanTakesValue(config.compareType)) { warnBadScanValue(this, text, scanValueEdit_); return; }
         config.intValue = value.value_or(0);
     }
     // "Value between..." needs a second (upper) bound from its own box.
@@ -481,12 +507,12 @@ void MainWindow::onFirstScan() {
             config.floatValue2 = parseUserDouble(text2);
         if (config.valueType != ValueType::Float && config.valueType != ValueType::Double) {
             auto value = scanIntegerInput(text2, intBase == 16, config.valueType == ValueType::Pointer);
-            if (!value) { warnBadScanValue(this, text2); return; }
+            if (!value) { warnBadScanValue(this, text2, scanValue2Edit_); return; }
             config.intValue2 = *value;
         }
     }
     if (!applyFloatOptions(config, floatRoundingCombo_, floatToleranceEdit_)) {
-        QMessageBox::warning(this, tr("Floating tolerance"), tr("Enter a finite nonnegative tolerance."));return;
+        warnScanInput(this, tr("Enter a finite nonnegative tolerance."), floatToleranceEdit_);return;
     }
     size_t resultValueSize = resultValueSizeForConfig(config);
 
@@ -513,6 +539,7 @@ void MainWindow::onFirstScan() {
         return;
     }
     firstScanBtn_->setEnabled(true);
+    if (!result) return;   // cancelled
 
     foundLabel_->setText(foundLabelText(result->count()));
     if (result->hasWriteError())
@@ -562,7 +589,7 @@ void MainWindow::onNextScan() {
         // parseAOB returns false for an empty pattern OR a token that isn't hex
         // or a wildcard (a typo like "8Z") — reject both instead of scanning wrong.
         if (!config.parseAOB(text.toStdString())) {
-            QMessageBox::warning(this, tr("Array of byte scan"), tr("Enter a valid AOB pattern (e.g. \"7F 45 ?? 46\")."));
+            warnScanInput(this, tr("Enter a valid AOB pattern (e.g. \"7F 45 ?? 46\")."), scanValueEdit_);
             return;
         }
         config.alignment = 1;
@@ -570,14 +597,14 @@ void MainWindow::onNextScan() {
         config.parseBinary(text.toStdString());
         // parseBinary returns void; an empty pattern means nothing was parsed.
         if (config.byteArray.empty()) {
-            QMessageBox::warning(this, tr("Binary scan"), tr("Enter a valid binary pattern (e.g. \"0110??01\")."));
+            warnScanInput(this, tr("Enter a valid binary pattern (e.g. \"0110??01\")."), scanValueEdit_);
             return;
         }
         config.alignment = 1;
     } else if (config.valueType == ValueType::Grouped) {
         std::string error;
         if (!config.parseGrouped(text.toStdString(), &error)) {
-            QMessageBox::warning(this, tr("Grouped scan"), QString::fromStdString(error));
+            warnScanInput(this, QString::fromStdString(error), scanValueEdit_);
             return;
         }
         config.alignment = 1;
@@ -588,19 +615,19 @@ void MainWindow::onNextScan() {
         config.alignment = 1;
     } else if (config.valueType == ValueType::Float || config.valueType == ValueType::Double) {
         if (!config.parseFloatingValues(text.toStdString(), scanValue2Edit_->text().toStdString())) {
-            QMessageBox::warning(this, tr("Floating scan"), tr("Enter valid numeric values for the selected comparison."));return;
+            warnScanInput(this, tr("Enter valid numeric values for the selected comparison."), scanValueEdit_);return;
         }
     } else if (config.valueType == ValueType::Pointer) {
         auto value = scanIntegerInput(text, intBase == 16, /*pointer=*/true);
-        if (!value && scanTakesValue(config.compareType)) { warnBadScanValue(this, text); return; }
+        if (!value && scanTakesValue(config.compareType)) { warnBadScanValue(this, text, scanValueEdit_); return; }
         config.intValue = value.value_or(0);
     } else if (config.valueType == ValueType::All) {
         if (!config.parseAllValues(text.toStdString(), scanValue2Edit_->text().toStdString(), intBase == 16)) {
-            QMessageBox::warning(this, tr("All scan"), tr("Enter valid numeric values for the selected comparison."));return;
+            warnScanInput(this, tr("Enter valid numeric values for the selected comparison."), scanValueEdit_);return;
         }
     } else {
         auto value = scanIntegerInput(text, intBase == 16);
-        if (!value && scanTakesValue(config.compareType)) { warnBadScanValue(this, text); return; }
+        if (!value && scanTakesValue(config.compareType)) { warnBadScanValue(this, text, scanValueEdit_); return; }
         config.intValue = value.value_or(0);
     }
     if (config.compareType == ScanCompare::Between && config.valueType != ValueType::All &&
@@ -610,12 +637,12 @@ void MainWindow::onNextScan() {
             config.floatValue2 = parseUserDouble(text2);
         if (config.valueType != ValueType::Float && config.valueType != ValueType::Double) {
             auto value = scanIntegerInput(text2, intBase == 16, config.valueType == ValueType::Pointer);
-            if (!value) { warnBadScanValue(this, text2); return; }
+            if (!value) { warnBadScanValue(this, text2, scanValue2Edit_); return; }
             config.intValue2 = *value;
         }
     }
     if (!applyFloatOptions(config, floatRoundingCombo_, floatToleranceEdit_)) {
-        QMessageBox::warning(this, tr("Floating tolerance"), tr("Enter a finite nonnegative tolerance."));return;
+        warnScanInput(this, tr("Enter a finite nonnegative tolerance."), floatToleranceEdit_);return;
     }
 
     if (percentCheck_->isChecked()) {
@@ -624,12 +651,12 @@ void MainWindow::onNextScan() {
         // An empty or junk box was 0%, which also matches unchanged values.
         bool ok = false;
         config.percentageValue = parseUserDouble(percentValueEdit_->text(), &ok);
-        if (!ok || !std::isfinite(config.percentageValue)) { warnBadScanValue(this, percentValueEdit_->text()); return; }
+        if (!ok || !std::isfinite(config.percentageValue)) { warnBadScanValue(this, percentValueEdit_->text(), percentValueEdit_); return; }
         auto percent2Text = percentValue2Edit_->text().trimmed();
         config.percentageValue2 = config.percentageValue;
         if (!percent2Text.isEmpty()) {
             config.percentageValue2 = parseUserDouble(percent2Text, &ok);
-            if (!ok || !std::isfinite(config.percentageValue2)) { warnBadScanValue(this, percent2Text); return; }
+            if (!ok || !std::isfinite(config.percentageValue2)) { warnBadScanValue(this, percent2Text, percentValue2Edit_); return; }
         }
     }
     size_t resultValueSize = resultValueSizeForConfig(config);
@@ -649,6 +676,7 @@ void MainWindow::onNextScan() {
         return;
     }
     nextScanBtn_->setEnabled(true);
+    if (!result) return;   // cancelled
 
     foundLabel_->setText(foundLabelText(result->count()));
     if (result->hasWriteError())
@@ -680,7 +708,12 @@ void MainWindow::onUndoScan() {
 }
 
 void MainWindow::onResultDoubleClicked(const QModelIndex& index) {
-    if (!lastResult_ || !index.isValid() || index.row() < 0 || static_cast<size_t>(index.row()) >= lastResult_->count()) return;
+    addResultsToTable({index});
+}
+
+// The record a result becomes; 0 if the row is gone.
+int MainWindow::addResultToTable(const QModelIndex& index) {
+    if (!lastResult_ || !index.isValid() || index.row() < 0 || static_cast<size_t>(index.row()) >= lastResult_->count()) return 0;
     auto addr = resultsModel_->addressAt(index.row());
     auto type = lastResultType_;
     size_t size = type == ValueType::All ? lastResult_->allTypeValueSize(index.row()) : lastResultValueSize_;
@@ -689,6 +722,73 @@ void MainWindow::onResultDoubleClicked(const QModelIndex& index) {
     int id = addressListModel_->addEntry(addr, type, tr("No description"), "", size);
     if (lastResult_->hasDataFormat())
         addressListModel_->setEntryDataFormat(addressListModel_->rowOfId(id), lastResult_->byteOrder(), lastResult_->pointerWidth());
+    return id;
+}
+
+// Adds results as records and shows them: the new rows are selected and
+// scrolled to, so a long table still shows that the add worked.
+void MainWindow::addResultsToTable(const QModelIndexList& rows) {
+    std::vector<int> ids;
+    for (const auto& idx : rows)
+        if (int id = addResultToTable(idx)) ids.push_back(id);
+    if (ids.empty()) return;
+    selectTableIds(ids);
+    statusBar()->showMessage(ids.size() == 1 ? tr("Added 1 address to the table.")
+                                             : tr("Added %1 addresses to the table.").arg(ids.size()), 3000);
+}
+
+void MainWindow::selectTableIds(const std::vector<int>& ids) {
+    auto* selection = addressListView_->selectionModel();
+    if (!selection) return;
+    QItemSelection rows;
+    QModelIndex first;
+    for (int id : ids) {
+        const int row = addressListModel_->rowOfId(id);
+        if (row < 0) continue;
+        const QModelIndex left = addressListModel_->index(row, 0);
+        rows.select(left, addressListModel_->index(row, addressListModel_->columnCount() - 1));
+        if (!first.isValid()) first = addressListModel_->index(row, 1);
+    }
+    if (!first.isValid()) return;
+    selection->select(rows, QItemSelectionModel::ClearAndSelect);
+    selection->setCurrentIndex(first, QItemSelectionModel::NoUpdate);
+    addressListView_->scrollTo(first);
+}
+
+// Remove the selected results from the result set (CE "remove selected addresses
+// from the list"); a pruned copy replaces the result so a later Next Scan keeps
+// the removal, and the pre-prune set becomes the undo state.
+void MainWindow::removeSelectedResults() {
+    if (!lastResult_ || !resultsView_->selectionModel()) return;
+    const auto sel = resultsView_->selectionModel()->selectedRows();
+    if (sel.isEmpty()) return;
+    std::vector<bool> mask(lastResult_->count(), false);
+    int firstRow = INT_MAX;
+    for (auto& idx : sel) {
+        int r = idx.row();
+        if (r >= 0 && r < (int)mask.size()) { mask[r] = true; firstRow = std::min(firstRow, r); }
+    }
+    // A failure (incomplete result files, a full disk) must not escape
+    // the slot: that would terminate Cheat Engine.
+    std::unique_ptr<ce::ScanResult> pruned;
+    try { pruned = ce::pruneScanResult(*lastResult_, lastResultValueSize_, mask); }
+    catch (const std::exception& error) {
+        QMessageBox::warning(this, tr("Remove from results"), QString::fromStdString(error.what()));
+        return;
+    }
+    resultsModel_->setResult(pruned.get(), lastResultType_, lastResultValueSize_, resultsModel_->stringEncoding());
+    undoResult_ = std::move(lastResult_);
+    undoResultType_ = lastResultType_;
+    undoResultValueSize_ = lastResultValueSize_;
+    lastResult_ = std::move(pruned);
+    foundLabel_->setText(foundLabelText(lastResult_->count()));
+    updateScanButtons();
+    // Keep the cursor where the removed rows were, so Delete can be pressed again.
+    const int rowsLeft = resultsModel_->rowCount();
+    if (rowsLeft > 0 && firstRow != INT_MAX) {
+        const QModelIndex next = resultsModel_->index(std::min(firstRow, rowsLeft - 1), 0);
+        resultsView_->selectionModel()->setCurrentIndex(next, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+    }
 }
 
 void MainWindow::onSaveScanResults() {
@@ -752,6 +852,23 @@ void MainWindow::updateScanButtons() {
     nextScanBtn_->setEnabled(hasResults);
     undoScanBtn_->setEnabled(undoResult_ != nullptr);
     if (valueTypeCombo_) valueTypeCombo_->setEnabled(!scanActive || lastResultType_ == ValueType::All);
+    // Offer only the comparisons this phase can run: a first scan has nothing to
+    // compare with, and an unknown initial value is a first scan only. A choice
+    // that became unavailable moves to the one Cheat Engine uses next.
+    if (auto* items = qobject_cast<QStandardItemModel*>(scanTypeCombo_ ? scanTypeCombo_->model() : nullptr)) {
+        for (int i = 0; i < scanTypeCombo_->count(); ++i) {
+            const auto compare = mapScanType(i);
+            const bool usable = scanActive ? compare != ScanCompare::Unknown : !scanNeedsPreviousResult(compare);
+            if (auto* item = items->item(i)) item->setEnabled(usable);
+        }
+        const auto current = mapScanType(scanTypeCombo_->currentIndex());
+        if (scanActive && current == ScanCompare::Unknown) {
+            for (int i = 0; i < scanTypeCombo_->count(); ++i)
+                if (mapScanType(i) == ScanCompare::Changed) { scanTypeCombo_->setCurrentIndex(i); break; }
+        } else if (!scanActive && scanNeedsPreviousResult(current)) {
+            scanTypeCombo_->setCurrentIndex(0);
+        }
+    }
 }
 
 // Parse a user-entered decimal accepting either '.' or ',' as the separator.
@@ -783,9 +900,22 @@ static bool scanTakesValue(ScanCompare compare) {
            compare == ScanCompare::Between || compare == ScanCompare::IncreasedBy || compare == ScanCompare::DecreasedBy;
 }
 
-static void warnBadScanValue(QWidget* parent, const QString& text) {
-    QMessageBox::warning(parent, QCoreApplication::translate("MainWindow", "Scan value"), text.trimmed().isEmpty()
+// A mistyped scan input is a routine slip: say so in the status bar and put the
+// cursor back in the field holding it, instead of a box to dismiss first.
+static void warnScanInput(QWidget* parent, const QString& message, QLineEdit* field) {
+    auto* window = qobject_cast<QMainWindow*>(parent);
+    if (!window) { QMessageBox::warning(parent, QCoreApplication::translate("MainWindow", "Scan value"), message); return; }
+    window->statusBar()->showMessage(message, 8000);
+    if (field && field->isVisible() && field->isEnabled()) {
+        field->setFocus(Qt::OtherFocusReason);
+        field->selectAll();
+    }
+}
+
+static void warnBadScanValue(QWidget* parent, const QString& text, QLineEdit* field) {
+    warnScanInput(parent, text.trimmed().isEmpty()
         ? QString(QCoreApplication::translate("MainWindow", "Enter a value for this scan."))
-        : QString(QCoreApplication::translate("MainWindow", "\"%1\" is not a number (or does not fit in 64 bits).")).arg(text.trimmed()));
+        : QString(QCoreApplication::translate("MainWindow", "\"%1\" is not a number (or does not fit in 64 bits).")).arg(text.trimmed()),
+        field);
 }
 } // namespace ce::gui

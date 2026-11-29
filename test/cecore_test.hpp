@@ -333,6 +333,7 @@ void test_break_and_trace_multithread();
 void test_break_and_trace_step_over_recursion();
 void test_break_and_trace_busy_threads();
 void test_codefinder_software_stack_refused();
+void test_codefinder_thread_exit_during_startup();
 void test_instruction_access_segment();
 void test_exception_breakpoint();
 void bp_marker();   // the instruction test_software_breakpoint traps by default

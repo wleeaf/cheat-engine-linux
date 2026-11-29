@@ -1,3 +1,4 @@
+#include "gui/icons.hpp"
 #include "gui/scripteditor.hpp"
 #include "gui/code_editor.hpp"
 #include "gui/autoasmoperation.hpp"
@@ -149,32 +150,32 @@ ScriptEditor::ScriptEditor(ProcessHandle* proc, AutoAssembler* autoAsm, QWidget*
     defaultDescription_ = tr("Auto Assembler script");
 
     setWindowTitle(tr("Auto Assembler"));
-    resize(860, 600);   // wide enough for the whole toolbar, Templates included
+    resize(1040, 620);   // wide enough for the whole toolbar, Templates included
 
     // Toolbar
     auto* toolbar = new QToolBar;
     toolbar->setMovable(false);
-    executeBtn_ = new QAction(tr("Execute"), this);
+    executeBtn_ = new QAction(icon(IconId::Run, IconTone::OnAccent), tr("Execute"), this);
     executeBtn_->setEnabled(proc_ && autoAsm_);
     executeBtn_->setObjectName("primaryButton");
     executeBtn_->setToolTip(tr("Enable the script in the selected process"));
     connect(executeBtn_, &QAction::triggered, this, &ScriptEditor::onExecute);
 
-    disableBtn_ = new QAction(tr("Disable"), this);
+    disableBtn_ = new QAction(icon(IconId::Stop), tr("Disable"), this);
     disableBtn_->setEnabled(false);
     connect(disableBtn_, &QAction::triggered, this, &ScriptEditor::onDisable);
 
-    auto* checkBtn = new QAction(tr("Syntax Check"), this);
+    auto* checkBtn = new QAction(icon(IconId::Check), tr("Syntax Check"), this);
     connect(checkBtn, &QAction::triggered, this, &ScriptEditor::onCheck);
 
-    auto* addTableBtn = new QAction(tr("Add to Cheat Table"), this);
+    auto* addTableBtn = new QAction(icon(IconId::AddAddress), tr("Add to Cheat Table"), this);
     addTableBtn_ = addTableBtn;
     addTableBtn_->setEnabled(false);
     addTableBtn->setToolTip(tr("Save this script as a cheat-table entry whose checkbox "
                             "enables/disables it."));
     connect(addTableBtn, &QAction::triggered, this, &ScriptEditor::onAddToTable);
 
-    auto* loadBtn = new QAction(tr("Load"), this);
+    auto* loadBtn = new QAction(icon(IconId::Open), tr("Load"), this);
     connect(loadBtn, &QAction::triggered, this, [this]() {
         QPointer<ScriptEditor> self(this);
         auto path = QFileDialog::getOpenFileName(this, tr("Load Script"), "", tr("CE Scripts (*.cea *.CEA *.asm);;All Files (*)"));
@@ -185,7 +186,7 @@ ScriptEditor::ScriptEditor(ProcessHandle* proc, AutoAssembler* autoAsm, QWidget*
         } else QMessageBox::warning(this, tr("Load failed"), f.errorString());
     });
 
-    auto* saveBtn = new QAction(tr("Save"), this);
+    auto* saveBtn = new QAction(icon(IconId::Save), tr("Save"), this);
     connect(saveBtn, &QAction::triggered, this, [this]() {
         QPointer<ScriptEditor> self(this);
         auto path = QFileDialog::getSaveFileName(this, tr("Save Script"), "", tr("CE Scripts (*.cea *.CEA);;All Files (*)"));
@@ -207,7 +208,10 @@ ScriptEditor::ScriptEditor(ProcessHandle* proc, AutoAssembler* autoAsm, QWidget*
     toolbar->addAction(saveBtn);
     toolbar->addSeparator();
 
-    toolbar->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    toolbar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    // Icons beside the labels; small icons and padding keep the row on screen.
+    toolbar->setIconSize(QSize(16, 16));
+    toolbar->setStyleSheet(QStringLiteral("QToolButton { padding: 4px 7px; }"));
     toolbar->widgetForAction(executeBtn_)->setObjectName("primaryButton");
     executeBtn_->setShortcut(QKeySequence("Ctrl+Return"));
     addAction(executeBtn_);
@@ -215,6 +219,7 @@ ScriptEditor::ScriptEditor(ProcessHandle* proc, AutoAssembler* autoAsm, QWidget*
     addAction(loadBtn);
     saveBtn->setShortcut(QKeySequence::Save);
     addAction(saveBtn);
+    saveFileAction_ = saveBtn;
 
     // Injection templates gather a site and delegate to the live-code generator.
     auto* templateMenu = new QMenu(toolbar);
@@ -250,7 +255,7 @@ ScriptEditor::ScriptEditor(ProcessHandle* proc, AutoAssembler* autoAsm, QWidget*
             editor_->insertPlainText(body);
         });
     }
-    auto* templateAction = toolbar->addAction(tr("Templates"));
+    auto* templateAction = toolbar->addAction(icon(IconId::Template), tr("Templates"));
     templateAction->setMenu(templateMenu);
     templateAction->setToolTip(tr("Generate a template for the selected instruction (Ctrl+I)"));
     if (auto* button = qobject_cast<QToolButton*>(toolbar->widgetForAction(templateAction)))
@@ -302,8 +307,51 @@ ScriptEditor::~ScriptEditor() {
 }
 
 void ScriptEditor::closeEvent(QCloseEvent* event) {
+    if (saveToEntry_ && editor_->document()->isModified()) {
+        QPointer<ScriptEditor> self(this);
+        const auto answer = QMessageBox::question(this, tr("Unsaved script"),
+            tr("Save the changes to \"%1\" in the cheat table?").arg(defaultDescription_),
+            QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Save);
+        if (!self) return;
+        if (answer == QMessageBox::Cancel || (answer == QMessageBox::Save && !saveToEntryNow())) {
+            event->ignore();
+            return;
+        }
+    }
     if (!cleanupInjection()) { event->ignore(); return; }
     QMainWindow::closeEvent(event);
+}
+
+void ScriptEditor::setSaveToEntry(std::function<bool(const QString& script)> save) {
+    saveToEntry_ = std::move(save);
+    setTableButtonText(tr("Save to Table"));
+    if (addTableBtn_) addTableBtn_->setEnabled(static_cast<bool>(saveToEntry_));
+    // Ctrl+S saves where the script came from; saving to a file stays on the
+    // toolbar button.
+    if (saveFileAction_) saveFileAction_->setShortcut({});
+    if (addTableBtn_) {
+        addTableBtn_->setShortcut(QKeySequence::Save);
+        addAction(addTableBtn_);
+    }
+    editor_->document()->setModified(false);
+}
+
+bool ScriptEditor::saveToEntryNow() {
+    const auto script = editor_->toPlainText();
+    if (script.trimmed().isEmpty()) {
+        output_->setTextColor(ce::gui::editorPalette().error);
+        output_->append(tr("The script is empty; nothing was saved."));
+        return false;
+    }
+    if (!saveToEntry_(script)) {
+        output_->setTextColor(ce::gui::editorPalette().error);
+        output_->append(tr("Not saved: the record is gone, or a script is running in the table. Try again."));
+        return false;
+    }
+    editor_->document()->setModified(false);
+    output_->setTextColor(ce::gui::editorPalette().success);
+    output_->append(tr("Saved to the cheat table. Toggle its checkbox to enable/disable."));
+    return true;
 }
 
 void ScriptEditor::updateExecutionActions() {
@@ -482,6 +530,7 @@ void ScriptEditor::onGenerateInjection(ce::InjectionKind kind) {
 }
 
 void ScriptEditor::onAddToTable() {
+    if (saveToEntry_) { saveToEntryNow(); return; }
     QPointer<ScriptEditor> self(this);
     auto script = editor_->toPlainText();
     if (script.trimmed().isEmpty()) {

@@ -12,6 +12,17 @@
 
 namespace ce::gui {
 
+// The address shown in a cell ("0x..." or bare hex), 0 if it holds none.
+static uintptr_t cellAddress(QTableWidget* table, int row, int column) {
+    auto* item = table->item(row, column);
+    if (!item) return 0;
+    QString text = item->text().trimmed();
+    if (text.startsWith("0x", Qt::CaseInsensitive)) text = text.mid(2);
+    bool ok = false;
+    const uintptr_t value = text.toULongLong(&ok, 16);
+    return ok ? value : 0;
+}
+
 FindStaticsWindow::FindStaticsWindow(ProcessHandle* proc, QWidget* parent)
     : QMainWindow(parent), proc_(proc) {
     setWindowTitle(tr("Find Statics"));
@@ -48,6 +59,9 @@ FindStaticsWindow::FindStaticsWindow(ProcessHandle* proc, QWidget* parent)
     hh->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     hh->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     table_->setSelectionBehavior(QAbstractItemView::SelectRows);
+    connect(table_, &QAbstractItemView::activated, this, [this](const QModelIndex& index) {
+        if (const uintptr_t addr = cellAddress(table_, index.row(), 0)) emit navigateTo(addr);
+    });
     styleDataTable(table_);
     setEmptyHint(table_, tr("Static addresses in the module's data, and the code that references them, appear here."));
     table_->setProperty("monospace", true);   // font from the theme sheet

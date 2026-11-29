@@ -2,6 +2,7 @@
 #include <cstring>
 #include <optional>
 #include "gui/theme.hpp"
+#include "core/expression.hpp"
 #include <QRegularExpression>
 #include <QGridLayout>
 #include <QGroupBox>
@@ -15,6 +16,16 @@
 #include <QMessageBox>
 
 namespace ce::gui {
+
+// A target typed as hex, module+offset, a symbol or a [pointer] path.
+static std::optional<uintptr_t> parseTargetAddress(ProcessHandle* proc, const QString& text) {
+    const QString t = text.trimmed();
+    if (t.isEmpty()) return std::nullopt;
+    if (auto a = ExpressionParser(proc, nullptr).parse(t.toStdString()); a && *a) return *a;
+    bool ok = false;
+    const uintptr_t a = t.toULongLong(&ok, 16);
+    return ok ? std::optional<uintptr_t>(a) : std::nullopt;
+}
 
 PointerScanDialog::PointerScanDialog(ProcessHandle* proc, QWidget* parent)
     : QDialog(parent), proc_(proc) {
@@ -126,8 +137,15 @@ PointerScanDialog::PointerScanDialog(ProcessHandle* proc, QWidget* parent)
     resultsTable_->setProperty("monospace", true);   // font from the theme sheet
     styleDataTable(resultsTable_);
     setEmptyHint(resultsTable_, tr("Enter the address of a value and click Scan to find pointer paths that lead to it."));
-    connect(resultsTable_, &QTableWidget::cellDoubleClicked, this, &PointerScanDialog::onResultDoubleClicked);
+    // activated is a double-click and Enter on a row alike.
+    connect(resultsTable_, &QAbstractItemView::activated, this,
+            [this](const QModelIndex& index) { onResultDoubleClicked(index.row(), index.column()); });
     layout->addWidget(resultsTable_);
+    // Enter in the results must not reach a default button, which wiped them
+    // with a new scan (or cancelled the running one). Enter in the target
+    // field starts a scan.
+    for (auto* button : findChildren<QPushButton*>()) { button->setAutoDefault(false); button->setDefault(false); }
+    connect(targetEdit_, &QLineEdit::returnPressed, this, [this]() { if (!worker_.joinable()) onScan(); });
 }
 
 PointerScanDialog::~PointerScanDialog() {
@@ -147,9 +165,9 @@ void PointerScanDialog::onScan() {
     }
     if (!proc_) return;
 
-    bool ok;
-    uintptr_t target = targetEdit_->text().toULongLong(&ok, 16);
-    if (!ok) { statusLabel_->setText(tr("Invalid address")); return; }
+    const auto parsed = parseTargetAddress(proc_, targetEdit_->text());
+    if (!parsed) { statusLabel_->setText(tr("Invalid address")); targetEdit_->setFocus(); targetEdit_->selectAll(); return; }
+    const uintptr_t target = *parsed;
 
     statusLabel_->setText(tr("Scanning..."));
     resultsTable_->setRowCount(0);
@@ -321,8 +339,8 @@ void PointerScanDialog::onRescan() {
         tr("New target address (hex) the paths should now resolve to:"),
         QLineEdit::Normal, targetEdit_->text(), &ok);
     if (!ok) return;
-    uintptr_t newTarget = text.toULongLong(&ok, 16);
-    if (!ok || !newTarget) { statusLabel_->setText(tr("Invalid address")); return; }
+    const uintptr_t newTarget = parseTargetAddress(proc_, text).value_or(0);
+    if (!newTarget) { statusLabel_->setText(tr("Invalid address")); return; }
     rescanTo(newTarget);
 }
 

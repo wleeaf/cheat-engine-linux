@@ -347,16 +347,22 @@ void MonoDissectorWindow::applyFilter(const QString& text) {
             bool clsMatch = needle.isEmpty() ||
                 cls->text(0).contains(needle, Qt::CaseInsensitive);
             bool anyField = clsMatch;
+            bool fieldHit = false;
             for (int k = 0; k < cls->childCount(); ++k) {
                 bool fMatch = needle.isEmpty() ||
                     cls->child(k)->text(0).contains(needle, Qt::CaseInsensitive);
                 cls->child(k)->setHidden(!clsMatch && !fMatch);
                 anyField = anyField || fMatch;
+                fieldHit = fieldHit || (!needle.isEmpty() && fMatch);
             }
             cls->setHidden(!anyField);
+            // Open the classes whose fields matched, or the match stays hidden
+            // in a collapsed node.
+            if (fieldHit) cls->setExpanded(true);
             imgVisible = imgVisible || anyField;
         }
         img->setHidden(!imgVisible);
+        if (!needle.isEmpty() && imgVisible) img->setExpanded(true);
     }
 }
 

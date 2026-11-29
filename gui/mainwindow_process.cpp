@@ -409,7 +409,7 @@ void MainWindow::onDisconnectProcess() {
     addressListModel_->setProcess(nullptr);resultsModel_->setProcess(nullptr);resultsModel_->clear();
     lastResult_.reset();undoResult_.reset();lastResultType_=undoResultType_=ValueType::Int32;
     lastResultValueSize_=undoResultValueSize_=0;foundLabel_->setText(tr("Found: 0"));
-    processLabel_->setText(tr("No process selected"));processLabel_->setToolTip({});processDetail_->setText(tr("Press Ctrl+O or click the magnifier to choose a process."));currentProcessName_.clear();updateWindowTitle();updateScanButtons();
+    processLabel_->setText(tr("No process selected"));processLabel_->setToolTip({});processDetail_->setText(tr("Press Ctrl+O or click the process button to choose a process."));currentProcessName_.clear();updateWindowTitle();updateScanButtons();
 }
 
 // The network half of attaching to a ceserver target: no GUI state, so the

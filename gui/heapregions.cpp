@@ -55,7 +55,8 @@ HeapRegionsWindow::HeapRegionsWindow(ProcessHandle* proc, QWidget* parent)
         hh->setSectionResizeMode(c, QHeaderView::ResizeToContents);
     styleDataTable(table_);
     table_->setToolTip(tr("Double-click a region to browse it"));
-    connect(table_, &QTableWidget::cellDoubleClicked, this, [this](int row, int) {
+    connect(table_, &QAbstractItemView::activated, this, [this](const QModelIndex& activatedIndex) {
+        const int row = activatedIndex.row();
         bool ok = false;
         uintptr_t addr = table_->item(row, 0)->text().toULongLong(&ok, 16);
         if (ok) emit navigateTo(addr);

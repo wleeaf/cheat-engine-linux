@@ -1,5 +1,12 @@
 <RCC>
   <qresource prefix="/">
     <file alias="icon.png">../packaging/cheatengine.png</file>
+    <file alias="icons/cheatengine-16.png">../packaging/icons/cheatengine-16.png</file>
+    <file alias="icons/cheatengine-24.png">../packaging/icons/cheatengine-24.png</file>
+    <file alias="icons/cheatengine-32.png">../packaging/icons/cheatengine-32.png</file>
+    <file alias="icons/cheatengine-48.png">../packaging/icons/cheatengine-48.png</file>
+    <file alias="icons/cheatengine-64.png">../packaging/icons/cheatengine-64.png</file>
+    <file alias="icons/cheatengine-128.png">../packaging/icons/cheatengine-128.png</file>
+    <file alias="icons/cheatengine-256.png">../packaging/icons/cheatengine-256.png</file>
   </qresource>
 </RCC>

@@ -1,5 +1,7 @@
 /// Break-and-trace window — runs a Tracer on a worker thread, displays decoded steps.
 
+#include "core/expression.hpp"
+#include <optional>
 #include "gui/tracerwindow.hpp"
 #include "gui/theme.hpp"
 #include <QDialogButtonBox>
@@ -26,6 +28,18 @@ extern "C" {
 #include <QTimer>
 
 namespace ce::gui {
+
+// An address typed as hex, module+offset, a symbol or a [pointer] path.
+static std::optional<uintptr_t> parseAddressText(ProcessHandle* proc, const QString& text) {
+    const QString t = text.trimmed();
+    if (t.isEmpty()) return std::nullopt;
+    if (auto a = ExpressionParser(proc, nullptr).parse(t.toStdString()); a && *a) return *a;
+    QString digits = t;
+    if (digits.startsWith("0x", Qt::CaseInsensitive)) digits = digits.mid(2);
+    bool ok = false;
+    const uintptr_t a = digits.toULongLong(&ok, 16);
+    return ok ? std::optional<uintptr_t>(a) : std::nullopt;
+}
 
 RegisterCondition::~RegisterCondition() {
     if (lua_) lua_close(lua_);
@@ -292,6 +306,9 @@ void TracerWindow::buildUi() {
     setCentralWidget(central);
 
     connect(startBtn_, &QPushButton::clicked, this, &TracerWindow::onStart);
+    // Enter in an address field starts the trace, as the button does.
+    for (QLineEdit* edit : {startAddressEdit_, stopAddressEdit_, moduleStartEdit_, moduleEndEdit_})
+        connect(edit, &QLineEdit::returnPressed, this, [this]() { if (startBtn_->isEnabled()) onStart(); });
     connect(cancelBtn_, &QPushButton::clicked, this, &TracerWindow::onCancel);
     connect(saveBtn_, &QPushButton::clicked, this, &TracerWindow::onSave);
 
@@ -315,13 +332,12 @@ void TracerWindow::onStart() {
     auto address=[this](QLineEdit* edit,uintptr_t& result) {
         auto text=edit->text().trimmed();
         if (text.isEmpty()) { result=0; return true; }
-        bool ok=false;
-        auto value=text.toULongLong(&ok,16);
-        if (!ok || value>UINTPTR_MAX) {
-            statusLabel_->setText(tr("Invalid hexadecimal address"));
+        const auto value=parseAddressText(proc_,text);
+        if (!value) {
+            statusLabel_->setText(tr("Invalid address"));
             edit->setFocus(); edit->selectAll(); return false;
         }
-        result=static_cast<uintptr_t>(value); return true;
+        result=*value; return true;
     };
     if (!address(startAddressEdit_,cfg.startAddress) || !address(stopAddressEdit_,cfg.stopAddress)) return;
     cfg.maxSteps = maxStepsSpin_->value();

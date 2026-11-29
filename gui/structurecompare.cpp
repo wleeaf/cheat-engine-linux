@@ -1,3 +1,5 @@
+#include "core/expression.hpp"
+#include <optional>
 #include "gui/structurecompare.hpp"
 #include "gui/hexformat.hpp"
 
@@ -22,6 +24,18 @@
 #include <QVBoxLayout>
 
 namespace ce::gui {
+
+// An address typed as hex, module+offset, a symbol or a [pointer] path.
+static std::optional<uintptr_t> parseAddressText(ProcessHandle* proc, const QString& text) {
+    const QString t = text.trimmed();
+    if (t.isEmpty()) return std::nullopt;
+    if (auto a = ExpressionParser(proc, nullptr).parse(t.toStdString()); a && *a) return *a;
+    QString digits = t;
+    if (digits.startsWith("0x", Qt::CaseInsensitive)) digits = digits.mid(2);
+    bool ok = false;
+    const uintptr_t a = digits.toULongLong(&ok, 16);
+    return ok ? std::optional<uintptr_t>(a) : std::nullopt;
+}
 
 namespace {
 constexpr int kAddressRole = Qt::UserRole + 1;
@@ -102,13 +116,11 @@ StructureCompareWindow::StructureCompareWindow(ProcessHandle* process, QWidget* 
 
 void StructureCompareWindow::addAddressPrompt(int group) {
     bool ok = false;
-    const QString text = QInputDialog::getText(this, tr("Add Address"), tr("Address of a structure (hex):"),
+    const QString text = QInputDialog::getText(this, tr("Add Address"), tr("Address of a structure (hex, module+offset or symbol):"),
                                                QLineEdit::Normal, QString(), &ok);
     if (!ok) return;
-    QString digits = text.trimmed();
-    if (digits.startsWith("0x", Qt::CaseInsensitive)) digits.remove(0, 2);
-    const uintptr_t address = digits.toULongLong(&ok, 16);
-    if (ok) addToGroup(group, address);
+    if (const auto address = parseAddressText(process_, text)) addToGroup(group, *address);
+    else if (info_) info_->setText(tr("Invalid address: %1").arg(text.trimmed()));
 }
 
 void StructureCompareWindow::addToGroup(int group, uintptr_t address) {

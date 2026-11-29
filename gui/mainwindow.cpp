@@ -1,7 +1,10 @@
 #include <bit>
+#include <climits>
 #include "core/target_capabilities.hpp"
 #include "arch/target_arch.hpp"
 #include <csignal>
+#include "gui/updater.hpp"
+#include "gui/icons.hpp"
 #include "gui/mainwindow.hpp"
 #include "gui/code_editor.hpp"
 #include "core/local_target.hpp"
@@ -383,11 +386,11 @@ void MainWindow::setupUi() {
     addressListView_->setMinimumHeight(140);
 
     auto* bottomBar = new QHBoxLayout;
-    auto* advBtn = new QPushButton(tr("Advanced Options"));
+    auto* advBtn = new QPushButton(icon(IconId::Settings), tr("Advanced Options"));
     // CE "Advanced Options" = the Code list (AdvancedOptionsUnit): a persistent
     // list of code addresses from find-what-writes, with disassemble/NOP/restore.
     connect(advBtn, &QPushButton::clicked, this, &MainWindow::showAdvancedOptions);
-    auto* extrasBtn = new QPushButton(tr("Table Extras"));
+    auto* extrasBtn = new QPushButton(icon(IconId::Extras), tr("Table Extras"));
     // CE "Table Extras" opens the table notes (Comments) — a free-text memo saved
     // with the table. (Save/Load now live in the File menu.)
     connect(extrasBtn, &QPushButton::clicked, this, &MainWindow::showComments);
@@ -415,33 +418,16 @@ void MainWindow::buildProcessBar(UiParts& parts) {
     // Remove the default button padding so the icon fills the button instead of
     // being clipped by the frame.
     openBtn->setStyleSheet("QPushButton { padding: 0px; }");
-    // Prefer the bundled app icon; if it isn't available, draw a crosshair
-    // target (thematic for a scanner) instead of falling back to plain text.
-    // A crisp, purpose-drawn "find process" magnifying glass (drawn at 4x and
-    // downscaled) rather than the scaled app logo, so it reads cleanly at button
-    // size. The accent blue is legible on both the light and dark process bar.
-    QPixmap btnIcon(88, 88);
-    btnIcon.setDevicePixelRatio(1.0);
-    btnIcon.fill(Qt::transparent);
-    {
-        QPainter p(&btnIcon);
-        p.setRenderHint(QPainter::Antialiasing);
-        QPen pen(QColor(0x3f, 0x77, 0xe6));   // accent blue
-        pen.setWidthF(8);
-        pen.setCapStyle(Qt::RoundCap);
-        p.setPen(pen);
-        p.setBrush(Qt::NoBrush);
-        p.drawEllipse(QPointF(36, 36), 22, 22);      // lens
-        p.drawLine(QPointF(52, 52), QPointF(74, 74)); // handle
-    }
-    openBtn->setIcon(QIcon(btnIcon.scaled(24, 24, Qt::KeepAspectRatio, Qt::SmoothTransformation)));
+    // The process glyph (a window under a target reticle, the app icon's motif)
+    // in the accent colour, which reads on both the light and dark process bar.
+    openBtn->setIcon(icon(IconId::Process, IconTone::Accent));
     openBtn->setIconSize(QSize(24, 24));
     connect(openBtn, &QPushButton::clicked, this, &MainWindow::onOpenProcess);
     processLabel_ = new QLabel(tr("No process selected"));
     processLabel_->setObjectName("processLabel");
     processLabel_->setStyleSheet(QString("font-weight: 600; font-size: %1pt;")
         .arg(QApplication::font().pointSizeF() * 1.1, 0, 'f', 1));
-    processDetail_ = new QLabel(tr("Press Ctrl+O or click the magnifier to choose a process."));
+    processDetail_ = new QLabel(tr("Press Ctrl+O or click the process button to choose a process."));
     processDetail_->setObjectName("processDetail");
     processDetail_->setProperty("secondary", true);
     processBar->addWidget(openBtn);
@@ -508,15 +494,17 @@ void MainWindow::buildResultsPane(UiParts& parts) {
 
     connect(resultsView_, &QTableView::doubleClicked, this, &MainWindow::onResultDoubleClicked);
     // Enter adds all selected results to the address list (complements the
-    // context menu's "Add N selected").
-    auto* addSelSc = new QShortcut(QKeySequence(Qt::Key_Return), resultsView_);
-    addSelSc->setContext(Qt::WidgetShortcut);
-    connect(addSelSc, &QShortcut::activated, this, [this]() {
-        if (!lastResult_) return;
-        auto sel = resultsView_->selectionModel()->selectedRows();
-        for (auto& idx : sel)
-            onResultDoubleClicked(idx);   // the same record a double-click adds
-    });
+    // context menu's "Add N selected"); Delete removes them from the results.
+    for (auto key : {Qt::Key_Return, Qt::Key_Enter}) {
+        auto* addSelSc = new QShortcut(QKeySequence(key), resultsView_);
+        addSelSc->setContext(Qt::WidgetShortcut);
+        connect(addSelSc, &QShortcut::activated, this, [this]() {
+            if (lastResult_) addResultsToTable(resultsView_->selectionModel()->selectedRows());
+        });
+    }
+    auto* removeResultsSc = new QShortcut(QKeySequence::Delete, resultsView_);
+    removeResultsSc->setContext(Qt::WidgetShortcut);
+    connect(removeResultsSc, &QShortcut::activated, this, &MainWindow::removeSelectedResults);
     resultsView_->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(resultsView_, &QTableView::customContextMenuRequested, this, &MainWindow::showResultsMenu);
     // Ctrl+C copies the selected result addresses (the "Copy address(es)" menu
@@ -546,40 +534,12 @@ void MainWindow::buildResultsPane(UiParts& parts) {
     leftLayout->addLayout(foundRow);
 
     auto* leftBtns = new QHBoxLayout;
-    auto* memViewBtn = new QPushButton(tr("Memory View"));
+    auto* memViewBtn = new QPushButton(icon(IconId::MemoryView), tr("Memory View"));
     memViewBtn->setObjectName("memoryViewButton");
     memViewBtn->setToolTip(tr("Browse the selected process's memory"));
     connect(memViewBtn, &QPushButton::clicked, this, &MainWindow::onMemoryView);
-    auto* addAddrBtn = new QPushButton(tr("Add Address"));
-    connect(addAddrBtn, &QPushButton::clicked, this, [this]() {
-        // CE uses formAddressChange for both add and edit.
-        ce::gui::ChangeAddressDialog dlg("", mapValueType(valueTypeCombo_->currentIndex()),
-                                         false, 1, this, /*showSigned=*/true, process_.get());
-        openAddressDialog_ = &dlg;
-        dlg.setWindowTitle(tr("Add address"));
-        if (dlg.exec() != QDialog::Accepted) return;
-        auto text = dlg.address();
-        if (text.isEmpty()) return;
-        auto addr = parseAddressExpr(text);
-        if (addr) {
-            // Keep the address EXPRESSION (not just the resolved absolute) whenever
-            // it isn't a plain hex literal, so pointer chains ("[base]+8"),
-            // module+offset ("game.exe+1C"), and symbols re-resolve every refresh
-            // AND survive save/reload across ASLR. A bare hex address is static.
-            auto trimmed = text.trimmed();
-            auto hexBody = trimmed;
-            if (hexBody.startsWith("0x") || hexBody.startsWith("0X")) hexBody = hexBody.mid(2);
-            bool plainHex = !hexBody.isEmpty() &&
-                std::all_of(hexBody.begin(), hexBody.end(),
-                            [](QChar c){ return std::isxdigit(c.toLatin1()); });
-            QString expr = plainHex ? QString() : trimmed;
-            // Every field of the dialog, as Add Address Manually applies them.
-            const int id = addressListModel_->addEntry(*addr, dlg.valueType(), tr("Manual entry"), expr, (size_t)dlg.length());
-            addressListModel_->setHexView(id, dlg.showHex());
-            addressListModel_->setSigned(id, dlg.isSigned());
-        } else
-            QMessageBox::warning(this, tr("Add Address"), QString(tr("Could not resolve \"%1\".")).arg(text.trimmed()));
-    });
+    auto* addAddrBtn = new QPushButton(icon(IconId::AddAddress), tr("Add Address"));
+    connect(addAddrBtn, &QPushButton::clicked, this, &MainWindow::addAddressManually);
     leftBtns->addWidget(memViewBtn);
     leftBtns->addWidget(addAddrBtn);
     leftBtns->addStretch();
@@ -710,21 +670,25 @@ void MainWindow::buildScanControls(UiParts& parts) {
 
     // Buttons
     auto* btnLayout = new QHBoxLayout;
-    firstScanBtn_ = new QPushButton(tr("First Scan"));
+    firstScanBtn_ = new QPushButton(icon(IconId::Scan, IconTone::OnAccent), tr("First Scan"));
     // Accent "primary action" styling comes from the theme (QPushButton#primaryButton).
     firstScanBtn_->setObjectName("primaryButton");
-    nextScanBtn_ = new QPushButton(tr("Next Scan"));
+    nextScanBtn_ = new QPushButton(icon(IconId::NextScan), tr("Next Scan"));
     nextScanBtn_->setObjectName("nextScanButton");
     nextScanBtn_->setEnabled(false);
-    undoScanBtn_ = new QPushButton(tr("Undo Scan"));
+    undoScanBtn_ = new QPushButton(icon(IconId::Undo), tr("Undo Scan"));
     undoScanBtn_->setEnabled(false);
     connect(firstScanBtn_, &QPushButton::clicked, this, &MainWindow::onFirstScan);
     connect(nextScanBtn_, &QPushButton::clicked, this, &MainWindow::onNextScan);
     connect(undoScanBtn_, &QPushButton::clicked, this, &MainWindow::onUndoScan);
     // Enter in the value field scans (CE-style): Next Scan when one is in progress,
     // otherwise First Scan. Same for the second ("between") value box.
+    // A scan that found nothing leaves Next Scan off; Enter then would be the
+    // New Scan reset, which throws the session away without asking, so it says
+    // what to do instead.
     auto scanOnEnter = [this]() {
         if (nextScanBtn_->isEnabled()) onNextScan();
+        else if (lastResult_) statusBar()->showMessage(tr("The last scan found nothing. Undo Scan or start a New Scan."), 5000);
         else if (firstScanBtn_->isEnabled()) onFirstScan();
     };
     connect(scanValueEdit_, &QLineEdit::returnPressed, this, scanOnEnter);
@@ -952,6 +916,30 @@ void MainWindow::buildAddressList() {
     setLuaMainForm(this);
     // Run the user's autorun/ Lua scripts (CE autorun/) once the window is fully up.
     QTimer::singleShot(0, this, [this]() { runAutorunScripts(); });
+    // Updates: a background check a few seconds after start (at most daily, off
+    // in Settings > Network); a newer release shows as a button in the status bar.
+    updateChecker_ = new UpdateChecker(this);
+    connect(updateChecker_, &UpdateChecker::updateAvailable, this,
+            [this](const ReleaseInfo& release, bool userAsked) {
+        if (userAsked) { showUpdateDialog(release); return; }
+        if (updateNotice_) updateNotice_->deleteLater();
+        updateNotice_ = new QPushButton(icon(IconId::Update, IconTone::OnAccent),
+                                        tr("Update available: %1").arg(release.version));
+        updateNotice_->setProperty("primary", true);
+        updateNotice_->setToolTip(tr("Cheat Engine for Linux %1 is out. Click for what's new and to update.")
+                                      .arg(release.version));
+        connect(updateNotice_, &QPushButton::clicked, this, [this, release]() { showUpdateDialog(release); });
+        statusBar()->addPermanentWidget(updateNotice_);
+    });
+    connect(updateChecker_, &UpdateChecker::upToDate, this, [this](const QString& latest) {
+        QMessageBox::information(this, tr("Check for Updates"),
+            tr("You have the latest version (%1).").arg(versionNewer(currentVersion(), latest) ? currentVersion() : latest));
+    });
+    connect(updateChecker_, &UpdateChecker::checkFailed, this, [this](const QString& reason) {
+        QMessageBox::warning(this, tr("Check for Updates"),
+            tr("Could not check for updates: %1").arg(reason));
+    });
+    QTimer::singleShot(5000, updateChecker_, &UpdateChecker::checkIfDue);
     addressListView_ = new QTableView;
     addressListView_->setModel(addressListModel_);
     addressListView_->setAlternatingRowColors(true);   // activates the theme's zebra rows
@@ -1024,9 +1012,13 @@ void MainWindow::buildAddressList() {
     addressListView_->setDropIndicatorShown(true);
     addressListView_->setDragDropMode(QAbstractItemView::InternalMove);
     addressListView_->setDefaultDropAction(Qt::MoveAction);
-    // Double-clicking a script entry's Address/Type/Value cell (which carry no
-    // editable data for a script) opens the auto-assembler editor for it. The
-    // Description cell still edits inline.
+    // Editing (CE): double-click a cell to change it. Description, Type and Value
+    // edit in place (Type and a Value with a drop-down list as a list); Address
+    // opens the Change address dialog, which also takes pointers and lengths.
+    // The view's own double-click trigger is off so a double-click starts exactly
+    // one thing; F2 still edits the current cell and Enter changes the value.
+    addressListView_->setItemDelegate(new AddressListDelegate(addressListView_));
+    addressListView_->setEditTriggers(QAbstractItemView::EditKeyPressed);
     connect(addressListView_, &QAbstractItemView::doubleClicked, this,
             [this](const QModelIndex& idx) {
         if (!idx.isValid()) return;
@@ -1036,33 +1028,50 @@ void MainWindow::buildAddressList() {
             reapplyGroupCollapse();
             return;
         }
+        // A script has no address, type or value: those cells open its script.
         if (idx.column() != 1 && addressListModel_->isScriptEntry(idx.row())) {
             editScriptEntry(idx.row());
             return;
         }
-        // CE: double-clicking the Address cell browses that address in the Memory
-        // Viewer, focusing the disassembler for code or the hex dump for data
-        // (Shift forces the disassembler, Ctrl forces the hex dump).
         if (idx.column() == 2) {
             const int row = idx.row();
             const auto& ents = addressListModel_->entries();
-            if (row < 0 || row >= (int)ents.size()) return;
-            const auto& e = ents[row];
-            if (e.isGroup || addressListModel_->isScriptEntry(row) || e.address == 0) return;
-            auto* mv = openMemoryView(e.address);
-            if (!mv) return;
-            bool exec = false;
-            if (process_) {
-                if (auto rg = process_->queryRegion(e.address))
-                    exec = (rg->protection & ce::MemProt::Exec);
-            }
+            if (row < 0 || row >= (int)ents.size() || ents[row].isGroup) return;
+            // Shift or Ctrl double-click browses the address in the Memory Viewer
+            // instead (Shift the disassembler, Ctrl the hex dump).
             const auto mods = QApplication::keyboardModifiers();
-            const auto pane = ce::chooseMemViewPane(exec, mods & Qt::ShiftModifier,
-                                                    mods & Qt::ControlModifier);
-            mv->focusPane(pane == ce::MemViewPane::Disassembler
-                              ? MemoryBrowser::Pane::Disassembler
-                              : MemoryBrowser::Pane::HexDump);
+            if ((mods & (Qt::ShiftModifier | Qt::ControlModifier)) && ents[row].address != 0) {
+                browseEntryInMemoryView(row);
+                return;
+            }
+            changeEntryAddress(row);
+            return;
         }
+        if (idx.column() >= 1 && (addressListModel_->flags(idx) & Qt::ItemIsEditable))
+            addressListView_->edit(idx);
+    });
+    // Enter changes the current record's value (CE), or renames a group.
+    auto* editValueShortcut = new QShortcut(QKeySequence(Qt::Key_Return), addressListView_);
+    editValueShortcut->setContext(Qt::WidgetShortcut);
+    auto* editValueShortcut2 = new QShortcut(QKeySequence(Qt::Key_Enter), addressListView_);
+    editValueShortcut2->setContext(Qt::WidgetShortcut);
+    auto editCurrentValue = [this]() {
+        const QModelIndex cur = addressListView_->currentIndex();
+        // WidgetShortcut: an open cell editor holds the focus, so this never fires inside one.
+        if (!cur.isValid()) return;
+        const int row = cur.row();
+        if (addressListModel_->isScriptEntry(row)) { editScriptEntry(row); return; }
+        const QModelIndex value = addressListModel_->index(row, 4);
+        const QModelIndex target = (addressListModel_->flags(value) & Qt::ItemIsEditable)
+            ? value : addressListModel_->index(row, 1);
+        addressListView_->setCurrentIndex(target);
+        addressListView_->edit(target);
+    };
+    connect(editValueShortcut, &QShortcut::activated, this, editCurrentValue);
+    connect(editValueShortcut2, &QShortcut::activated, this, editCurrentValue);
+    // A drop resets the list; select the moved record again where it landed.
+    connect(addressListModel_, &AddressListModel::entryDropped, this, [this](int id) {
+        QTimer::singleShot(0, this, [this, id]() { selectTableIds({id}); });
     });
     addressListView_->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(addressListView_, &QWidget::customContextMenuRequested, this, &MainWindow::showAddressListMenu);
@@ -1083,9 +1092,18 @@ void MainWindow::buildAddressList() {
     auto* moveDownSc = new QShortcut(QKeySequence("Ctrl+Down"), addressListView_);
     moveDownSc->setContext(Qt::WidgetShortcut);
     connect(moveDownSc, &QShortcut::activated, this, [moveSel]() { moveSel(+1); });
+    auto* browseShortcut = new QShortcut(QKeySequence("Ctrl+B"), addressListView_);
+    browseShortcut->setContext(Qt::WidgetShortcut);
+    connect(browseShortcut, &QShortcut::activated, this, [this]() {
+        const QModelIndex cur = addressListView_->currentIndex();
+        if (cur.isValid()) browseEntryInMemoryView(cur.row());
+    });
     auto* copyShortcut = new QShortcut(QKeySequence::Copy, addressListView_);
     copyShortcut->setContext(Qt::WidgetShortcut);
     connect(copyShortcut, &QShortcut::activated, this, &MainWindow::onCopyAddresses);
+    auto* cutShortcut = new QShortcut(QKeySequence::Cut, addressListView_);
+    cutShortcut->setContext(Qt::WidgetShortcut);
+    connect(cutShortcut, &QShortcut::activated, this, [this]() { onCopyAddresses(); deleteSelectedEntries(false); });
     auto* pasteShortcut = new QShortcut(QKeySequence::Paste, addressListView_);
     pasteShortcut->setContext(Qt::WidgetShortcut);
     connect(pasteShortcut, &QShortcut::activated, this, &MainWindow::onPasteAddresses);
@@ -1271,6 +1289,7 @@ void MainWindow::showResultsMenu(const QPoint& pos) {
     auto* removeAct = menu.addAction(sel.size() > 1
         ? QString(tr("Remove %1 selected addresses from the results")).arg(sel.size())
         : QString(tr("Remove selected address from the results")));
+    removeAct->setShortcut(QKeySequence::Delete);
     menu.addSeparator();
     auto* accAct = menu.addAction(tr("Find out what accesses this address"));
     auto* wrAct  = menu.addAction(tr("Find out what writes to this address"));
@@ -1285,46 +1304,111 @@ void MainWindow::showResultsMenu(const QPoint& pos) {
     }
     const uintptr_t firstAddr = resultsModel_->addressAt(sel.first().row());
     if (picked == addAct) {
-        for (auto& idx : sel)
-            onResultDoubleClicked(idx);   // the same record a double-click adds
+        addResultsToTable(sel);
     } else if (picked == browseAct || picked == disasmAct) {
         // Full-featured viewer (breakpoints, add-to-list, Tools/Debug menus),
         // the same one the Memory View button opens, not a stripped-down clone.
-        openMemoryView(firstAddr);
+        if (auto* mv = openMemoryView(firstAddr); mv && picked == disasmAct)
+            mv->focusPane(MemoryBrowser::Pane::Disassembler);
     } else if (picked == copyAct) {
         QStringList addrs;
         for (auto& idx : sel)
             addrs << QString("0x%1").arg(resultsModel_->addressAt(idx.row()), 0, 16);
         QApplication::clipboard()->setText(addrs.join('\n'));
     } else if (picked == removeAct) {
-        // Swap in a pruned copy of the result so the removal persists into a later
-        // Next Scan (CE "remove selected addresses from the list"). The pre-prune set
-        // becomes the undo state, so "Undo scan" brings the removed rows back.
-        std::vector<bool> mask(lastResult_->count(), false);
-        for (auto& idx : sel) {
-            int r = idx.row();
-            if (r >= 0 && r < (int)mask.size()) mask[r] = true;
-        }
-        // A failure (incomplete result files, a full disk) must not escape
-        // the slot: that would terminate Cheat Engine.
-        std::unique_ptr<ce::ScanResult> pruned;
-        try { pruned = ce::pruneScanResult(*lastResult_, lastResultValueSize_, mask); }
-        catch (const std::exception& error) {
-            QMessageBox::warning(this, tr("Remove from results"), QString::fromStdString(error.what()));
-            return;
-        }
-        resultsModel_->setResult(pruned.get(), lastResultType_, lastResultValueSize_, resultsModel_->stringEncoding());
-        undoResult_ = std::move(lastResult_);
-        undoResultType_ = lastResultType_;
-        undoResultValueSize_ = lastResultValueSize_;
-        lastResult_ = std::move(pruned);
-        foundLabel_->setText(foundLabelText(lastResult_->count()));
-        updateScanButtons();
+        removeSelectedResults();
     } else if (picked == accAct) {
         startCodeFinderForAddress(firstAddr, /*writesOnly=*/false);
     } else if (picked == wrAct) {
         startCodeFinderForAddress(firstAddr, /*writesOnly=*/true);
     }
+}
+
+// CE's "Add Address Manually" (the Add Address button and the table's menu):
+// the same formAddressChangeUnit as "Change address", so a new record gets its
+// type, flags, length and an optional pointer in one dialog. An address that
+// does not resolve keeps the dialog open; anything but a plain number is kept
+// as an expression that re-resolves on every refresh.
+void MainWindow::addAddressManually() {
+    ce::gui::ChangeAddressDialog dlg("", mapValueType(valueTypeCombo_->currentIndex()),
+                                     false, 1, this, /*showSigned=*/true, process_.get());
+    dlg.setWindowTitle(tr("Add address"));
+    dlg.setAddressValidator([this](const QString& text) { return !process_ || parseAddressExpr(text).has_value(); });
+    openAddressDialog_ = &dlg;
+    if (dlg.exec() != QDialog::Accepted) return;
+    const QString text = dlg.address().trimmed();
+    if (text.isEmpty()) return;
+    QString digits = text;
+    if (digits.startsWith("0x") || digits.startsWith("0X")) digits = digits.mid(2);
+    const bool plainHex = !digits.isEmpty() &&
+        std::all_of(digits.begin(), digits.end(), [](QChar c) { return std::isxdigit(c.toLatin1()); });
+    const uintptr_t address = parseAddressExpr(text).value_or(0);
+    const int id = addressListModel_->addEntry(address, dlg.valueType(), tr("No description"),
+                                               plainHex ? QString() : text, (size_t)dlg.length());
+    addressListModel_->setHexView(id, dlg.showHex());
+    addressListModel_->setSigned(id, dlg.isSigned());
+    selectTableIds({id});
+}
+
+// The record's address in the Memory Viewer, on the disassembler for code and
+// the hex dump for data; Shift forces the disassembler, Ctrl the hex dump.
+void MainWindow::browseEntryInMemoryView(int row) {
+    const auto& ents = addressListModel_->entries();
+    if (row < 0 || row >= (int)ents.size()) return;
+    const auto& e = ents[row];
+    if (e.isGroup || !e.autoAsmScript.isEmpty() || e.address == 0) return;
+    const uintptr_t address = e.address;
+    auto* mv = openMemoryView(address);
+    if (!mv) return;
+    bool exec = false;
+    if (process_) {
+        if (auto rg = process_->queryRegion(address))
+            exec = (rg->protection & ce::MemProt::Exec);
+    }
+    const auto mods = QApplication::keyboardModifiers();
+    const auto pane = ce::chooseMemViewPane(exec, mods & Qt::ShiftModifier,
+                                            mods & Qt::ControlModifier);
+    mv->focusPane(pane == ce::MemViewPane::Disassembler
+                      ? MemoryBrowser::Pane::Disassembler
+                      : MemoryBrowser::Pane::HexDump);
+}
+
+// CE "Change address" (formAddressChangeUnit): edit address/type/flags.
+void MainWindow::changeEntryAddress(int row) {
+    if (row < 0 || row >= (int)addressListModel_->entries().size()) return;
+    const auto& e = addressListModel_->entries()[row];
+    if (e.isGroup || !e.autoAsmScript.isEmpty()) return;
+    // The dialog's event loop runs table scripts that can add or remove
+    // records: take the ID now, never a reference or row.
+    const int id = e.id;
+    QString addrStr = !e.addressExpr.isEmpty()
+        ? e.addressExpr : QString("0x%1").arg((qulonglong)e.address, 0, 16);
+    ce::gui::ChangeAddressDialog dlg(addrStr, e.type, e.showAsHex,
+                                     (int)e.byteCount, this, e.showAsSigned,
+                                     process_.get());
+    // A record's own address passes even when it does not resolve right now
+    // (a symbol a table script registers later), so its type can still change.
+    dlg.setAddressValidator([this, addrStr](const QString& text) {
+        return !process_ || addrStr.contains(text) || parseAddressExpr(text).has_value();
+    });
+    openAddressDialog_ = &dlg;
+    if (dlg.exec() != QDialog::Accepted) return;
+    if (addressListModel_->rowOfId(id) < 0) return;   // deleted meanwhile
+    const QString a = dlg.address();
+    bool numeric = false;
+    qulonglong v = a.toULongLong(&numeric, 16);
+    if (numeric && !a.contains('[') && !a.contains('+') && !a.contains(' '))
+        addressListModel_->setAddress(id, (uintptr_t)v);
+    else
+        addressListModel_->setAddressExpression(id, a.toStdString());
+    const ce::ValueType nt = dlg.valueType();
+    addressListModel_->setType(id, nt);
+    addressListModel_->setHexView(id, dlg.showHex());
+    addressListModel_->setSigned(id, dlg.isSigned());
+    // Length applies to String / Array of byte (and Unicode strings).
+    if (nt == ce::ValueType::String || nt == ce::ValueType::UnicodeString ||
+        nt == ce::ValueType::ByteArray)
+        addressListModel_->setByteCount(id, (std::size_t)dlg.length());
 }
 
 void MainWindow::showAddressListMenu(const QPoint& pos) {
@@ -1343,33 +1427,7 @@ void MainWindow::showAddressListMenu(const QPoint& pos) {
     }
 
     menu.addSeparator();
-    menu.addAction(tr("Add Address Manually..."), [this]() {
-        // CE's "Add Address Manually" opens the same formAddressChangeUnit as
-        // "Change address", so a new entry gets its type, flags, length, and an
-        // optional structured pointer in one dialog.
-        ce::gui::ChangeAddressDialog dlg("", mapValueType(valueTypeCombo_->currentIndex()),
-                                         false, 0, this, /*showSigned=*/true, process_.get());
-        openAddressDialog_ = &dlg;
-        if (dlg.exec() != QDialog::Accepted) return;
-        const QString a = dlg.address();
-        if (a.trimmed().isEmpty()) return;
-        bool numeric = false;
-        qulonglong v = a.toULongLong(&numeric, 16);
-        int id;
-        if (numeric && !a.contains('[') && !a.contains('+') && !a.contains(' ')) {
-            id = addressListModel_->addEntry((uintptr_t)v, dlg.valueType(),
-                                             tr("No description"), QString(), (size_t)dlg.length());
-        } else {
-            // Symbolic / module+offset / pointer chain: store the expression so it
-            // re-resolves live, seeding the initial numeric address if resolvable.
-            uintptr_t addr0 = 0;
-            if (auto r = parseAddressExpr(a)) addr0 = *r;
-            id = addressListModel_->addEntry(addr0, dlg.valueType(),
-                                             tr("No description"), a, (size_t)dlg.length());
-        }
-        addressListModel_->setHexView(id, dlg.showHex());
-        addressListModel_->setSigned(id, dlg.isSigned());
-    });
+    menu.addAction(tr("Add Address Manually..."), this, &MainWindow::addAddressManually);
     menu.addAction(tr("Add Group"), [this]() {
         addressListModel_->addGroup();
     });
@@ -1400,41 +1458,13 @@ void MainWindow::addRecordEditActions(QMenu& menu, const QList<QPersistentModelI
                && !addressListModel_->entries()[firstRow].isGroup) {
         // CE "Change address" (formAddressChangeUnit): edit address/type/flags.
         menu.addAction(tr("Change address..."), [this, first]() {
-            const int firstRow = first.row();
-            if (firstRow < 0 || firstRow >= (int)addressListModel_->entries().size()) return;
-            // The dialog's event loop runs table scripts that can add or
-            // remove records: take the ID now, never a reference or row.
-            const auto& e = addressListModel_->entries()[firstRow];
-            const int id = e.id;
-            QString addrStr = !e.addressExpr.isEmpty()
-                ? e.addressExpr : QString("0x%1").arg((qulonglong)e.address, 0, 16);
-            ce::gui::ChangeAddressDialog dlg(addrStr, e.type, e.showAsHex,
-                                             (int)e.byteCount, this, e.showAsSigned,
-                                             process_.get());
-            openAddressDialog_ = &dlg;
-            if (dlg.exec() != QDialog::Accepted) return;
-            if (addressListModel_->rowOfId(id) < 0) return;   // deleted meanwhile
-            const QString a = dlg.address();
-            bool numeric = false;
-            qulonglong v = a.toULongLong(&numeric, 16);
-            if (numeric && !a.contains('[') && !a.contains('+') && !a.contains(' '))
-                addressListModel_->setAddress(id, (uintptr_t)v);
-            else
-                addressListModel_->setAddressExpression(id, a.toStdString());
-            const ce::ValueType nt = dlg.valueType();
-            addressListModel_->setType(id, nt);
-            addressListModel_->setHexView(id, dlg.showHex());
-            addressListModel_->setSigned(id, dlg.isSigned());
-            // Length applies to String / Array of byte (and Unicode strings).
-            if (nt == ce::ValueType::String || nt == ce::ValueType::UnicodeString ||
-                nt == ce::ValueType::ByteArray)
-                addressListModel_->setByteCount(id, (std::size_t)dlg.length());
+            if (first.row() >= 0) changeEntryAddress(first.row());
         });
         menu.addSeparator();
     }
 
     // CE PopupMenu2: Cut / Copy / Paste (PasteTableentryFRM).
-    menu.addAction(tr("Cut"), QKeySequence::Cut, this, [this]() { onCopyAddresses(); onDeleteAddresses(); });
+    menu.addAction(tr("Cut"), QKeySequence::Cut, this, [this]() { onCopyAddresses(); deleteSelectedEntries(false); });
     menu.addAction(tr("Copy"), QKeySequence::Copy, this, &MainWindow::onCopyAddresses);
     // The same paste as Ctrl+V: every field, groups, scripts and CE XML.
     menu.addAction(tr("Paste"), QKeySequence::Paste, this, &MainWindow::onPasteAddresses);
@@ -1621,17 +1651,22 @@ QMenu* MainWindow::addRecordValueActions(QMenu& menu, const QList<QPersistentMod
 
     menu.addSeparator();
     auto* typeMenu = menu.addMenu(tr("Change type"));
-    const std::pair<QString, ValueType> typeChoices[] = {
-        {tr("Byte"), ValueType::Byte}, {tr("2 Bytes"), ValueType::Int16},
-        {tr("4 Bytes"), ValueType::Int32}, {tr("8 Bytes"), ValueType::Int64},
-        {tr("Float"), ValueType::Float}, {tr("Double"), ValueType::Double},
-        {tr("Pointer"), ValueType::Pointer},
-    };
-    for (const auto& [label, vt] : typeChoices) {
-        typeMenu->addAction(label, [this, selected, vt]() {
-            for (auto& idx : selected) addressListModel_->setEntryType(idx.row(), vt);
+    // The Type cell's own list (every type a record can hold), with the first
+    // selected record's type checked.
+    const auto& typeEnts = addressListModel_->entries();
+    const int typeRow = selected.isEmpty() ? -1 : selected.first().row();
+    const QModelIndex typeCell = addressListModel_->index(typeRow, 3);
+    const QStringList typeLabels = typeCell.data(AddressListModel::ChoicesRole).toStringList();
+    const QString currentType = typeCell.data(Qt::EditRole).toString();
+    for (const QString& label : typeLabels) {
+        auto* act = typeMenu->addAction(label, [this, selected, label]() {
+            for (auto& idx : selected)
+                if (idx.isValid()) addressListModel_->setData(addressListModel_->index(idx.row(), 3), label, Qt::EditRole);
         });
+        act->setCheckable(true);
+        act->setChecked(label == currentType);
     }
+    typeMenu->setEnabled(!typeLabels.isEmpty() && typeRow < (int)typeEnts.size());
 
     return encodingMenu;
 }
@@ -1687,22 +1722,24 @@ void MainWindow::addRecordToolActions(QMenu& menu, const QList<QPersistentModelI
     // have no address.
     if (firstRow >= 0 && firstRow < (int)ents0.size()
         && !ents0[firstRow].isGroup && ents0[firstRow].autoAsmScript.isEmpty()) {
-        menu.addAction(tr("Browse this memory region"), [this, selected]() {
-            if (!process_ || selected.isEmpty()) return;
-            auto& entries = addressListModel_->entries();
-            int row = selected.first().row();
-            if (row >= 0 && row < (int)entries.size())
-                openMemoryView(entries[row].address);   // full-featured viewer
+        auto* browse = menu.addAction(tr("Browse this memory region"), [this, selected]() {
+            if (!selected.isEmpty() && selected.first().row() >= 0)
+                browseEntryInMemoryView(selected.first().row());
+        });
+        browse->setShortcut(QKeySequence("Ctrl+B"));
+    }
+    // A group or a script has no address to watch.
+    if (firstRow >= 0 && firstRow < (int)ents0.size()
+        && !ents0[firstRow].isGroup && ents0[firstRow].autoAsmScript.isEmpty()) {
+        menu.addAction(tr("Find what accesses this address"), [this, selected]() {
+            if (!selected.isEmpty())
+                startCodeFinder(selected.first().row(), false);
+        });
+        menu.addAction(tr("Find what writes to this address"), [this, selected]() {
+            if (!selected.isEmpty())
+                startCodeFinder(selected.first().row(), true);
         });
     }
-    menu.addAction(tr("Find what accesses this address"), [this, selected]() {
-        if (!selected.isEmpty())
-            startCodeFinder(selected.first().row(), false);
-    });
-    menu.addAction(tr("Find what writes to this address"), [this, selected]() {
-        if (!selected.isEmpty())
-            startCodeFinder(selected.first().row(), true);
-    });
     // CE "Pointer scan for this address".
     if (firstRow >= 0 && firstRow < (int)ents0.size()
         && !ents0[firstRow].isGroup && ents0[firstRow].autoAsmScript.isEmpty()) {
@@ -1787,12 +1824,38 @@ void MainWindow::addRecordToolActions(QMenu& menu, const QList<QPersistentModelI
     }
 }
 
-void MainWindow::onDeleteAddresses() {
+void MainWindow::onDeleteAddresses() { deleteSelectedEntries(true); }
+
+void MainWindow::deleteSelectedEntries(bool confirm) {
     auto selected = addressListView_->selectionModel()->selectedRows();
     if (selected.isEmpty()) return;
     QList<int> rows;
-    for (auto& idx : selected) rows.append(idx.row());
+    std::vector<std::size_t> picked;
+    int firstRow = INT_MAX;
+    for (auto& idx : selected) {
+        rows.append(idx.row());
+        picked.push_back(static_cast<std::size_t>(idx.row()));
+        firstRow = std::min(firstRow, idx.row());
+    }
+    // One record goes without asking, as in Cheat Engine; more than one, or a
+    // group with everything under it, asks first since there is no undo.
+    if (confirm) {
+        std::vector<int> indents;
+        for (const auto& e : addressListModel_->entries()) indents.push_back(e.indent);
+        const auto doomed = ce::expandGroupDeletion(indents, picked).size();
+        if (doomed > 1 && QMessageBox::question(this, tr("Delete records"),
+                tr("Delete %1 records from the table?").arg(doomed),
+                QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes) != QMessageBox::Yes)
+            return;
+    }
     addressListModel_->removeEntries(rows);
+    // Leave the cursor on the record that took the first one's place, so
+    // Delete can be pressed again.
+    const int left = addressListModel_->rowCount();
+    if (left > 0 && firstRow != INT_MAX) {
+        const QModelIndex next = addressListModel_->index(std::min(firstRow, left - 1), 1);
+        addressListView_->selectionModel()->setCurrentIndex(next, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+    }
 }
 
 void MainWindow::moveSelectedEntry(int row, int delta) {
@@ -1860,7 +1923,13 @@ void MainWindow::onPasteAddresses() {
         obj.remove("id");
         entries.append(obj);
     }
+    const int before = addressListModel_->rowCount();
     addressListModel_->fromJson(entries, true);
+    // Select what was pasted, so it can be moved or edited straight away.
+    std::vector<int> pastedIds;
+    const auto& all = addressListModel_->entries();
+    for (int row = before; row < (int)all.size(); ++row) pastedIds.push_back(all[row].id);
+    selectTableIds(pastedIds);
 }
 
 void MainWindow::onFreezeTimer() {
@@ -1888,6 +1957,26 @@ QByteArray MainWindow::tableFingerprint() const {
 }
 
 void MainWindow::markTableSaved() { savedTableFingerprint_ = tableFingerprint(); }
+
+void MainWindow::checkForUpdates() { if (updateChecker_) updateChecker_->checkNow(); }
+
+void MainWindow::showUpdateDialog(const ReleaseInfo& release) {
+    auto* dialog = new UpdateDialog(release, this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    connect(dialog, &UpdateDialog::restartRequested, this, [this]() {
+        // As for a language change: closing offers to save the table and
+        // releases the target first, then the new AppImage starts.
+        if (!close()) return;
+        if (!ce::gui::launchRestart())
+            QMessageBox::warning(nullptr, tr("Update"),
+                tr("Cheat Engine could not restart itself. Start it again to use the new version."));
+        QCoreApplication::quit();
+    });
+    connect(dialog, &QDialog::finished, this, [this]() {
+        if (updateNotice_) updateNotice_->deleteLater();
+    });
+    dialog->show();
+}
 
 void MainWindow::restartAfterLanguageChange() {
     // closeEvent() offers to save the table and releases the target users
@@ -2111,7 +2200,7 @@ void MainWindow::wireBrowserAnnotations(MemoryBrowser* browser) {
     });
     // File > New window: open through openMemoryView so the new viewer is tracked
     // (and frozen on target exit), not left holding a stale ProcessHandle.
-    browser->setNewWindowOpener([this](uintptr_t addr) { openMemoryView(addr); });
+    browser->setNewWindowOpener([this](uintptr_t addr) { openMemoryView(addr, true); });
 }
 
 void MainWindow::editScriptEntry(int row) {
@@ -2121,20 +2210,27 @@ void MainWindow::editScriptEntry(int row) {
     int id = entries[row].id;
     QString desc = entries[row].description;
     QString script = entries[row].autoAsmScript;
+    // One editor per record: opening it again brings that editor forward.
+    if (auto open = scriptEditors_.value(id)) {
+        if (open->isMinimized()) open->showNormal();
+        open->raise();
+        open->activateWindow();
+        return;
+    }
 
     auto* editor = new ScriptEditor(process_.get(), &autoAsm_, this);
     trackTargetWindow(editor);
     editor->setAttribute(Qt::WA_DeleteOnClose);
     editor->setWindowTitle(tr("Auto Assembler: %1").arg(desc));
     editor->setDefaultDescription(desc);
-    editor->setTableButtonText(tr("Save to Table"));
     editor->setScript(script.toStdString());
     // Save back to THIS entry (found by stable id, so it survives reordering)
     // instead of appending a duplicate row.
-    editor->setAddToTable([this, id](const QString& d, const QString& s) {
-        addressListModel_->updateScriptEntryById(id, d, s);
+    editor->setSaveToEntry([this, id](const QString& s) {
+        return addressListModel_->updateScriptEntryById(id, QString(), s);
     });
     editor->setBeforeExecute([this]() { stopCodeFindersForInjection(); });
+    scriptEditors_.insert(id, editor);
     editor->show();
 }
 
@@ -2697,8 +2793,26 @@ QDialog* MainWindow::openSettingsDialog(const QString& page) {
     return dlg;
 }
 
-MemoryBrowser* MainWindow::openMemoryView(uintptr_t addr) {
+MemoryBrowser* MainWindow::openMemoryView(uintptr_t addr, bool newWindow) {
     if (!process_) return nullptr;
+    // One Memory Viewer, as in Cheat Engine: browsing again moves the open one
+    // to the address and brings it forward instead of stacking new windows.
+    // The viewer's File > New window asks for another.
+    std::erase_if(memoryViewers_, [](const QPointer<MemoryBrowser>& p) { return p.isNull(); });
+    if (!newWindow && !memoryViewers_.empty()) {
+        MemoryBrowser* open = memoryViewers_.back();
+        if (addr) {
+            open->gotoAddress(addr);
+        } else if (lastResult_) {
+            auto sel = resultsView_->selectionModel()->selectedRows();
+            if (!sel.isEmpty()) open->gotoAddress(resultsModel_->addressAt(sel.first().row()));
+        }
+        if (open->isMinimized()) open->showNormal();
+        open->show();
+        open->raise();
+        open->activateWindow();
+        return open;
+    }
     auto* browser = new MemoryBrowser(process_.get(), this);
     browser->setAttribute(Qt::WA_DeleteOnClose);
     wireBrowserAnnotations(browser);
@@ -2833,6 +2947,7 @@ void MainWindow::populateBrowserMenus(MemoryBrowser* b) {
         if (!process_) return;
         auto* w = new StackViewWindow(process_.get(), this);
         trackTargetWindow(w);
+        connect(w, &StackViewWindow::navigateTo, this, [this](uintptr_t a) { openMemoryView(a); });
         w->setAttribute(Qt::WA_DeleteOnClose); w->show();
     });
     view->addAction(tr("Graphical memory view"), this, [this]() {
@@ -2868,6 +2983,7 @@ void MainWindow::populateBrowserMenus(MemoryBrowser* b) {
             if (!process_) return;
             auto* bm = new BranchMapper(process_.get(), this);
             trackTargetWindow(bm);
+            connect(bm, &BranchMapper::navigateTo, this, [this](uintptr_t a) { openMemoryView(a); });
             bm->setAttribute(Qt::WA_DeleteOnClose); bm->show();
         });
     }
@@ -2927,6 +3043,7 @@ void MainWindow::addAnalysisToolsMenu(QMenu* tools) {
         if (!process_) { QMessageBox::warning(this, tr("No process"), tr("Open a process first.")); return; }
         auto* w = new FindStaticsWindow(process_.get(), this);
         trackTargetWindow(w);
+        connect(w, &FindStaticsWindow::navigateTo, this, [this](uintptr_t a) { openMemoryView(a); });
         w->setAttribute(Qt::WA_DeleteOnClose); w->show();
     });
     tools->addAction(tr("Mono dissector..."), this, &MainWindow::openMonoDissector);

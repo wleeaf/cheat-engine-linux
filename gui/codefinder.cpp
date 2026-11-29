@@ -375,22 +375,26 @@ void CodeFinderWindow::onContextMenu(const QPoint& pos) {
     if (!picked) return;
     if (picked == showAct) {
         showInDisasm_(addr);
-    } else if (picked == nopAct) {
-        if (nopInstructionAt(addr)) {
-            refresh();   // the menu's event loop may have re-sorted the rows; relabel by address
-            statusLabel_->setText(tr("Patched 0x%1 to NOPs.").arg(addr, 0, 16));
-        } else {
-            statusLabel_->setText(tr("Could not patch 0x%1.").arg(addr, 0, 16));
+    } else if (picked == nopAct || picked == restoreAct) {
+        // Every chosen row, like Add and Check others; by address, since the
+        // rows may have been re-sorted while the menu was open.
+        const bool nop = picked == nopAct;
+        int done = 0, failed = 0;
+        for (const auto& [entryAddr, text] : entries) {
+            if (!entryAddr || noppedOriginals_.contains(entryAddr) != !nop) continue;
+            if (nop ? nopInstructionAt(entryAddr) : restoreInstructionAt(entryAddr)) ++done; else ++failed;
         }
-    } else if (picked == restoreAct) {
-        if (restoreInstructionAt(addr)) {
-            refresh();
-            statusLabel_->setText(tr("Restored the original code at 0x%1.").arg(addr, 0, 16));
-        } else {
-            statusLabel_->setText(tr("Could not restore 0x%1.").arg(addr, 0, 16));
-        }
+        refresh();
+        if (entries.size() == 1)
+            statusLabel_->setText(failed ? (nop ? tr("Could not patch 0x%1.") : tr("Could not restore 0x%1.")).arg(addr, 0, 16)
+                                         : (nop ? tr("Patched 0x%1 to NOPs.") : tr("Restored the original code at 0x%1.")).arg(addr, 0, 16));
+        else
+            statusLabel_->setText((nop ? tr("Patched %1 instructions to NOPs") : tr("Restored %1 instructions")).arg(done)
+                                  + (failed ? tr(", %1 failed.").arg(failed) : QStringLiteral(".")));
     } else if (picked == infoAct) {
-        if (auto* item = table_->item(row, 0)) emit table_->itemDoubleClicked(item);
+        // The row that holds the clicked instruction now, not the old row number.
+        for (int r = 0; r < table_->rowCount(); ++r)
+            if (addressOfRow(r) == addr) { if (auto* item = table_->item(r, 0)) emit table_->itemDoubleClicked(item); break; }
     } else if (picked == accessesAct) {
         onStop();   // one tracer at a time
         findAccesses_(addr);

@@ -73,6 +73,7 @@ private:
     // Network
     QLineEdit* ceserverHostEdit_;
     QSpinBox* ceserverPortSpin_;
+    QCheckBox* updateCheck_ = nullptr;
 
     // AI Assistant: model and address per provider, edited one at a time.
     QComboBox* agentProviderCombo_;

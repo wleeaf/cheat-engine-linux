@@ -14,6 +14,10 @@ class StackViewWindow : public QMainWindow {
 public:
     explicit StackViewWindow(ce::ProcessHandle* proc, QWidget* parent = nullptr);
 
+signals:
+    /// Double-click or Enter on an address: browse it in the Memory Viewer.
+    void navigateTo(uintptr_t addr);
+
 private:
     void populateThreads();
     void refreshStack();

@@ -1,6 +1,9 @@
 // AddressListModel: the address list (values, freezing, scripts, groups,
 // hotkeys, JSON form) and its ce::IAddressList implementation for Lua.
 #include <bit>
+#include <QRegularExpression>
+#include <QAbstractItemView>
+#include <QItemSelectionModel>
 #include "core/target_capabilities.hpp"
 #include "arch/target_arch.hpp"
 #include <csignal>
@@ -97,6 +100,17 @@ using namespace mainwindow_detail;
 
 // Defined with the Type-column helpers near the end of the file; data() needs it.
 static QString valueTypeLabel(ce::ValueType t);
+
+// The types a record can be switched to from its Type cell, in Cheat Engine's order.
+// Custom needs a type name, so it is offered only to a record that already has one.
+static std::vector<ValueType> editableValueTypes(ValueType current) {
+    std::vector<ValueType> types{ValueType::Byte, ValueType::Int16, ValueType::Int32, ValueType::Int64,
+                                 ValueType::Float, ValueType::Double, ValueType::String,
+                                 ValueType::UnicodeString, ValueType::ByteArray, ValueType::Binary,
+                                 ValueType::Pointer};
+    if (current == ValueType::Custom) types.push_back(ValueType::Custom);
+    return types;
+}
 
 // ═══════════════════════════════════════════════════════════════
 // AddressListModel
@@ -267,6 +281,21 @@ static QMap<QString, QString> parseDropdownList(const QString& dropdownList) {
         auto label = item.mid(sep + 1).trimmed();
         if (!value.isEmpty())
             choices[value] = label.isEmpty() ? value : label;
+    }
+    return choices;
+}
+
+// The drop-down choices in the order the table lists them (parseDropdownList sorts
+// them by value text, which puts "10" before "2").
+static std::vector<std::pair<QString, QString>> orderedDropdownChoices(const QString& dropdownList) {
+    std::vector<std::pair<QString, QString>> choices;
+    for (const auto& rawItem : normalizedDropdownList(dropdownList).split('\n', Qt::SkipEmptyParts)) {
+        const auto item = rawItem.trimmed();
+        const auto sep = item.indexOf(':');
+        if (sep <= 0) continue;
+        const auto value = item.left(sep).trimmed();
+        const auto label = item.mid(sep + 1).trimmed();
+        if (!value.isEmpty()) choices.emplace_back(value, label.isEmpty() ? value : label);
     }
     return choices;
 }
@@ -1182,6 +1211,27 @@ QVariant AddressListModel::data(const QModelIndex& index, int role) const {
         if (index.column() == 4) return e.currentValue;
         return {};
     }
+    if (role == ChoicesRole || role == ChoiceValuesRole || role == FreeTextRole) {
+        const bool script = !e.autoAsmScript.isEmpty();
+        if (e.isGroup || script) return {};
+        if (index.column() == 3) {
+            if (role == FreeTextRole) return false;
+            QStringList labels;
+            for (auto t : editableValueTypes(e.type)) labels << valueTypeLabel(t);
+            return labels;
+        }
+        if (index.column() == 4 && !e.dropdownList.isEmpty()) {
+            // CE's "Disallow manual user input" is ReadOnly="1" on <DropDownList>.
+            if (role == FreeTextRole)
+                return !e.tableFields.value("dropdownAttributes").toString()
+                            .contains(QRegularExpression(R"(ReadOnly\s*=\s*["']1["'])"));
+            QStringList out;
+            for (const auto& [value, label] : orderedDropdownChoices(e.dropdownList))
+                out << (role == ChoicesRole ? label : value);
+            return out;
+        }
+        return {};
+    }
     if (role != Qt::DisplayRole) return {};
 
     switch (index.column()) {
@@ -1286,7 +1336,9 @@ bool AddressListModel::dropMimeData(const QMimeData* data, Qt::DropAction action
     } else {
         dest = (int)entries_.size();                  // empty area: move to the end
     }
+    const int movedId = entries_[src].id;
     moveEntryBlock(src, dest, nestIndent);
+    emit entryDropped(movedId);
     // Return false: the move is done here, so Qt must not also remove the source rows
     // (its default InternalMove completion would corrupt the list).
     return false;
@@ -1787,4 +1839,97 @@ bool AddressListModel::setFreezeMode(int id, int mode) {
     entries_[row].freezeMode = static_cast<ce::FreezeMode>(mode);
     return true;
 }
+} // namespace ce::gui
+
+// ── Cell editors ──
+
+namespace ce::gui {
+
+AddressListDelegate::AddressListDelegate(QAbstractItemView* view)
+    : QStyledItemDelegate(view), view_(view) {}
+
+QWidget* AddressListDelegate::createEditor(QWidget* parent, const QStyleOptionViewItem& option,
+                                           const QModelIndex& index) const {
+    const QStringList choices = index.data(AddressListModel::ChoicesRole).toStringList();
+    if (choices.isEmpty()) return QStyledItemDelegate::createEditor(parent, option, index);
+    auto* combo = new QComboBox(parent);
+    combo->addItems(choices);
+    const QStringList values = index.data(AddressListModel::ChoiceValuesRole).toStringList();
+    for (int i = 0; i < combo->count() && i < values.size(); ++i) combo->setItemData(i, values[i]);
+    const bool freeText = index.data(AddressListModel::FreeTextRole).toBool();
+    combo->setEditable(freeText);
+    if (freeText) combo->setInsertPolicy(QComboBox::NoInsert);
+    combo->setMaxVisibleItems(16);
+    // Picking a choice is the whole edit: commit and close at once, so a
+    // double-click and one more click change the type.
+    auto* self = const_cast<AddressListDelegate*>(this);
+    connect(combo, &QComboBox::activated, self, [self, combo](int) {
+        emit self->commitData(combo);
+        emit self->closeEditor(combo, QAbstractItemDelegate::NoHint);
+    });
+    // Open the list straight away for a fixed list; a list the user may also type
+    // into keeps the keyboard in its text field until they open it.
+    if (!freeText) QTimer::singleShot(0, combo, [combo]() { if (combo->isVisible()) combo->showPopup(); });
+    return combo;
+}
+
+void AddressListDelegate::setEditorData(QWidget* editor, const QModelIndex& index) const {
+    // The value refresh repaints every few hundred milliseconds and Qt hands each
+    // change of the edited cell to the open editor, which threw away what the
+    // user was typing. Fill an editor once, when it opens.
+    if (editor->property("ceFilled").toBool()) return;
+    editor->setProperty("ceFilled", true);
+    auto* combo = qobject_cast<QComboBox*>(editor);
+    if (!combo) { QStyledItemDelegate::setEditorData(editor, index); return; }
+    const QString current = index.data(Qt::EditRole).toString().trimmed();
+    int at = combo->findData(current);
+    if (at < 0) at = combo->findText(current, Qt::MatchFixedString);
+    if (at >= 0) combo->setCurrentIndex(at);
+    else if (combo->isEditable()) combo->setEditText(current);
+    if (combo->isEditable() && combo->lineEdit()) combo->lineEdit()->selectAll();
+}
+
+void AddressListDelegate::setModelData(QWidget* editor, QAbstractItemModel* model,
+                                       const QModelIndex& index) const {
+    QVariant value;
+    if (auto* combo = qobject_cast<QComboBox*>(editor)) {
+        const int at = combo->currentIndex();
+        // An edited combo text that no longer names the selected choice is typed input.
+        if (at >= 0 && (!combo->isEditable() || combo->currentText() == combo->itemText(at)))
+            value = combo->itemData(at).isValid() ? combo->itemData(at) : QVariant(combo->itemText(at));
+        else
+            value = combo->currentText();
+    } else if (auto* line = qobject_cast<QLineEdit*>(editor)) {
+        value = line->text();
+    } else {
+        QStyledItemDelegate::setModelData(editor, model, index);
+        return;
+    }
+    auto* list = qobject_cast<AddressListModel*>(model);
+    const int column = index.column();
+    const bool spread = list && (column == 3 || column == 4) && view_ && view_->selectionModel()
+                        && view_->selectionModel()->isRowSelected(index.row(), {});
+    // Taken before the write, which can run table code that moves records.
+    std::vector<int> others;
+    QString dropdown;
+    if (spread && index.row() < (int)list->entries().size()) {
+        dropdown = list->entries()[index.row()].dropdownList;
+        for (const auto& row : view_->selectionModel()->selectedRows())
+            if (row.row() != index.row() && row.row() < (int)list->entries().size())
+                others.push_back(list->entries()[row.row()].id);
+    }
+    if (!model->setData(index, value, Qt::EditRole)) return;
+    // Type and Value go to every selected record, as Cheat Engine's change dialogs
+    // do; the description and address stay per record.
+    for (int id : others) {
+        const int row = list->rowOfId(id);
+        if (row < 0) continue;
+        const QModelIndex other = list->index(row, column);
+        if (!(list->flags(other) & Qt::ItemIsEditable)) continue;
+        // A drop-down value means something only to records with the same list.
+        if (column == 4 && list->entries()[row].dropdownList != dropdown) continue;
+        if (!list->setData(other, value, Qt::EditRole) && column == 4) break;   // one error box, not one per record
+    }
+}
+
 } // namespace ce::gui

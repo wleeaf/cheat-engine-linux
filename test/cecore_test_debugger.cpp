@@ -797,6 +797,61 @@ void test_codefinder_software_stack_refused() {
            refused && alive ? "OK" : "FAILED", alive ? "alive" : "KILLED");
 }
 
+// Issue #17: a thread that exits between CodeFinder listing the threads and
+// stopping them is that thread's end, not the target's. The child keeps
+// starting threads that exit at once while a sibling writes the watched value.
+static volatile int g_cf_churn_watched = 0;
+void test_codefinder_thread_exit_during_startup() {
+    printf("\n── Test: find-what-writes starts while threads come and go ──\n");
+    int fds[2];
+    if (pipe(fds) != 0) { printf("  thread exits during startup: FAILED\n"); return; }
+    pid_t child = fork();
+    if (child == 0) {
+        prctl(PR_SET_PDEATHSIG, SIGKILL);
+        close(fds[0]);
+        std::thread([] { for (;;) { g_cf_churn_watched = g_cf_churn_watched + 1; usleep(500); } }).detach();
+        (void)!write(fds[1], "x", 1);
+        for (;;) {
+            pthread_t t;
+            if (pthread_create(&t, nullptr, [](void*) -> void* { return nullptr; }, nullptr) == 0)
+                pthread_detach(t);
+            usleep(50);
+        }
+        _exit(0);
+    }
+    close(fds[1]);
+    if (child < 0) { close(fds[0]); printf("  thread exits during startup: FAILED\n"); return; }
+    char tok = 0;
+    (void)!read(fds[0], &tok, 1);
+    close(fds[0]);
+
+    LinuxProcessHandle proc(child);
+    LinuxDebugger dbg;
+    int startedRuns = 0, hitRuns = 0;
+    constexpr int kRuns = 25;
+    std::string firstError;
+    for (int run = 0; run < kRuns; ++run) {
+        CodeFinder finder;
+        if (finder.start(proc, dbg, reinterpret_cast<uintptr_t>(&g_cf_churn_watched), true)) {
+            ++startedRuns;
+            for (int i = 0; i < 100 && finder.results().empty(); ++i) usleep(5000);
+            if (!finder.results().empty()) ++hitRuns;
+        } else if (firstError.empty()) {
+            firstError = finder.lastError().message();
+        }
+        finder.stop();
+    }
+    usleep(50000);
+    int status = 0;
+    bool alive = waitpid(child, &status, WNOHANG) == 0;
+    kill(child, SIGKILL);
+    waitpid(child, nullptr, 0);
+    bool ok = startedRuns == kRuns && hitRuns == kRuns && alive;
+    printf("  every start succeeds and sees the write: %s (%d/%d started, %d hit, target %s%s%s)\n",
+           ok ? "OK" : "FAILED", startedRuns, kRuns, hitRuns, alive ? "alive" : "KILLED",
+           firstError.empty() ? "" : ", first error: ", firstError.c_str());
+}
+
 #ifdef __x86_64__
 extern "C" void cecore_fs_load();
 asm(".text\n.globl cecore_fs_load\n.type cecore_fs_load,@function\ncecore_fs_load:\n"

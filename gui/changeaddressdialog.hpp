@@ -8,6 +8,7 @@
 #include <QString>
 
 #include <cstdint>
+#include <functional>
 #include <vector>
 
 class QLineEdit;
@@ -31,6 +32,11 @@ public:
                         ce::ProcessHandle* proc = nullptr);
 
     QString address() const;
+    /// Checks the address on OK (a pointer's base, in pointer mode): a false
+    /// answer keeps the dialog open with the error shown, so a typo is fixed in
+    /// place instead of retyped.
+    void setAddressValidator(std::function<bool(const QString&)> valid) { validator_ = std::move(valid); }
+    void accept() override;
     ce::ValueType valueType() const;   // folds the Unicode box into String -> UnicodeString
     bool showHex() const;
     bool isUnicode() const;
@@ -77,6 +83,9 @@ private:
     std::vector<QLineEdit*> offsetEdits_;
     QLabel* previewLabel_ = nullptr;           // live "-> 0x...." of the resolved chain
     ce::ProcessHandle* proc_ = nullptr;        // for the live pointer resolution (may be null)
+    QLabel* errorLabel_ = nullptr;             // why OK did not close the dialog
+    std::function<bool(const QString&)> validator_;
+    bool offsetsValid() const;
 };
 
 }  // namespace ce::gui

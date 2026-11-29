@@ -1,6 +1,8 @@
 /// Branch Mapper window — LBR sample collector + frequency view.
 
 #include "gui/branchmapper.hpp"
+#include <set>
+#include <QItemSelectionModel>
 #include "gui/theme.hpp"
 #include <limits>
 #include "core/local_target.hpp"
@@ -13,6 +15,17 @@
 #include <QMessageBox>
 
 namespace ce::gui {
+
+// The address shown in a cell ("0x..." or bare hex), 0 if it holds none.
+static uintptr_t cellAddress(QTableWidget* table, int row, int column) {
+    auto* item = table->item(row, column);
+    if (!item) return 0;
+    QString text = item->text().trimmed();
+    if (text.startsWith("0x", Qt::CaseInsensitive)) text = text.mid(2);
+    bool ok = false;
+    const uintptr_t value = text.toULongLong(&ok, 16);
+    return ok ? value : 0;
+}
 
 BranchMapper::BranchMapper(ProcessHandle* proc, QWidget* parent)
     : QMainWindow(parent), proc_(proc) {
@@ -65,6 +78,11 @@ BranchMapper::BranchMapper(ProcessHandle* proc, QWidget* parent)
     table_->setProperty("monospace", true);   // font from the theme sheet
     styleDataTable(table_);
     setEmptyHint(table_, tr("Click Start sampling to record the branches this thread takes."));
+    // The To side (or From when that column is clicked): where the branch went.
+    connect(table_, &QAbstractItemView::activated, this, [this](const QModelIndex& index) {
+        const int column = index.column() <= 1 ? 0 : 2;
+        if (const uintptr_t addr = cellAddress(table_, index.row(), column)) emit navigateTo(addr);
+    });
     layout->addWidget(table_);
 
     setCentralWidget(central);
@@ -146,6 +164,14 @@ void BranchMapper::onPoll() {
         auto s = resolver_.resolve(addr);
         return s.empty() ? QString() : QString::fromStdString(s);
     };
+    // The rows re-sort every poll: keep the selection on its branches, not on
+    // row numbers that now hold other ones.
+    std::set<std::pair<uint64_t, uint64_t>> selected;
+    std::pair<uint64_t, uint64_t> current{};
+    for (const auto& index : table_->selectionModel()->selectedRows())
+        selected.insert({cellAddress(table_, index.row(), 0), cellAddress(table_, index.row(), 2)});
+    if (table_->currentRow() >= 0)
+        current = {cellAddress(table_, table_->currentRow(), 0), cellAddress(table_, table_->currentRow(), 2)};
     table_->setRowCount((int)flat.size());
     for (size_t i = 0; i < flat.size(); ++i) {
         const auto& r = flat[i];
@@ -156,6 +182,17 @@ void BranchMapper::onPoll() {
         table_->setItem((int)i, 4, new QTableWidgetItem(QString::number(r.hits)));
         double pct = totalSamples_ ? (100.0 * r.hits / totalSamples_) : 0.0;
         table_->setItem((int)i, 5, new QTableWidgetItem(QString::number(pct, 'f', 2) + "%"));
+    }
+    if (!selected.empty() || current.first) {
+        table_->clearSelection();
+        for (int row = 0; row < table_->rowCount(); ++row) {
+            const std::pair<uint64_t, uint64_t> key{cellAddress(table_, row, 0), cellAddress(table_, row, 2)};
+            if (key == current)
+                table_->selectionModel()->setCurrentIndex(table_->model()->index(row, 0), QItemSelectionModel::NoUpdate);
+            if (selected.contains(key))
+                table_->selectionModel()->select(table_->model()->index(row, 0),
+                                                 QItemSelectionModel::Select | QItemSelectionModel::Rows);
+        }
     }
     statusLabel_->setText(tr("Sampling… %1 total / %2 unique pairs")
         .arg(totalSamples_).arg(flat.size()));

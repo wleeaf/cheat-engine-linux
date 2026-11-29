@@ -1,3 +1,5 @@
+#include "core/expression.hpp"
+#include <optional>
 #include "gui/debuggerwindow.hpp"
 #include "gui/exceptionlists.hpp"
 #include "core/local_target.hpp"
@@ -42,6 +44,18 @@
 #include <algorithm>
 
 namespace ce::gui {
+
+// An address typed as hex, module+offset, a symbol or a [pointer] path.
+static std::optional<uintptr_t> parseAddressText(ProcessHandle* proc, const QString& text) {
+    const QString t = text.trimmed();
+    if (t.isEmpty()) return std::nullopt;
+    if (auto a = ExpressionParser(proc, nullptr).parse(t.toStdString()); a && *a) return *a;
+    QString digits = t;
+    if (digits.startsWith("0x", Qt::CaseInsensitive)) digits = digits.mid(2);
+    bool ok = false;
+    const uintptr_t a = digits.toULongLong(&ok, 16);
+    return ok ? std::optional<uintptr_t>(a) : std::nullopt;
+}
 
 static QString hex(uintptr_t v) { return QStringLiteral("0x%1").arg(v, 0, 16); }
 
@@ -250,6 +264,10 @@ DebuggerWindow::DebuggerWindow(ce::ProcessHandle* proc, QWidget* parent)
     rmBtn_->setToolTip(tr("Remove the selected breakpoint"));
     rmBtn_->setEnabled(false);
     connect(bpList_, &QListWidget::currentRowChanged, rmBtn_, [this](int row) { rmBtn_->setEnabled(row >= 0 && !stepping_); });
+    // Delete removes the current breakpoint, like the Remove button (refused during a step).
+    auto* bpDeleteKey = new QShortcut(QKeySequence::Delete, bpList_);
+    bpDeleteKey->setContext(Qt::WidgetShortcut);
+    connect(bpDeleteKey, &QShortcut::activated, this, [this]() { if (rmBtn_->isEnabled()) onRemoveBreakpoint(); });
     rmRow->addWidget(rmBtn_);
     bl->addLayout(rmRow);
     rl->addWidget(bpGroup, 2);
@@ -389,11 +407,8 @@ void DebuggerWindow::onDetach() {
 }
 
 void DebuggerWindow::onAddBreakpoint() {
-    QString text = bpInput_->text().trimmed();
-    if (text.startsWith("0x") || text.startsWith("0X")) text = text.mid(2);
-    bool ok = false;
-    uintptr_t addr = text.toULongLong(&ok, 16);
-    if (!ok || !addr) { statusLabel_->setText(tr("Invalid breakpoint address")); return; }
+    const uintptr_t addr = parseAddressText(proc_, bpInput_->text()).value_or(0);
+    if (!addr) { statusLabel_->setText(tr("Invalid breakpoint address")); bpInput_->setFocus(); bpInput_->selectAll(); return; }
     addBreakpointAt(addr);
     bpInput_->clear();
 }
@@ -590,12 +605,8 @@ void DebuggerWindow::onAddDataBreakpoint() {
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     if (dialog.exec() != QDialog::Accepted) return;
 
-    bool ok = false;
-    const QString addrStr = addrEdit->text().trimmed();
-    uintptr_t addr = addrStr.startsWith("0x", Qt::CaseInsensitive)
-        ? addrStr.mid(2).toULongLong(&ok, 16)
-        : addrStr.toULongLong(&ok, 16);
-    if (!ok || !addr) { statusLabel_->setText(tr("Invalid address")); return; }
+    const uintptr_t addr = parseAddressText(proc_, addrEdit->text()).value_or(0);
+    if (!addr) { statusLabel_->setText(tr("Invalid address")); return; }
     const int type = typeCombo->currentData().toInt();   // 1=write, 3=access
     const int size = sizeCombo->currentData().toInt();
 
@@ -845,11 +856,9 @@ bool DebuggerWindow::memViewChangeHighlightForTest(uintptr_t addr) {
 }
 
 void DebuggerWindow::onMemAddrEntered() {
-    QString t = memAddrInput_->text().trimmed();
-    if (t.startsWith("0x") || t.startsWith("0X")) t = t.mid(2);
-    bool okv = false;
-    const qulonglong addr = t.toULongLong(&okv, 16);
-    if (okv) updateMemoryView(static_cast<uintptr_t>(addr));
+    // A failed lookup says so; it used to leave the old dump with no word.
+    if (const auto addr = parseAddressText(proc_, memAddrInput_->text())) updateMemoryView(*addr);
+    else statusLabel_->setText(tr("Invalid address: %1").arg(memAddrInput_->text().trimmed()));
 }
 
 bool DebuggerWindow::memoryViewShowsForTest(uintptr_t addr) {

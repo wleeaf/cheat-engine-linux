@@ -23,6 +23,7 @@
 #include "gui/changedaddresses.hpp"
 #include "gui/codefilter.hpp"
 #include <QTableView>
+#include <QStyledItemDelegate>
 #include <QLineEdit>
 #include <QComboBox>
 #include <QPushButton>
@@ -62,6 +63,8 @@ class StructureDissector;
 class AgentPanel;
 class ChangeAddressDialog;
 class ScriptEditor;
+class UpdateChecker;
+struct ReleaseInfo;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -76,7 +79,7 @@ public:
     void rebuildRecentMenu();
     /// Open the Memory Viewer, optionally at `addr` (0 = default / selected result).
     /// Returns the window, or null if no process is attached.
-    MemoryBrowser* openMemoryView(uintptr_t addr = 0);
+    MemoryBrowser* openMemoryView(uintptr_t addr = 0, bool newWindow = false);
 
     /// Open the Settings dialog (non-modal) and return it. Used by the Edit menu
     /// and the `--settings` launch flag.
@@ -130,8 +133,13 @@ private slots:
     void onNextScan();
     void onUndoScan();
     void onResultDoubleClicked(const QModelIndex& index);
+    int addResultToTable(const QModelIndex& index);
+    void addResultsToTable(const QModelIndexList& rows);
+    void selectTableIds(const std::vector<int>& ids);
+    void removeSelectedResults();
     void onMemoryView();
     void onDeleteAddresses();
+    void deleteSelectedEntries(bool confirm);
     void onCopyAddresses();
     void onPasteAddresses();
     void onSaveTable();     // to the table's current file, or ask like Save As
@@ -157,6 +165,11 @@ private:
     bool scanInProgress_ = false;   // a scan worker is using process_
     QAction* pauseAction_ = nullptr;   // Process > Pause the process
     QPointer<ce::gui::ChangeAddressDialog> openAddressDialog_;   // reads process_ while open
+    QHash<int, QPointer<ScriptEditor>> scriptEditors_;   // record id -> its open script editor
+    UpdateChecker* updateChecker_ = nullptr;
+    QPointer<QPushButton> updateNotice_;                 // status bar "update available" button
+    void checkForUpdates();
+    void showUpdateDialog(const ReleaseInfo& release);
     void trackTargetWindow(QWidget* window) { targetWindows_.push_back(window); }
     std::vector<QPointer<ScriptEditor>> unboundEditors_;   // opened before any target
     std::vector<QPointer<QWidget>> targetWindows_;
@@ -241,6 +254,9 @@ private:
     // Open the auto-assembler editor loaded with an existing script entry's
     // script; saving updates that same entry in place (found by stable id).
     void editScriptEntry(int row);
+    void browseEntryInMemoryView(int row);
+    void changeEntryAddress(int row);
+    void addAddressManually();
     void showOverlayDialog();
     void updateOverlayStatus();
     // Table "Comments" window (CE CommentsUnit): a free-text memo saved with the
@@ -470,6 +486,13 @@ struct AddressEntry {
 class AddressListModel : public QAbstractTableModel, public ce::IAddressList {
     Q_OBJECT
 public:
+    /// Editor hints for the Type and Value cells: ChoicesRole is the list an editor
+    /// offers (QStringList, empty for a free-text cell), ChoiceValuesRole what each
+    /// choice writes through setData (QStringList, same order), and FreeTextRole
+    /// whether the user may also type something not in the list.
+    static constexpr int ChoicesRole = Qt::UserRole + 101;
+    static constexpr int ChoiceValuesRole = Qt::UserRole + 102;
+    static constexpr int FreeTextRole = Qt::UserRole + 103;
     explicit AddressListModel(QObject* parent = nullptr);
     // Current row of the entry with stable id `id`, or -1 if gone. Public so callers
     // (e.g. value hotkeys) can hold an id across reorders and resolve the row live.
@@ -618,6 +641,7 @@ signals:
     // i.e. the game or an integrity check overwrote it. MainWindow surfaces this as a
     // hint to use "Find what writes".
     void valueReverted(uintptr_t addr, const QString& wrote, const QString& now);
+    void entryDropped(int id);   // a drag and drop moved this record (its block follows it)
 
 private:
     bool setEntryActive(int row, bool active);
@@ -653,6 +677,23 @@ private:
     bool mutationBusy_ = false;
     uint64_t targetRevision_ = 0;
     uint64_t replaceGeneration_ = 0;   // see IAddressList::replaceGeneration
+};
+
+/// Cell editors for the cheat table: a list of types for the Type column, the
+/// record's choices for a Value with a drop-down list, and a line edit elsewhere.
+/// A list commits as soon as a choice is picked. An edit to Type or Value goes to
+/// every selected record that can take it, like Cheat Engine's change dialogs, and
+/// the periodic value refresh never overwrites what the user is typing.
+class AddressListDelegate : public QStyledItemDelegate {
+public:
+    explicit AddressListDelegate(QAbstractItemView* view);
+    QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option,
+                          const QModelIndex& index) const override;
+    void setEditorData(QWidget* editor, const QModelIndex& index) const override;
+    void setModelData(QWidget* editor, QAbstractItemModel* model,
+                      const QModelIndex& index) const override;
+private:
+    QAbstractItemView* view_;
 };
 
 /// Localized one-line description of a target ("x86-64 native process",

@@ -41,6 +41,11 @@ Download the `.deb`, `.rpm` or AppImage from the
 [latest release](../../releases/latest). The `.deb` and `.rpm` grant the
 permission to read other processes during installation.
 
+Cheat Engine checks GitHub for a newer release at most once a day and shows a
+button in the status bar when there is one; the AppImage then updates itself
+after verifying the download's SHA-256 sum. Turn the check off in Settings >
+Network, or with `CE_NO_UPDATE_CHECK=1`.
+
 To build from source you need a C++23 compiler (GCC 13 or newer) and Qt 6.4 or
 newer, which Ubuntu 24.04, Debian 13 and Fedora 39 or later provide:
 

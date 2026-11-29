@@ -17,6 +17,10 @@ public:
     pid_t selectedPid() const { return selectedPid_; }
     QString selectedName() const { return selectedName_; }
 
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override;
+    void done(int result) override;
+
 private slots:
     void refreshList();
     void onAccept();

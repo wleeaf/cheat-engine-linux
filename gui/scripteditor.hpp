@@ -40,6 +40,11 @@ public:
         addToTable_ = std::move(fn);
         if (addTableBtn_) addTableBtn_->setEnabled(static_cast<bool>(addToTable_));
     }
+    /// Edit an existing table script in place: "Save to Table" and Ctrl+S write
+    /// the script back through `save` (false: not saved, and the editor says so)
+    /// without asking for a description, and closing with unsaved changes asks
+    /// first.
+    void setSaveToEntry(std::function<bool(const QString& script)> save);
     /// Pre-fill the description prompt shown by "Add to Cheat Table" (defaults to
     /// "Auto Assembler script"). When editing an existing entry, pass its name.
     void setDefaultDescription(const QString& d) { defaultDescription_ = d; }
@@ -78,6 +83,9 @@ private:
     void updateExecutionActions();
     QString defaultDescription_;
     std::function<void(const QString&, const QString&)> addToTable_;
+    std::function<bool(const QString&)> saveToEntry_;
+    QAction* saveFileAction_ = nullptr;
+    bool saveToEntryNow();
     std::function<void()> beforeExecute_;
 };
 

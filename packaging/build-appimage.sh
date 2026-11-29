@@ -45,6 +45,9 @@ export APPIMAGE_EXTRACT_AND_RUN=1   # run the tool AppImages without needing FUS
 export QMAKE="$(command -v qmake6 || command -v qmake)"
 export VERSION
 export OUTPUT="$BUILD_DIR/CheatEngine-${VERSION}-x86_64.AppImage"
+# The Qt plugin deploys its own plugins' dependencies; it reads the exclusions
+# from here (the --exclude-library flags below cover linuxdeploy itself).
+export LINUXDEPLOY_EXCLUDED_LIBRARIES="libssl.so*;libcrypto.so*"
 
 # Help opens these offline from ../share/doc next to the binary.
 mkdir -p "$APPDIR/usr/share/doc/cheat-engine-linux"
@@ -60,7 +63,20 @@ cp "$SCRIPT_DIR/../README.md" "$SCRIPT_DIR/../docs/SCRIPTING.md" "$APPDIR/usr/sh
     --library "$BUILD_DIR/libspeedhack.so" \
     --desktop-file "$SCRIPT_DIR/cheatengine.desktop" \
     --icon-file "$SCRIPT_DIR/cheatengine.png" \
+    --exclude-library "libssl.so*" \
+    --exclude-library "libcrypto.so*" \
     --plugin qt \
     --output appimage
+
+# OpenSSL comes from the system, never from the bundle. cecore links libcrypto,
+# so linuxdeploy bundled it, but Qt's TLS backend dlopens libssl at run time
+# and got the system's: an Ubuntu libcrypto 3.0 under Fedora's libssl 3.5
+# failed to load, and Qt turned TLS off (no update check, no AI Assistant).
+# Every distribution this AppImage runs on (glibc 2.39 or newer) has OpenSSL 3.
+if find "$APPDIR" -name 'libssl.so*' -o -name 'libcrypto.so*' | grep -q .; then
+    echo "error: the AppDir bundles OpenSSL; it must come from the system" >&2
+    find "$APPDIR" -name 'libssl.so*' -o -name 'libcrypto.so*' >&2
+    exit 1
+fi
 
 echo "AppImage created: $OUTPUT"

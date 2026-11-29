@@ -23,6 +23,8 @@ jobs:
           test "$tag" = "$project"
           grep -q "<release version=\"$tag\"" packaging/*.metainfo.xml
           grep -q "^## v$tag\b" CHANGELOG.md
+          # The release body is this version's CHANGELOG section.
+          python3 tools/release-notes.py "$tag" > /dev/null
 
   arm32-compatibility:
     uses: ./.github/workflows/arm32-compatibility.yml
@@ -219,6 +221,19 @@ jobs:
     if: ${{ always() && !cancelled() && needs.version.result == 'success' && needs.appimage.result == 'success' }}
     runs-on: ubuntu-24.04
     steps:
+      - name: Checkout the changelog
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            CHANGELOG.md
+            tools/release-notes.py
+          sparse-checkout-cone-mode: false
+
+      # The release page (and the update dialog, which shows it) carries this
+      # version's CHANGELOG section; releases used to go out with no notes.
+      - name: Write the release notes
+        run: python3 tools/release-notes.py "${GITHUB_REF_NAME#v}" > release-notes.md
+
       - name: Download the AppImage and .deb
         uses: actions/download-artifact@v4
         with:
@@ -248,3 +263,4 @@ jobs:
             rpm-packages/*.sha256
           fail_on_unmatched_files: false
           generate_release_notes: false
+          body_path: release-notes.md

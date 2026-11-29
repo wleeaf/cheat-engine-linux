@@ -3,6 +3,7 @@
 #include <unistd.h>
 #include <cerrno>
 #include <fstream>
+#include <iterator>
 #include <sstream>
 #include "arch/target_arch.hpp"
 
@@ -184,9 +185,26 @@ bool processOwnedByCaller(pid_t pid) {
     return uidsMatch && gidsMatch;
 }
 
+// A task that is gone or exiting: no /proc entry, or a zombie or dead state.
+static bool taskGone(pid_t tid) {
+    std::ifstream stat("/proc/" + std::to_string(tid) + "/stat");
+    std::string text((std::istreambuf_iterator<char>(stat)), {});
+    const auto close = text.rfind(')');
+    if (close == std::string::npos || close + 2 >= text.size()) return true;
+    const char state = text[close + 2];
+    return state == 'Z' || state == 'X' || state == 'x';
+}
+
+// A thread that exits while it is being attached is no such process, not a
+// permission problem: its /proc entry vanishes before the ownership check
+// reads it, and the kernel answers EPERM for an exiting task. Callers walking
+// a thread list skip ESRCH and stop on EPERM, so a game that keeps starting
+// short-lived threads made every attach fail (issue #17).
 long seizeIfOwned(pid_t tid, unsigned long options) {
-    if (!processOwnedByCaller(tid)) { errno = EPERM; return -1; }
-    return ptrace(PTRACE_SEIZE, tid, nullptr, reinterpret_cast<void*>(options));
+    if (!processOwnedByCaller(tid)) { errno = taskGone(tid) ? ESRCH : EPERM; return -1; }
+    const long result = ptrace(PTRACE_SEIZE, tid, nullptr, reinterpret_cast<void*>(options));
+    if (result < 0 && errno == EPERM && taskGone(tid)) errno = ESRCH;
+    return result;
 }
 
 std::optional<std::string> memoryAccessProblem(ProcessHandle& process) {

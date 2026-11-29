@@ -244,6 +244,7 @@ int main(int argc, char* argv[]) {
     test_break_and_trace_step_over_recursion();
     test_break_and_trace_busy_threads();
     test_codefinder_software_stack_refused();
+    test_codefinder_thread_exit_during_startup();
 #ifdef __x86_64__
     test_instruction_access_segment();
 #endif

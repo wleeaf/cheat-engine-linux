@@ -235,6 +235,16 @@ public:
         currentIp_ = addr; currentCtx_ = ctx; viewport()->update();
     }
     uintptr_t currentInstruction() const { return currentIp_; }
+    /// The instruction the last follow left from (0 if none), cleared on read.
+    uintptr_t takeFollowOrigin() { const uintptr_t a = followOrigin_; followOrigin_ = 0; return a; }
+    /// Put the cursor on `addr` without moving the listing when that instruction
+    /// is already on screen with a few rows below it. False if a jump is needed.
+    bool selectVisibleInstruction(uintptr_t addr, int marginRows = 3) {
+        const int row = rowOfAddress(addr);
+        if (row < 0 || row >= visibleRows() - marginRows) return false;
+        selectedRow_ = row; selAnchorRow_ = -1; viewport()->update();
+        return true;
+    }
     void refresh();
     /// Re-read font + colors from QSettings (Disassembler Preferences) and repaint.
     void reloadPreferences();
@@ -297,6 +307,7 @@ public:
 private:
     uintptr_t address_ = 0;
     FlatMem flatMem_;             // cached readable-memory model for the scrollbar
+    uintptr_t followOrigin_ = 0;  // instruction a follow left from, for Back
     int selectedRow_ = -1;        // cursor instruction (visible-window row index)
     int selAnchorRow_ = -1;       // other end of a Shift range selection, -1 = single
     /// Selected instruction range [lo, hi] (visible-window rows), false if none.
@@ -498,7 +509,7 @@ private:
     void refreshBreakpoints();
     // Navigation history (back/forward, like a browser). navigateTo records the
     // current spot before moving; goBack/goForward replay the stacks.
-    void navigateTo(uintptr_t addr);
+    void navigateTo(uintptr_t addr, uintptr_t from = 0);
     void syncViews(uintptr_t addr);
     // CE-style symbolic label for the address box: "module+offset" inside a mapped
     // module (round-trips through the expression parser), otherwise raw hex.

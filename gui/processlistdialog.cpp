@@ -11,6 +11,9 @@
 #include <QFont>
 #include <QHeaderView>
 #include <QKeySequence>
+#include <QKeyEvent>
+#include <QSettings>
+#include <QCoreApplication>
 #include <sys/stat.h>
 #include "gui/theme.hpp"
 
@@ -42,6 +45,9 @@ ProcessListDialog::ProcessListDialog(QWidget* parent) : QDialog(parent) {
     setWindowTitle(tr("Open Process"));
     resize(720, 520);
     setMinimumSize(560, 360);   // narrower clips the columns behind a horizontal scrollbar
+    QSettings settings;
+    if (const auto size = settings.value("processList/size").toSize(); size.isValid())
+        resize(size.expandedTo(minimumSize()));
 
     auto* layout = new QVBoxLayout(this);
     layout->setSpacing(8);
@@ -57,11 +63,13 @@ ProcessListDialog::ProcessListDialog(QWidget* parent) : QDialog(parent) {
     filterRow->addWidget(filterEdit_, 1);
     mineOnly_ = new QCheckBox(tr("Only my processes"));
     mineOnly_->setToolTip(tr("Hide kernel threads and processes owned by other users"));
-    mineOnly_->setChecked(geteuid() != 0);
+    mineOnly_->setChecked(settings.value("processList/mineOnly", geteuid() != 0).toBool());
     connect(mineOnly_, &QCheckBox::toggled, this, [this]() { onFilter(filterEdit_->text()); });
     filterRow->addWidget(mineOnly_);
     layout->addLayout(filterRow);
     filterEdit_->setFocus();   // type the game name immediately
+    // The arrow and page keys move through the list while typing in the filter.
+    filterEdit_->installEventFilter(this);
 
     processList_ = new QTreeWidget;
     processList_->setColumnCount(4);
@@ -199,6 +207,26 @@ void ProcessListDialog::onAccept() {
     selectedPid_ = item->data(NameColumn, PidRole).toLongLong();
     selectedName_ = item->data(NameColumn, NameRole).toString();
     accept();
+}
+
+bool ProcessListDialog::eventFilter(QObject* watched, QEvent* event) {
+    if (watched == filterEdit_ && event->type() == QEvent::KeyPress) {
+        switch (static_cast<QKeyEvent*>(event)->key()) {
+            case Qt::Key_Up: case Qt::Key_Down: case Qt::Key_PageUp: case Qt::Key_PageDown:
+                QCoreApplication::sendEvent(processList_, event);
+                return true;
+            default:
+                break;
+        }
+    }
+    return QDialog::eventFilter(watched, event);
+}
+
+void ProcessListDialog::done(int result) {
+    QSettings settings;
+    settings.setValue("processList/size", size());
+    settings.setValue("processList/mineOnly", mineOnly_->isChecked());
+    QDialog::done(result);
 }
 
 void ProcessListDialog::onFilter(const QString& text) {

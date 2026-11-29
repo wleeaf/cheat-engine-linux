@@ -283,6 +283,10 @@ static bool allTypeGuiScanChecks(const QString& screenshot = {}) {
             ++errors; dialog->accept();
         }
     });
+    // A mistyped value is reported in the status bar, not a message box.
+    QObject::connect(main.statusBar(), &QStatusBar::messageChanged, [&](const QString& message) {
+        if (message.startsWith("Enter ") || message.contains("is not a number")) ++errors;
+    });
     upper->setText("2.6oops"); dismiss.start(); next->click(); dismiss.stop();
     bool malformed=errors==1 && results->rowCount()==1 && results->displayValueAt(0,2)==QString::fromStdString(*expected);
     type->setCurrentIndex(4); comparison->setCurrentIndex(0); lower->setText("2.5"); next->click();

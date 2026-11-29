@@ -49,9 +49,11 @@ LuaConsole::LuaConsole(LuaEngine* engine, QWidget* parent)
     runBtn->setProperty("primary", true);
     runBtn->setToolTip(tr("Execute the Lua code (Enter)"));
     connect(runBtn, &QPushButton::clicked, this, &LuaConsole::onExecute);
+    runBtn->setFocusPolicy(Qt::NoFocus);   // clicking Run leaves the cursor in the input
     inputRow->addWidget(runBtn);
 
     auto* clearBtn = new QPushButton(tr("Clear"));
+    clearBtn->setFocusPolicy(Qt::NoFocus);
     clearBtn->setToolTip(tr("Clear the console output"));
     connect(clearBtn, &QPushButton::clicked, this, [this]() {
         output_->clear();

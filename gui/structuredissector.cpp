@@ -149,6 +149,9 @@ StructureDissector::StructureDissector(ProcessHandle* proc, uintptr_t baseAddr, 
     table_->setSelectionBehavior(QAbstractItemView::SelectRows);
     table_->verticalHeader()->setVisible(false);
     table_->setAlternatingRowColors(true);
+    // Read-only view of memory: an inline editor would open after the naming
+    // dialog and its text would never be written anywhere.
+    table_->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table_->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(table_, &QTableWidget::customContextMenuRequested,
             this, &StructureDissector::onContextMenu);

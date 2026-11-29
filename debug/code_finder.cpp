@@ -484,13 +484,21 @@ void CodeFinder::monitorLoop() {
                 if (failure==ESRCH) continue;
                 setError({failure,std::system_category()}); return;
             }
-            if (ptrace(PTRACE_INTERRUPT,tid,nullptr,nullptr)<0) { setError({errno,std::system_category()}); return; }
-            if (!waitForStop(tid)) return;
+            // A thread can exit between the listing and here. Seized, its exit
+            // turns PTRACE_INTERRUPT into ESRCH and waitForStop reaps it: that
+            // ends this thread, not the target, so carry on with the others.
+            if (ptrace(PTRACE_INTERRUPT,tid,nullptr,nullptr)<0 && errno!=ESRCH) { setError({errno,std::system_category()}); return; }
+            if (!waitForStop(tid)) {
+                if (threads.at(tid).alive || lastError()) return;
+                continue;
+            }
             if (threads.at(tid).event==PTRACE_EVENT_CLONE && !adopt(tid)) return;
             if (stopRequested_) return;
         }
     }
-    if (threads.empty()) { setError(std::make_error_code(std::errc::no_such_process)); return; }
+    if (std::none_of(threads.begin(),threads.end(),[](const auto& entry) { return entry.second.alive; })) {
+        setError(std::make_error_code(std::errc::no_such_process)); return;
+    }
     for (auto& [tid,state] : threads) if (state.alive && !arm(tid)) return;
     if (software_) {
         // A signal frame is written below the stack pointer; with that page

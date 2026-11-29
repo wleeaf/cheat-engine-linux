@@ -15,7 +15,63 @@ reimplementation of Cheat Engine).
 
 ## Unreleased
 
+### Editing and other interface fixes
+
+- Cheat table: double-click a cell to change it. Type opens a list of every
+  type (one more click changes it), a Value with a drop-down list offers its
+  choices, Description edits in place, and Address opens Change address
+  (Shift or Ctrl double-click, or Ctrl+B, still browses the address). Enter
+  changes the selected record's value. A type or value change applies to
+  every selected record, as in Cheat Engine. The value refresh no longer
+  overwrites a value while you type it in a single-record table.
+- The table's "Change type" menu lists every type with the current one
+  ticked; Ctrl+X cuts; deleting several records or a group asks first, and
+  the cursor stays in place so Delete can be pressed again; pasted and
+  dropped records are selected.
+- Added results are selected and scrolled to in the table, with a count in
+  the status bar. Keypad Enter adds them too, and Delete removes results.
+- Ctrl+A selects all in the lists; Auto Assemble moved to Ctrl+Alt+A.
+- The scan type list offers only the comparisons the next scan can run, a
+  mistyped scan value is reported in the status bar with the cursor back in
+  the field (no message box), and Escape cancels a running scan, keeping the
+  previous results.
+- Memory View, Browse and Disassemble reuse the open Memory Viewer (File >
+  New window still opens another). Its cursor lands on the address jumped
+  to; Back returns to the instruction a jump was followed from; stepping
+  moves the marker without re-basing the listing while the next instruction
+  is on screen; Up/Down in the hex view move the cursor; a gutter
+  double-click no longer also opens the assembler; a failed search is a
+  status message.
+- Change address and Add Address keep the dialog open on an address that
+  does not resolve, a bad offset or length, with the reason shown.
+- The table script editor saves to its record with Ctrl+S without asking
+  for the description again, reports a save that was refused, asks before
+  closing with unsaved changes, and opens once per record.
+- Open Process: arrow keys move through the list from the filter, and the
+  window size and "Only my processes" are remembered. The hotkey editor no
+  longer records Enter or Escape as the hotkey. The Lua console keeps the
+  cursor in its input after Run.
+- Enter opens the row in Memory Regions, Modules, Code References, Heap
+  Regions, the stack trace, cross references, Find Statics, Stack View,
+  Branch Mapper and Breakpoint List; Enter in the pointer scanner's results
+  no longer starts a new scan; Enter in the exception lists adds the entry.
+  Address fields in the debugger, pointer scanner, Structure Compare and
+  tracer take module+offset, symbols and pointer paths.
+- Structure Dissector cells no longer open a stray text editor; Code
+  Finder's NOP and Restore apply to every selected row; Breakpoint List
+  removes every selected breakpoint and Delete removes; the Mono Dissector
+  filter opens the classes it matches.
+
 ### Fixes
+
+- Find what accesses/writes no longer gives up when a thread of the target
+  exits while it is starting
+  ([#17](https://github.com/wleeaf/cheat-engine-linux/issues/17)). A thread
+  that ended between the thread listing and being attached or stopped failed
+  the whole start, as "no such process" or as "operation not permitted" (its
+  `/proc` entry was gone when its owner was checked), which a game that keeps
+  starting short-lived threads (Team Fortress 2) hit often. The same applies
+  to the debugger and the other tools that attach to every thread.
 
 - Tables whose records carry attributes on their tag (`<CheatEntry
   NoCheckbox="1">`, `<CheatEntry NoScriptTag="1">`) load completely again

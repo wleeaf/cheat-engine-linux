@@ -7,6 +7,8 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QKeySequenceEdit>
+#include <QKeyEvent>
+#include <functional>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
@@ -28,6 +30,30 @@ QString HotkeyBinding::actionName(int action) {
     };
     return action >= 0 && action < 8 ? QCoreApplication::translate("ce::gui::HotkeysDialog", names[action]) : QString();
 }
+
+namespace {
+// Return, Enter and Escape end the key entry instead of becoming the hotkey:
+// Return moves on to Apply, Escape leaves the field.
+class HotkeyKeyFilter : public QObject {
+public:
+    HotkeyKeyFilter(QObject* parent, std::function<void()> apply, std::function<void()> leave)
+        : QObject(parent), apply_(std::move(apply)), leave_(std::move(leave)) {}
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override {
+        if (event->type() != QEvent::KeyPress && event->type() != QEvent::ShortcutOverride)
+            return QObject::eventFilter(watched, event);
+        auto* key = static_cast<QKeyEvent*>(event);
+        if (key->modifiers() & ~Qt::KeypadModifier) return QObject::eventFilter(watched, event);
+        const bool enter = key->key() == Qt::Key_Return || key->key() == Qt::Key_Enter;
+        if (!enter && key->key() != Qt::Key_Escape) return QObject::eventFilter(watched, event);
+        if (event->type() == QEvent::ShortcutOverride) { event->accept(); return true; }
+        if (enter) apply_(); else leave_();
+        return true;
+    }
+private:
+    std::function<void()> apply_, leave_;
+};
+}  // namespace
 
 HotkeysDialog::HotkeysDialog(const QString& record, QList<HotkeyBinding> hotkeys, QWidget* parent)
     : QDialog(parent), hotkeys_(std::move(hotkeys)) {
@@ -79,6 +105,17 @@ HotkeysDialog::HotkeysDialog(const QString& record, QList<HotkeyBinding> hotkeys
     layout->addWidget(buttons);
 
     connect(clearKeys, &QPushButton::clicked, keysEdit_, &QKeySequenceEdit::clear);
+    keysEdit_->installEventFilter(new HotkeyKeyFilter(keysEdit_,
+        [this]() { applyButton_->setFocus(); },
+        [this]() { applyButton_->setFocus(); }));
+    // A hotkey is one key combination; QKeySequenceEdit would wait for a second
+    // and record "F1, F2" as a chord.
+    connect(keysEdit_, &QKeySequenceEdit::keySequenceChanged, this, [this](const QKeySequence& keys) {
+        if (keys.count() > 1) keysEdit_->setKeySequence(QKeySequence(keys[0]));
+    });
+    connect(keysEdit_, &QKeySequenceEdit::editingFinished, this, [this]() {
+        if (keysEdit_->hasFocus()) applyButton_->setFocus();
+    });
     connect(actionCombo_, &QComboBox::currentIndexChanged, this, [this](int action) {
         valueEdit_->setEnabled(HotkeyBinding::takesValue(action));
     });

@@ -70,9 +70,7 @@ void MemoryFillDialog::onFill() {
     std::vector<uint8_t> buf(size, fillByte);
     auto r = proc_->write(addr, buf.data(), buf.size());
     if (r && *r == buf.size()) {
-        QMessageBox::information(this, tr("Fill Memory"), tr("Filled %1 bytes at 0x%2 with 0x%3")
-            .arg(size).arg(addr, 0, 16).arg(fillByte, 2, 16, QChar('0')));
-        accept();
+        accept();   // the memory view shows the filled bytes; no box to dismiss
     } else
         QMessageBox::warning(this, tr("Fill Memory"), r ? tr("Only %1 of %2 bytes were written.").arg(*r).arg(size)
                                                    : tr("Write failed."));

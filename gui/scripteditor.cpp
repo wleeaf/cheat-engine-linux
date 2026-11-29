@@ -215,6 +215,7 @@ ScriptEditor::ScriptEditor(ProcessHandle* proc, AutoAssembler* autoAsm, QWidget*
     addAction(loadBtn);
     saveBtn->setShortcut(QKeySequence::Save);
     addAction(saveBtn);
+    saveFileAction_ = saveBtn;
 
     // Injection templates gather a site and delegate to the live-code generator.
     auto* templateMenu = new QMenu(toolbar);
@@ -302,8 +303,51 @@ ScriptEditor::~ScriptEditor() {
 }
 
 void ScriptEditor::closeEvent(QCloseEvent* event) {
+    if (saveToEntry_ && editor_->document()->isModified()) {
+        QPointer<ScriptEditor> self(this);
+        const auto answer = QMessageBox::question(this, tr("Unsaved script"),
+            tr("Save the changes to \"%1\" in the cheat table?").arg(defaultDescription_),
+            QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Save);
+        if (!self) return;
+        if (answer == QMessageBox::Cancel || (answer == QMessageBox::Save && !saveToEntryNow())) {
+            event->ignore();
+            return;
+        }
+    }
     if (!cleanupInjection()) { event->ignore(); return; }
     QMainWindow::closeEvent(event);
+}
+
+void ScriptEditor::setSaveToEntry(std::function<bool(const QString& script)> save) {
+    saveToEntry_ = std::move(save);
+    setTableButtonText(tr("Save to Table"));
+    if (addTableBtn_) addTableBtn_->setEnabled(static_cast<bool>(saveToEntry_));
+    // Ctrl+S saves where the script came from; saving to a file stays on the
+    // toolbar button.
+    if (saveFileAction_) saveFileAction_->setShortcut({});
+    if (addTableBtn_) {
+        addTableBtn_->setShortcut(QKeySequence::Save);
+        addAction(addTableBtn_);
+    }
+    editor_->document()->setModified(false);
+}
+
+bool ScriptEditor::saveToEntryNow() {
+    const auto script = editor_->toPlainText();
+    if (script.trimmed().isEmpty()) {
+        output_->setTextColor(ce::gui::editorPalette().error);
+        output_->append(tr("The script is empty; nothing was saved."));
+        return false;
+    }
+    if (!saveToEntry_(script)) {
+        output_->setTextColor(ce::gui::editorPalette().error);
+        output_->append(tr("Not saved: the record is gone, or a script is running in the table. Try again."));
+        return false;
+    }
+    editor_->document()->setModified(false);
+    output_->setTextColor(ce::gui::editorPalette().success);
+    output_->append(tr("Saved to the cheat table. Toggle its checkbox to enable/disable."));
+    return true;
 }
 
 void ScriptEditor::updateExecutionActions() {
@@ -482,6 +526,7 @@ void ScriptEditor::onGenerateInjection(ce::InjectionKind kind) {
 }
 
 void ScriptEditor::onAddToTable() {
+    if (saveToEntry_) { saveToEntryNow(); return; }
     QPointer<ScriptEditor> self(this);
     auto script = editor_->toPlainText();
     if (script.trimmed().isEmpty()) {

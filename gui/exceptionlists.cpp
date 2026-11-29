@@ -92,6 +92,9 @@ ExceptionRegionListDialog::ExceptionRegionListDialog(QList<AddressRange> regions
     grid->addWidget(start_, 1, 0);
     grid->addWidget(stop_, 1, 1);
     auto* add = new QPushButton(tr("Add"), this);
+    // Enter after typing a range adds it; with OK as the default it closed the
+    // dialog and dropped the range.
+    add->setDefault(true);
     auto* remove = new QPushButton(tr("Delete"), this);
     grid->addWidget(add, 1, 2);
     grid->addWidget(remove, 1, 3);
@@ -174,6 +177,7 @@ ExceptionIgnoreListDialog::ExceptionIgnoreListDialog(QSet<int> ignored, QWidget*
     edit_->setPlaceholderText(tr("SIGUSR1 or 10"));
     row->addWidget(edit_, 0, 1);
     auto* add = new QPushButton(tr("Add Signal"), this);
+    add->setDefault(true);   // Enter adds the typed signal instead of closing the dialog
     row->addWidget(add, 0, 2);
     layout->addLayout(row);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);

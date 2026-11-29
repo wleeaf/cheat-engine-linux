@@ -398,6 +398,11 @@ std::optional<uintptr_t> HexView::pointerValueAt(uintptr_t addr) const {
 }
 void HexView::setAddress(uintptr_t addr) {
     address_ = addr & ~0xFULL; // Align to 16
+    // The cursor goes to the byte jumped to: an offset kept from the old
+    // window would send typed digits to an unrelated byte.
+    selectedOffset_ = static_cast<int>(addr - address_);
+    selAnchor_ = -1;
+    editNibble_ = 0;
     refresh();
     // A jump re-reads the memory map (allocations come and go) and moves the
     // handle to where the view now is.
@@ -810,13 +815,30 @@ void HexView::keyPressEvent(QKeyEvent* e) {
         return;
     }
 
-    // Shift+Left/Right extends a byte-range selection; a plain move collapses it. The
-    // vertical/paging keys scroll, so they always collapse to a single-byte cursor.
+    // Shift with a movement key extends a byte-range selection; a plain move collapses it.
     const bool shift = e->modifiers() & Qt::ShiftModifier;
     auto ensureAnchor = [&] { if (selAnchor_ < 0) selAnchor_ = selectedOffset_; };
+    // Up/Down/PageUp/PageDown move the cursor by rows and scroll only when it
+    // would leave the window, keeping the cursor and the range's anchor on
+    // their bytes. Without a cursor they just scroll, like the wheel.
+    auto moveRows = [&](int rowsDelta) {
+        editNibble_ = 0;
+        if (selectedOffset_ < 0) { scrollRows(rowsDelta); return; }
+        if (shift) ensureAnchor(); else selAnchor_ = -1;
+        const long visible = static_cast<long>(std::max(1, visibleRows())) * bytesPerRow_;
+        const long target = selectedOffset_ + static_cast<long>(rowsDelta) * bytesPerRow_;
+        if (target >= 0 && target < visible) { selectedOffset_ = static_cast<int>(target); viewport()->update(); return; }
+        const long overshoot = target < 0 ? -((-target + bytesPerRow_ - 1) / bytesPerRow_)
+                                          : (target - visible) / bytesPerRow_ + 1;
+        const uintptr_t old = address_;
+        const int anchor = selAnchor_;
+        scrollRows(static_cast<int>(overshoot));   // through scrollRows: it stops at the ends
+        const long moved = static_cast<long>(static_cast<intptr_t>(address_) - static_cast<intptr_t>(old));
+        selectedOffset_ = static_cast<int>(std::clamp(target - moved, 0L, visible - 1));
+        selAnchor_ = anchor < 0 ? -1 : static_cast<int>(std::clamp(static_cast<long>(anchor) - moved, 0L, visible - 1));
+        viewport()->update();
+    };
     switch (e->key()) {
-        case Qt::Key_Up: case Qt::Key_Down: case Qt::Key_PageUp: case Qt::Key_PageDown:
-            selAnchor_ = -1; break;
         case Qt::Key_Left: case Qt::Key_Right: case Qt::Key_Home: case Qt::Key_End:
             if (!shift) selAnchor_ = -1;
             break;
@@ -835,12 +857,10 @@ void HexView::keyPressEvent(QKeyEvent* e) {
         if (end >= (int)cache_.size()) end = (int)cache_.size() - 1;
         selectedOffset_ = end; editNibble_ = 0; viewport()->update();
     }
-    // Through scrollRows, like the wheel: it stops at the ends of the address
-    // space instead of wrapping around.
-    else if (e->key() == Qt::Key_Down) { editNibble_ = 0; scrollRows(1); }
-    else if (e->key() == Qt::Key_Up) { editNibble_ = 0; scrollRows(-1); }
-    else if (e->key() == Qt::Key_PageDown) { editNibble_ = 0; scrollRows(rows); }
-    else if (e->key() == Qt::Key_PageUp) { editNibble_ = 0; scrollRows(-rows); }
+    else if (e->key() == Qt::Key_Down) moveRows(1);
+    else if (e->key() == Qt::Key_Up) moveRows(-1);
+    else if (e->key() == Qt::Key_PageDown) moveRows(std::max(1, rows));
+    else if (e->key() == Qt::Key_PageUp) moveRows(-std::max(1, rows));
     else QAbstractScrollArea::keyPressEvent(e);
 }
 
@@ -1037,6 +1057,7 @@ bool DisasmView::followRow(int row) {
         (inst.mnemonic.size() > 1 && inst.mnemonic[0] == 'j')) {
         uintptr_t target = parseImmediate(inst.operands);
         if (target) {
+            followOrigin_ = inst.address;
             setAddress(target);
             emit addressChanged(target);
             return true;
@@ -1044,6 +1065,7 @@ bool DisasmView::followRow(int row) {
     }
     // Otherwise, a RIP-relative data reference → follow to the data address.
     if (uintptr_t eff = ripEffectiveAddress(inst)) {
+        followOrigin_ = inst.address;
         setAddress(eff);
         emit addressChanged(eff);
         return true;
@@ -1064,6 +1086,9 @@ void DisasmView::activateRow(int row) {
 }
 
 void DisasmView::mouseDoubleClickEvent(QMouseEvent* e) {
+    // The first click of a gutter double-click already toggled the breakpoint;
+    // the second must not also assemble or follow that line.
+    if (e->button() == Qt::LeftButton && e->position().toPoint().x() < gutterW_) return;
     int row = rowAtY(e->position().toPoint().y());
     if (row >= 0 && row < (int)instructions_.size()) { activateRow(row); return; }
     QAbstractScrollArea::mouseDoubleClickEvent(e);
@@ -1169,7 +1194,7 @@ void DisasmView::contextMenuEvent(QContextMenuEvent* e) {
     } else if (picked == followAct) {
         // Branch → immediate target; otherwise the RIP-relative data address.
         uintptr_t target = isBranch ? parseImmediate(inst.operands) : ripEffectiveAddress(inst);
-        if (target) { setAddress(target); emit addressChanged(target); }
+        if (target) { followOrigin_ = inst.address; setAddress(target); emit addressChanged(target); }
     } else if (picked == setSwBp) {
         emit requestSetSoftBreakpoint(inst.address);
     } else if (picked == setHwBp) {
@@ -1209,6 +1234,10 @@ void DisasmView::contextMenuEvent(QContextMenuEvent* e) {
 
 void DisasmView::setAddress(uintptr_t addr) {
     address_ = addr;
+    // The cursor lands on the instruction jumped to (row 0); a row kept from the
+    // old listing would point F5, F4 and Enter at an unrelated instruction.
+    selectedRow_ = 0;
+    selAnchorRow_ = -1;
     refresh();
     flatMem_ = {};        // see HexView::setAddress
     updateScrollBar();
@@ -1710,14 +1739,29 @@ void DisasmView::keyPressEvent(QKeyEvent* e) {
             if (shift) { if (selAnchorRow_ < 0) selAnchorRow_ = selectedRow_; } else selAnchorRow_ = -1;
             selectedRow_++; viewport()->update();
         }
-        else { selAnchorRow_ = -1; address_ = instructions_.size() > 1 ? instructions_[1].address : address_ + 1; refresh(); }
+        else {
+            // At the bottom: scroll one instruction. Shift keeps the range's anchor
+            // on its instruction, now a row higher (held at the top row once it
+            // scrolls off, since the range is kept in visible rows).
+            const int anchor = shift ? (selAnchorRow_ < 0 ? selectedRow_ : selAnchorRow_) : -1;
+            address_ = instructions_.size() > 1 ? instructions_[1].address : address_ + 1; refresh();
+            selAnchorRow_ = anchor < 0 ? -1 : std::max(0, anchor - 1);
+        }
     } else if (e->key() == Qt::Key_Up) {
         if (selectedRow_ < 0) { selectedRow_ = 0; selAnchorRow_ = -1; viewport()->update(); }
         else if (selectedRow_ > 0) {
             if (shift) { if (selAnchorRow_ < 0) selAnchorRow_ = selectedRow_; } else selAnchorRow_ = -1;
             selectedRow_--; viewport()->update();
         }
-        else { selAnchorRow_ = -1; address_ = scrollBack(address_, 1); refresh(); }  // at top: scroll, keep selection at row 0
+        else {
+            // At the top: scroll, keep the cursor at row 0; Shift keeps the anchor
+            // on its instruction, now a row lower.
+            const int anchor = shift ? (selAnchorRow_ < 0 ? selectedRow_ : selAnchorRow_) : -1;
+            const uintptr_t before = address_;
+            address_ = scrollBack(address_, 1); refresh();
+            const int last = std::max(0, std::min((int)instructions_.size(), visibleRows()) - 1);
+            selAnchorRow_ = anchor < 0 ? -1 : std::min(last, anchor + (address_ != before ? 1 : 0));
+        }
     } else if (e->key() == Qt::Key_PageDown && !instructions_.empty()) {
         int rows = visibleRows();
         if (rows > 0 && (int)instructions_.size() > rows)
@@ -2100,8 +2144,9 @@ void MemoryBrowser::buildPanels() {
     stacktracePanel_->horizontalHeader()->setStretchLastSection(true);
     stacktracePanel_->setToolTip(tr("Call stack (populated at a debug breakpoint)"));
     // Double-clicking a stack entry follows its return address in the disassembler.
-    connect(stacktracePanel_, &QTableWidget::cellDoubleClicked, this,
-            [this](int row, int) {
+    connect(stacktracePanel_, &QAbstractItemView::activated, this,
+            [this](const QModelIndex& activatedIndex) {
+        const int row = activatedIndex.row();
         auto* it = stacktracePanel_->item(row, 0);
         if (!it) return;
         bool ok = false;
@@ -2269,8 +2314,9 @@ void MemoryBrowser::wireViews() {
     });
     connect(disasmView_, &DisasmView::addressChanged, this, [this](uintptr_t addr) {
         // A follow (double-click / "Follow operand") already moved the disasm;
-        // record it in history and sync the rest.
-        navigateTo(addr);
+        // record it in history and sync the rest. Back returns to the followed
+        // instruction, wherever the user had scrolled since the last goto.
+        navigateTo(addr, disasmView_->takeFollowOrigin());
     });
 
 }
@@ -2375,10 +2421,13 @@ void MemoryBrowser::syncViews(uintptr_t addr) {
     }
 }
 
-void MemoryBrowser::navigateTo(uintptr_t addr) {
+void MemoryBrowser::navigateTo(uintptr_t addr, uintptr_t from) {
     if (addr == currentAddr_) { syncViews(addr); return; }
-    if (currentAddr_ != 0) {
-        backStack_.push_back(currentAddr_);
+    // History keeps where the user was looking: the followed instruction, or
+    // the top of the listing (scrolling moves it away from the last goto).
+    if (!from) from = disasmView_ && disasmView_->currentAddress() ? disasmView_->currentAddress() : currentAddr_;
+    if (from != 0) {
+        backStack_.push_back(from);
         forwardStack_.clear();
     }
     syncViews(addr);
@@ -2387,7 +2436,7 @@ void MemoryBrowser::navigateTo(uintptr_t addr) {
 
 void MemoryBrowser::goBack() {
     if (backStack_.empty()) return;
-    forwardStack_.push_back(currentAddr_);
+    forwardStack_.push_back(disasmView_ && disasmView_->currentAddress() ? disasmView_->currentAddress() : currentAddr_);
     uintptr_t a = backStack_.back();
     backStack_.pop_back();
     syncViews(a);
@@ -2396,7 +2445,7 @@ void MemoryBrowser::goBack() {
 
 void MemoryBrowser::goForward() {
     if (forwardStack_.empty()) return;
-    backStack_.push_back(currentAddr_);
+    backStack_.push_back(disasmView_ && disasmView_->currentAddress() ? disasmView_->currentAddress() : currentAddr_);
     uintptr_t a = forwardStack_.back();
     forwardStack_.pop_back();
     syncViews(a);
@@ -2429,7 +2478,9 @@ void MemoryBrowser::showCurrentInstruction(uintptr_t rip, bool follow, const ce:
     disasmView_->setCurrentInstruction(rip, ctx);
     // Follow execution like CE, but via syncViews (not navigateTo) so single-stepping
     // doesn't flood the back/forward history with one entry per instruction.
-    if (follow && rip && rip != currentAddr_) syncViews(rip);
+    // A step that stays on screen only moves the marker and the cursor, so the
+    // code just executed stays in view; the listing re-bases when RIP leaves it.
+    if (follow && rip && rip != currentAddr_ && !disasmView_->selectVisibleInstruction(rip)) syncViews(rip);
 }
 
 void MemoryBrowser::clearCurrentInstruction() {
@@ -2749,9 +2800,9 @@ void MemoryBrowser::findInMemory(bool findNext, bool backward) {
         navigateTo(hit);
         if (hexView_) hexView_->selectBytes(hit, static_cast<int>(pat.size()));  // highlight the match
     } else {
-        QMessageBox::information(this, tr("Find"),
-            backward ? tr("Not found searching backward from the current address.")
-                     : tr("Not found searching forward from the current address."));
+        // A status line, not a box: F3 is pressed repeatedly.
+        statusBar()->showMessage(backward ? tr("Not found searching backward from the current address.")
+                                          : tr("Not found searching forward from the current address."), 5000);
     }
 }
 
@@ -2811,7 +2862,8 @@ void MemoryBrowser::showXrefs(uintptr_t addr) {
     table->setProperty("monospace", true);   // font from the theme sheet
     lay->addWidget(table);
     // Double-click a reference to navigate the disassembler there.
-    connect(table, &QTableWidget::cellDoubleClicked, this, [this, table, dlg](int row, int) {
+    connect(table, &QAbstractItemView::activated, this, [this, table, dlg](const QModelIndex& activatedIndex) {
+        const int row = activatedIndex.row();
         auto* it = table->item(row, 0);
         if (!it) return;
         // Through navigateTo, so the current address and Back/Forward follow.

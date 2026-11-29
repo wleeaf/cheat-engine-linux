@@ -60,7 +60,9 @@ CodeReferencesWindow::CodeReferencesWindow(ProcessHandle* proc, QWidget* parent)
             ? tr("Type an instruction above (for example \"mov eax,1\") and click Analyze to find every place the module contains exactly it.")
             : tr("Pick a module and click Analyze."));
         table->verticalHeader()->setVisible(false);
-        connect(table, &QTableWidget::cellDoubleClicked, this, [this, table](int row, int column) {
+        connect(table, &QAbstractItemView::activated, this, [this, table](const QModelIndex& activatedIndex) {
+            const int row = activatedIndex.row();
+            const int column = activatedIndex.column();
             bool ok = false;
             auto text = table->item(row, column == 1 ? 1 : 0)->text();
             auto addr = text.toULongLong(&ok, 16);
@@ -75,7 +77,8 @@ CodeReferencesWindow::CodeReferencesWindow(ProcessHandle* proc, QWidget* parent)
     styleDataTable(functionSummaryTable_);
     setEmptyHint(functionSummaryTable_, tr("Pick a module and click Analyze."));
     functionSummaryTable_->verticalHeader()->setVisible(false);
-    connect(functionSummaryTable_, &QTableWidget::cellDoubleClicked, this, [this](int row, int) {
+    connect(functionSummaryTable_, &QAbstractItemView::activated, this, [this](const QModelIndex& activatedIndex) {
+        const int row = activatedIndex.row();
         bool ok = false;
         auto addr = functionSummaryTable_->item(row, 0)->text().toULongLong(&ok, 16);
         if (ok) emit navigateTo(addr);
@@ -89,7 +92,9 @@ CodeReferencesWindow::CodeReferencesWindow(ProcessHandle* proc, QWidget* parent)
     styleDataTable(callGraphTable_);
     setEmptyHint(callGraphTable_, tr("Pick a module and click Analyze."));
     callGraphTable_->verticalHeader()->setVisible(false);
-    connect(callGraphTable_, &QTableWidget::cellDoubleClicked, this, [this](int row, int column) {
+    connect(callGraphTable_, &QAbstractItemView::activated, this, [this](const QModelIndex& activatedIndex) {
+        const int row = activatedIndex.row();
+        const int column = activatedIndex.column();
         bool ok = false;
         int sourceColumn = column == 2 ? 2 : 1;
         auto addr = callGraphTable_->item(row, sourceColumn)->text().toULongLong(&ok, 16);
@@ -103,7 +108,8 @@ CodeReferencesWindow::CodeReferencesWindow(ProcessHandle* proc, QWidget* parent)
     styleDataTable(cavesTable_);
     setEmptyHint(cavesTable_, tr("Pick a module and click Analyze to list unused code space."));
     cavesTable_->verticalHeader()->setVisible(false);
-    connect(cavesTable_, &QTableWidget::cellDoubleClicked, this, [this](int row, int) {
+    connect(cavesTable_, &QAbstractItemView::activated, this, [this](const QModelIndex& activatedIndex) {
+        const int row = activatedIndex.row();
         bool ok = false;
         auto addr = cavesTable_->item(row, 0)->text().toULongLong(&ok, 16);
         if (ok) emit navigateTo(addr);
@@ -123,6 +129,7 @@ CodeReferencesWindow::CodeReferencesWindow(ProcessHandle* proc, QWidget* parent)
 
     setCentralWidget(central);
     connect(analyzeBtn, &QPushButton::clicked, this, &CodeReferencesWindow::analyzeSelectedModule);
+    connect(assemblyPatternEdit_, &QLineEdit::returnPressed, analyzeBtn, &QPushButton::click);   // Enter analyzes
 
     if (proc_) {
         modules_ = proc_->modules();

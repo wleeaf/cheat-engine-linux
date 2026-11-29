@@ -15,6 +15,7 @@
 #include <QDialogButtonBox>
 #include <QCoreApplication>
 #include <QSignalBlocker>
+#include <QIntValidator>
 
 #include <algorithm>
 
@@ -145,11 +146,71 @@ ChangeAddressDialog::ChangeAddressDialog(const QString& address, ce::ValueType t
         pointerBaseEdit_->setText(address);
     }
 
+    lengthEdit_->setValidator(new QIntValidator(1, 65536, lengthEdit_));
+    errorLabel_ = new QLabel;
+    errorLabel_->setObjectName("errorLabel");
+    errorLabel_->setWordWrap(true);
+    errorLabel_->setVisible(false);
+    v->addWidget(errorLabel_);
+    connect(addrEdit_, &QLineEdit::textEdited, errorLabel_, &QLabel::hide);
+    connect(pointerBaseEdit_, &QLineEdit::textEdited, errorLabel_, &QLabel::hide);
+
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
-    connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::accepted, this, &ChangeAddressDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
     v->addStretch();
     v->addWidget(buttons);
+    // Start in the field the user came to change, ready to be typed over.
+    QLineEdit* first = pointerCheck_->isChecked() ? pointerBaseEdit_ : addrEdit_;
+    first->setFocus();
+    first->selectAll();
+}
+
+bool ChangeAddressDialog::offsetsValid() const {
+    for (auto* e : offsetEdits_) {
+        QString q = e->text().trimmed();
+        if (q.startsWith('-') || q.startsWith('+')) q = q.mid(1);
+        if (q.startsWith("0x") || q.startsWith("0X")) q = q.mid(2);
+        bool ok = false;
+        q.toULongLong(&ok, 16);
+        if (!ok) return false;
+    }
+    return true;
+}
+
+void ChangeAddressDialog::accept() {
+    auto fail = [this](const QString& why, QLineEdit* field) {
+        errorLabel_->setText(why);
+        errorLabel_->setVisible(true);
+        if (field) { field->setFocus(); field->selectAll(); }
+    };
+    const QString text = address();
+    if (text.isEmpty() || (pointerCheck_->isChecked() && pointerBaseEdit_->text().trimmed().isEmpty())) {
+        fail(tr("Enter an address."), pointerCheck_->isChecked() ? pointerBaseEdit_ : addrEdit_);
+        return;
+    }
+    if (pointerCheck_->isChecked() && !offsetsValid()) {
+        for (auto* e : offsetEdits_) {
+            QString q = e->text().trimmed();
+            if (q.startsWith('-') || q.startsWith('+')) q = q.mid(1);
+            if (q.startsWith("0x") || q.startsWith("0X")) q = q.mid(2);
+            bool ok = false; q.toULongLong(&ok, 16);
+            if (!ok) { fail(tr("\"%1\" is not a hexadecimal offset.").arg(e->text().trimmed()), e); return; }
+        }
+    }
+    if (lengthEdit_->isVisible() && !lengthEdit_->hasAcceptableInput()) {
+        fail(tr("The length must be between 1 and 65536."), lengthEdit_);
+        return;
+    }
+    // A pointer's chain may not resolve yet (a null link before the game loads
+    // a level), so only its base has to.
+    const QString resolvable = pointerCheck_->isChecked() ? pointerBaseEdit_->text().trimmed() : text;
+    if (validator_ && !validator_(resolvable)) {
+        fail(tr("\"%1\" does not resolve to an address.").arg(resolvable),
+             pointerCheck_->isChecked() ? pointerBaseEdit_ : addrEdit_);
+        return;
+    }
+    QDialog::accept();
 }
 
 QString ChangeAddressDialog::address() const {

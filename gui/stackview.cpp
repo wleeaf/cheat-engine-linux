@@ -16,6 +16,17 @@
 
 namespace ce::gui {
 
+// The address shown in a cell ("0x..." or bare hex), 0 if it holds none.
+static uintptr_t cellAddress(QTableWidget* table, int row, int column) {
+    auto* item = table->item(row, column);
+    if (!item) return 0;
+    QString text = item->text().trimmed();
+    if (text.startsWith("0x", Qt::CaseInsensitive)) text = text.mid(2);
+    bool ok = false;
+    const uintptr_t value = text.toULongLong(&ok, 16);
+    return ok ? value : 0;
+}
+
 StackViewWindow::StackViewWindow(ProcessHandle* proc, QWidget* parent)
     : QMainWindow(parent), proc_(proc) {
     setWindowTitle(tr("Stack Trace"));
@@ -65,6 +76,18 @@ StackViewWindow::StackViewWindow(ProcessHandle* proc, QWidget* parent)
         traceTable_->horizontalHeader()->setSectionResizeMode(c, QHeaderView::ResizeToContents);
     styleDataTable(traceTable_);
     tabs_->addTab(traceTable_, tr("Stack Trace"));
+    // Raw stack: the value (often a return address or a pointer), else the slot.
+    connect(stackTable_, &QAbstractItemView::activated, this, [this](const QModelIndex& index) {
+        uintptr_t addr = index.column() == 1 ? cellAddress(stackTable_, index.row(), 1) : 0;
+        if (!addr) addr = cellAddress(stackTable_, index.row(), 0);
+        if (addr) emit navigateTo(addr);
+    });
+    // Frames: the clicked address column, else the frame's instruction.
+    connect(traceTable_, &QAbstractItemView::activated, this, [this](const QModelIndex& index) {
+        uintptr_t addr = index.column() >= 1 && index.column() <= 3 ? cellAddress(traceTable_, index.row(), index.column()) : 0;
+        if (!addr) addr = cellAddress(traceTable_, index.row(), 1);
+        if (addr) emit navigateTo(addr);
+    });
 
     layout->addWidget(tabs_);
 

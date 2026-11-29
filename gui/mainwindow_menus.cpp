@@ -133,7 +133,9 @@ void MainWindow::setupMenus() {
     // ── File ──
     auto* file = menuBar()->addMenu(tr("&File"));
     file->addAction(tr("Clear scan results"), this, [this]() {
-        resultsModel_->clear(); lastResult_.reset(); undoResult_.reset(); updateScanButtons();
+        resultsModel_->clear(); lastResult_.reset(); undoResult_.reset();
+        foundLabel_->setText(tr("Found: 0"));
+        updateScanButtons();
     });
     file->addAction(tr("Open Process..."), QKeySequence("Ctrl+O"), this, &MainWindow::onOpenProcess);
     file->addSeparator();
@@ -338,7 +340,7 @@ void MainWindow::buildMemoryToolMenus(const MenuBarMenus& menus) {
     QMenu* table = menus.table;
     QMenu* tools = menus.tools;
     // ── Table menu ──
-    table->addAction(tr("Auto Assemble..."), QKeySequence("Ctrl+A"), this, [this]() {
+    table->addAction(tr("Auto Assemble..."), QKeySequence("Ctrl+Alt+A"), this, [this]() {
         auto* editor = new ScriptEditor(process_.get(), &autoAsm_, this);
         for (auto it = memoryViewers_.rbegin(); it != memoryViewers_.rend(); ++it) {
             if (*it && (*it)->isVisible()) {

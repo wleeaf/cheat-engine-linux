@@ -13,6 +13,21 @@ reimplementation of Cheat Engine).
 
 ---
 
+## v1.3.1: the AppImage connects securely on every distribution (2026-11-30)
+
+- The AppImage takes OpenSSL from the system. It bundled Ubuntu's libcrypto
+  but not libssl, which Qt loads at run time; on Fedora, Arch and other
+  distributions with a newer OpenSSL the two did not load together and Qt
+  turned TLS off, so the update check found nothing and the AI Assistant
+  could not connect. The 1.2.0 and 1.3.0 AppImages are affected: on those
+  distributions, download 1.3.1 by hand once; later updates arrive by
+  themselves. The .deb, the RPMs and the AppImage on Ubuntu were not
+  affected. The build now fails if OpenSSL is bundled again.
+- Releases carry their changelog section as the release notes, which the
+  update dialog shows; 1.2.0 and 1.3.0 went out without any.
+
+---
+
 ## v1.3.0: double-click editing, a new icon, update checks and a smoother interface (2026-11-30)
 
 Cheat table cells are edited by double-clicking, as in Cheat Engine, and a

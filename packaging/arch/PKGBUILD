@@ -1,0 +1,76 @@
+# Maintainer: wleeaf
+# Contributor: cytodev
+#
+# Builds the current main branch. Build and install with `makepkg -si`.
+# For a package of a release, take the tarball of its tag as the source; its
+# checksum cannot be part of the tree it describes.
+
+pkgname=cheat-engine-linux-git
+pkgver=1.3.1.r0.gbec9e03
+pkgrel=1
+pkgdesc="Memory scanner, debugger, auto assembler and cheat table editor (native Linux Cheat Engine)"
+arch=('x86_64')
+url="https://github.com/wleeaf/cheat-engine-linux"
+license=('MIT' 'Zlib')
+depends=(
+  'capstone'
+  'glibc'
+  'hicolor-icon-theme'
+  'keystone'
+  'libcap'
+  'libelf'
+  'libgcc'
+  'libstdc++'
+  'libx11'
+  'openssl'
+  'qt6-base'
+  'zlib'
+)
+makedepends=(
+  'cmake'
+  'git'
+  'ninja'
+  'qt6-tools'
+  'vulkan-headers'
+)
+provides=("cheat-engine-linux=${pkgver%%.r*}")
+conflicts=('cheat-engine-linux')
+install=cheat-engine-linux.install
+source=("$pkgname::git+$url.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$pkgname"
+  # v1.3.1-5-gbec9e03 -> 1.3.1.r5.gbec9e03: a version cannot contain hyphens.
+  git describe --long --tags --match 'v[0-9]*' --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+}
+
+build() {
+  # Capstone and Keystone come from the system. An unpackaged Keystone would be
+  # built from source and install its files over the keystone package's, so
+  # FULLY_DISCONNECTED turns a missing one into an error. pacman does the
+  # updates, so the in-app update check is off.
+  cmake -S "$pkgname" -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -DFETCHCONTENT_FULLY_DISCONNECTED=ON \
+    -DCECORE_BUILD_TESTS=OFF \
+    -DCECORE_UPDATE_CHECK=OFF \
+    -Wno-dev
+  cmake --build build
+}
+
+check() {
+  build/cheatengine --version
+  build/cescan --version
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  # Header directories without any header.
+  find "$pkgdir/usr/include" -type d -empty -delete
+  # Where pacman's tools look for a package's licences.
+  install -d "$pkgdir/usr/share/licenses"
+  mv "$pkgdir/usr/share/licenses/cheat-engine-linux" "$pkgdir/usr/share/licenses/$pkgname"
+}

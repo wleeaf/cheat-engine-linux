@@ -69,6 +69,16 @@ sudo dnf install gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qttools-devel \
 To build a Fedora/openSUSE RPM instead, see
 [packaging/rpm/README.md](packaging/rpm/README.md).
 
+On Arch Linux and its derivatives, build a package from the
+[PKGBUILD](packaging/arch/PKGBUILD), which follows the main branch and grants
+the permission to read other processes like the other packages:
+
+```bash
+git clone https://github.com/wleeaf/cheat-engine-linux.git
+cd cheat-engine-linux/packaging/arch
+makepkg -si
+```
+
 Capstone and Keystone are downloaded and built automatically if your system
 doesn't provide them. The build also works without some of the packages
 above: without `qt6-tools-dev` and `qt6-l10n-tools` the interface translations

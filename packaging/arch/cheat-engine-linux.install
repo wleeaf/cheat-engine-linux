@@ -1,0 +1,13 @@
+# Lets the scanner and debugger read other processes under the default
+# kernel.yama.ptrace_scope=1 without root, as the .deb and the RPM do.
+post_install() {
+  for bin in usr/bin/cheatengine usr/bin/cescan; do
+    setcap cap_sys_ptrace+ep "$bin" 2>/dev/null ||
+      echo "cheat-engine-linux: could not setcap /$bin; scanning other processes will need root." >&2
+  done
+}
+
+# An upgrade replaces the binaries, and the capability goes with the old ones.
+post_upgrade() {
+  post_install
+}

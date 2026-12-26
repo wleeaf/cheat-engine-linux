@@ -1,0 +1,74 @@
+# Build packaging/arch/PKGBUILD in an Arch container, install the package and
+# check it. Arch moves on by itself, so the job also runs weekly: a new Qt, GCC
+# or CMake there can break a build that no change here touched.
+
+name: arch
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packaging/arch/**'
+      - 'CMakeLists.txt'
+      - '.github/workflows/arch.yml'
+  pull_request:
+    paths:
+      - 'packaging/arch/**'
+      - 'CMakeLists.txt'
+      - '.github/workflows/arch.yml'
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arch-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  arch:
+    name: Build and install the Arch package
+    runs-on: ubuntu-24.04
+    container: archlinux:base-devel
+    steps:
+      - name: Install git for the checkout
+        run: pacman -Syu --noconfirm git
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # pkgver() needs the tags
+
+      - name: Build and install the package
+        run: |
+          set -eu
+          # makepkg refuses to run as root.
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+          # Build this checkout, not the published main branch.
+          git config --system --add safe.directory '*'
+          git checkout -q -B ci
+          cp -r packaging/arch /home/builder/pkg
+          sed -i "s|git+\$url.git|git+file://$PWD#branch=ci|" /home/builder/pkg/PKGBUILD
+          grep -q "file://$PWD" /home/builder/pkg/PKGBUILD
+          chown -R builder /home/builder/pkg
+          su builder -c 'cd ~/pkg && MAKEFLAGS=-j$(nproc) makepkg -si --noconfirm'
+
+      - name: Check the installed package
+        run: |
+          set -eu
+          # A binary with file capabilities cannot run in an unprivileged
+          # container; check() in the PKGBUILD already ran both frontends.
+          getcap /usr/bin/cheatengine | grep cap_sys_ptrace
+          getcap /usr/bin/cescan | grep cap_sys_ptrace
+          for bin in cheatengine cescan cetutorial cegtutorial; do test -x "/usr/bin/$bin"; done
+          test -f /usr/share/applications/cheatengine.desktop
+          test -f /usr/share/licenses/cheat-engine-linux-git/LICENSE
+          # Nothing resolves to a missing library, and Keystone is Arch's.
+          # (Not `! cmd`: set -e ignores a negated command that fails.)
+          if ldd /usr/bin/cheatengine /usr/lib/libcecore.so | grep 'not found'; then exit 1; fi
+          if pacman -Qlq cheat-engine-linux-git | grep -E 'lib(keystone|capstone)|include/(keystone|capstone)'; then exit 1; fi
+          pacman -S --noconfirm namcap >/dev/null
+          namcap /home/builder/pkg/PKGBUILD /home/builder/pkg/*.pkg.tar.zst

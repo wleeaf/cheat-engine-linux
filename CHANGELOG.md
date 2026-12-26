@@ -13,6 +13,16 @@ reimplementation of Cheat Engine).
 
 ---
 
+## Unreleased
+
+- A `PKGBUILD` for Arch Linux and its derivatives in `packaging/arch`,
+  contributed by cytodev
+  ([#21](https://github.com/wleeaf/cheat-engine-linux/issues/21)). It builds
+  the main branch with the system's Capstone and Keystone and grants
+  `cap_sys_ptrace` at install, like the `.deb` and the RPM.
+
+---
+
 ## v1.3.1: the AppImage connects securely on every distribution (2026-11-30)
 
 - The AppImage takes OpenSSL from the system. It bundled Ubuntu's libcrypto

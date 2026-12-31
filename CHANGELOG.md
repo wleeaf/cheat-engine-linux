@@ -20,6 +20,12 @@ reimplementation of Cheat Engine).
   ([#21](https://github.com/wleeaf/cheat-engine-linux/issues/21)). It builds
   the main branch with the system's Capstone and Keystone and grants
   `cap_sys_ptrace` at install, like the `.deb` and the RPM.
+- The main window no longer says "Process N has exited" and lets go of a
+  running game while Find what writes/accesses or the debugger is working on it
+  ([#23](https://github.com/wleeaf/cheat-engine-linux/issues/23), found and
+  diagnosed by Shadelynxie). It took a debugging stop of the game's main thread
+  for its exit. It now also notices a game that has ended but that its launcher
+  has not collected yet.
 
 ---
 

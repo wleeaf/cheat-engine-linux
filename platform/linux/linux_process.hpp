@@ -21,6 +21,10 @@ public:
     pid_t pid() const override { return pid_; }
     bool is64bit() const override { return is64bit_; }
     bool runs32BitCode() override;
+    /// False once the whole process has ended, a zombie nobody reaped included.
+    /// A process stopped by a tracer, one whose first thread has exited while
+    /// others run, and another user's running process are all alive.
+    bool isAlive() const;
     TargetDescription targetDescription() override;
     TargetMachine machineAt(uintptr_t address) override;
 

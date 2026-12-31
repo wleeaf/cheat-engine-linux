@@ -121,6 +121,15 @@ bool LinuxProcessHandle::sameProcess() const {
     return processStartTime(pid_) == startTime_;
 }
 
+bool LinuxProcessHandle::isAlive() const {
+    if (pid_ <= 0) return false;
+    // Never identified (another user's process): only its pid can be asked for.
+    if (!startTime_) return ::kill(pid_, 0) == 0 || errno != ESRCH;
+    if (!sameProcess()) return false;
+    // A pidfd reports the exit itself; the start time alone outlives it on a zombie.
+    return pidfd_ >= 0 || processMemoryTask(pid_).has_value();
+}
+
 bool LinuxProcessHandle::stillOwned() const {
     // /proc/<pid> belongs to the process's effective uid and gid, and to root
     // once it is not dumpable (a setuid exec). With cap_sys_ptrace the kernel

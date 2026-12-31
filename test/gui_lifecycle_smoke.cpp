@@ -31,6 +31,8 @@
 #include <QJsonObject>
 #include <cstring>
 #include <sys/prctl.h>
+#include <sys/ptrace.h>
+#include <sys/syscall.h>
 #include <sys/wait.h>
 #include <sys/mman.h>
 #include <unistd.h>
@@ -39,7 +41,11 @@
 #include <fstream>
 #include <chrono>
 #include <array>
+#include <atomic>
 #include <bit>
+#include <cerrno>
+#include <pthread.h>
+#include <thread>
 
 alignas(8) static volatile int watched = 0;
 
@@ -736,13 +742,97 @@ static bool mainWindowRuntimeChecks(pid_t first, pid_t second) {
     return ok;
 }
 
+// The main window's poll for a target that has exited (#23): a target stopped
+// by a tracer thread of ours is alive, however long nobody collects the stop,
+// and one that was killed is noticed and reaped.
+static bool targetLivenessChecks() {
+    auto pump = [](int ms) {
+        const auto end = std::chrono::steady_clock::now() + std::chrono::milliseconds(ms);
+        while (std::chrono::steady_clock::now() < end) { QApplication::processEvents(); QThread::msleep(10); }
+    };
+    const pid_t pid = target();
+    if (pid < 0) return false;
+    bool stopSeen = false, kept = false, running = false, noticed = false, reaped = false;
+    {
+        ce::gui::MainWindow main;
+        main.attachToPid(pid, "liveness");
+        auto* label = main.findChild<QLabel*>("processLabel");
+        if (!label) { kill(pid, SIGKILL); waitpid(pid, nullptr, 0); return false; }
+        std::atomic<int> stage{0};
+        bool detached = false;
+        std::thread tracer([&] {
+            const bool seized = ptrace(PTRACE_SEIZE, pid, nullptr, nullptr) == 0 &&
+                                ptrace(PTRACE_INTERRUPT, pid, nullptr, nullptr) == 0;
+            stage = seized ? 1 : -1;
+            while (stage == 1) usleep(1000);
+            // Bounded: if the window took the stop, it never arrives here.
+            int status = 0;
+            pid_t waited = 0;
+            for (int i = 0; seized && i < 200 && waited == 0; ++i) {
+                waited = waitpid(pid, &status, __WALL | __WNOTHREAD | WNOHANG);
+                if (waited == 0) usleep(5000);
+            }
+            detached = waited == pid && WIFSTOPPED(status);
+            if (seized && ptrace(PTRACE_DETACH, pid, nullptr, nullptr) != 0) detached = false;
+        });
+        while (stage == 0) usleep(1000);
+        // The fixture must show the stop to this thread, or it proves nothing.
+        for (int i = 0; i < 200 && !stopSeen; ++i) {
+            siginfo_t info{};
+            stopSeen = waitid(P_PID, static_cast<id_t>(pid), &info, WEXITED | WNOHANG | WNOWAIT) == 0 &&
+                       info.si_pid == pid && info.si_code == CLD_TRAPPED;
+            if (!stopSeen) usleep(5000);
+        }
+        pump(1300);   // at least two polls
+        kept = label->text() == "liveness";
+        stage = 2;
+        tracer.join();
+        running = detached && targetProgresses(pid);
+        kill(pid, SIGKILL);
+        pump(1300);
+        noticed = label->text().contains(QString::number(pid));
+        reaped = waitpid(pid, nullptr, WNOHANG) < 0 && errno == ECHILD;
+        if (!reaped) waitpid(pid, nullptr, 0);
+    }
+    // The first thread has exited and another one runs on: still alive, until
+    // the whole process ends, also before anyone reaps it.
+    bool survivor = false, zombie = false;
+    const pid_t group = fork();
+    if (group == 0) {
+        prctl(PR_SET_PDEATHSIG, SIGKILL);
+        pthread_t worker;
+        if (pthread_create(&worker, nullptr, [](void*) -> void* { for (;;) pause(); }, nullptr)) _exit(1);
+        syscall(SYS_exit, 0);   // this thread only
+    }
+    if (group > 0) {
+        ce::os::LinuxProcessHandle process(group);
+        for (int i = 0; i < 200 && !survivor; ++i) {
+            std::ifstream stat("/proc/" + std::to_string(group) + "/stat");
+            std::string line;
+            std::getline(stat, line);
+            survivor = line.find(") Z ") != std::string::npos;
+            if (!survivor) usleep(5000);
+        }
+        survivor = survivor && process.isAlive();
+        kill(group, SIGKILL);
+        siginfo_t info{};
+        zombie = waitid(P_PID, static_cast<id_t>(group), &info, WEXITED | WNOWAIT) == 0 && !process.isAlive();
+        waitpid(group, nullptr, 0);
+    }
+    const bool otherUser = ce::os::LinuxProcessHandle(1).isAlive();
+    const bool ok = stopSeen && kept && running && noticed && reaped && survivor && zombie && otherUser;
+    std::printf("GUI target liveness: %s (stop=%d kept=%d running=%d noticed=%d reaped=%d survivor=%d zombie=%d other_user=%d)\n",
+        ok ? "OK" : "FAILED", stopSeen, kept, running, noticed, reaped, survivor, zombie, otherUser);
+    return ok;
+}
+
 #include "test/gui_target_checks.inc"
 
 int main(int argc, char** argv) {
     // Keep the last completed stage visible if the deadline terminates a CI
     // run while stdout is redirected to a file.
     std::setvbuf(stdout,nullptr,_IOLBF,0);
-    alarm(25);
+    alarm(40);
     QTemporaryDir config;
     qputenv("XDG_CONFIG_HOME", config.path().toUtf8());
     qputenv("XDG_CACHE_HOME", config.path().toUtf8());
@@ -814,7 +904,7 @@ int main(int argc, char** argv) {
         return result;
     }
     bool usability = updaterChecks() && usabilityChecks() && allTypeModelChecks() && allTypeGuiScanChecks() && guiScanFormatChecks() && guiTableSaveChecks() && guiHotkeyRuntimeChecks() && injectionTemplateChecks() && visualInteractionChecks() &&
-        mainWindowRuntimeChecks(first, second);
+        mainWindowRuntimeChecks(first, second) && targetLivenessChecks();
     bool windowsReleased = false, traceReleased = false, debuggerReleased = false;
     {
         ce::gui::MainWindow main;

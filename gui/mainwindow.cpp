@@ -247,20 +247,20 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         }
         // Detect target death: once the pid is gone, stop polling and clear state
         // so the UI doesn't keep showing stale values against a dead process.
-        // A process we started (Create Process) stays a zombie until reaped, and
-        // kill(pid, 0) still succeeds on a zombie. waitid with WNOWAIT only looks
-        // at exits, so it never takes a ptrace stop from the debugger's thread.
-        siginfo_t exitInfo{};
-        const bool exitedChild = !ceserverClient_ && currentPid_ > 0 &&
-            ::waitid(P_PID, static_cast<id_t>(currentPid_), &exitInfo, WEXITED | WNOHANG | WNOWAIT) == 0 &&
-            exitInfo.si_pid == currentPid_;
-        if (exitedChild || (!ceserverClient_ && currentPid_ > 0 && ::kill(currentPid_, 0) != 0 && errno == ESRCH)) {
+        // Ask the handle, not waitid(): while Find what writes/accesses or the
+        // debugger traces the target from another thread of ours, waitid() and
+        // waitpid() report its ptrace stops too, whatever options they are given,
+        // and a stopped game looked like one that had exited (#23).
+        const auto* local = dynamic_cast<const os::LinuxProcessHandle*>(process_.get());
+        if (local && currentPid_ > 0 && !local->isAlive()) {
             if (nestedLoop) return;
             processLabel_->setText(QString(tr("Process %1 has exited")).arg(currentPid_));
             processDetail_->setText(tr("Open another process with Ctrl+O."));
             statusBar()->showMessage(tr("Target process exited"), 5000);
             if (!releaseTargetUsers()) return;
-            if (exitedChild) (void)::waitpid(currentPid_, nullptr, WNOHANG);   // reap it now that nothing traces it
+            // A process we started (Create Process) stays a zombie until reaped:
+            // do it now that nothing traces it. It fails harmlessly for others.
+            (void)::waitpid(currentPid_, nullptr, WNOHANG);
             process_.reset();
             currentPid_ = 0;
             updateWindowTitle();

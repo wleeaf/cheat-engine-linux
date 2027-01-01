@@ -30,6 +30,17 @@ PASSWORDS = {2: "LX4F2Q", 3: "RM8K3T", 4: "BW6N1D", 5: "HJ2P9C", 6: "TQ5V7Z", 7:
 FIELD = re.compile(r"^  (.+?): (.*)$")
 
 
+def wait_traced(pid, timeout=10):
+    """Wait until a watcher is attached to the game, and a moment more for it to
+    arm: a busy machine can take longer than any fixed sleep."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if not re.search(r"^TracerPid:\s+0$", pathlib.Path(f"/proc/{pid}/status").read_text(), re.M):
+            break
+        time.sleep(0.02)
+    time.sleep(0.5)
+
+
 class Tutorial:
     """The tutorial in text mode, driven over its stdin and stdout."""
 
@@ -227,8 +238,8 @@ class CliPlayer:
 
     def watch(self, address, command, last_field, *options):
         """Find what writes (or accesses) an address while a button runs."""
-        watcher = self.background("watch", self.pid, address, "--duration", 2, *options)
-        time.sleep(1.0)
+        watcher = self.background("watch", self.pid, address, "--duration", 3, *options)
+        wait_traced(self.pid)
         self.tut.action(command, last_field)
         out, _ = watcher.communicate(timeout=30)
         hits = re.findall(r"^\s+\d+ x\s+(0x[0-9a-f]+)\s+(.+?)(?:   ; .*)?$", out, re.M)
@@ -523,7 +534,7 @@ class AgentPlayer:
     def while_playing(self, command, last_field, name, **arguments):
         """A watching tool call, with the user pressing a button meanwhile."""
         request = self.send(name, **arguments)
-        time.sleep(1.0)
+        wait_traced(self.tut.pid)
         self.tut.action(command, last_field)
         return self.receive(request)
 
@@ -583,7 +594,7 @@ class AgentPlayer:
 
         # Step 5: find what writes, then a script that removes the store.
         found = self.find("i32", "Value", "change")
-        error, writers = self.while_playing("change", "Value", "find_what_writes", address=found[0], seconds=2)
+        error, writers = self.while_playing("change", "Value", "find_what_writes", address=found[0], seconds=3)
         instructions = writers.get("instructions", [])
         check("step 5: find_what_writes finds the store", not error and len(instructions) == 1, writers)
         error, template = tool("aa_template", address=instructions[0]["address"])
@@ -598,7 +609,7 @@ class AgentPlayer:
 
         # Step 6: pointer_scan, the value moves, pointer_rescan, freeze the path.
         found = self.find("i32", "Value", "change")
-        error, writers = self.while_playing("change", "Value", "find_what_writes", address=found[0], seconds=2)
+        error, writers = self.while_playing("change", "Value", "find_what_writes", address=found[0], seconds=3)
         hint = writers.get("instructions", [{}])[0]
         check("step 6: find_what_writes reports the pointer the game followed",
               not error and "pointer" in hint and int(hint["pointer"], 16) + int(hint["offset"], 16) == int(found[0], 16), writers)
@@ -623,7 +634,7 @@ class AgentPlayer:
 
         # Step 7: injection that adds 2 instead of subtracting 1.
         found = self.find("i32", "Health", "hit")
-        error, writers = self.while_playing("hit", "Health", "find_what_writes", address=found[0], seconds=2)
+        error, writers = self.while_playing("hit", "Health", "find_what_writes", address=found[0], seconds=3)
         writer = writers["instructions"][0]
         error, template = tool("aa_template", address=writer["address"])
         script = template.get("script", "")

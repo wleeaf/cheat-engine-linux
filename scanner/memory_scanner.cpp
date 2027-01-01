@@ -1091,7 +1091,8 @@ size_t groupedTermValueSize(const ScanConfig::GroupedTerm& term,uint8_t pointerW
         case ValueType::String:
             return std::max<size_t>(1, term.stringValue.size());
         case ValueType::UnicodeString:
-            return std::max<size_t>(2, term.byteArray.size());
+            // Encoded once before a scan; a term not there yet has only its text.
+            return std::max<size_t>(2, term.byteArray.empty() ? utf16Bytes(term.stringValue,ByteOrder::Little).size() : term.byteArray.size());
         case ValueType::ByteArray:
         case ValueType::Binary:
             return std::max<size_t>(1, term.byteArray.size());

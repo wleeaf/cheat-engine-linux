@@ -138,7 +138,8 @@ Result<std::vector<pid_t>> LinuxDebugger::pollChildren() {
 Result<void> LinuxDebugger::detach() {
     if (!attached_) return {};
 
-    if (ptrace(PTRACE_DETACH, pid_, nullptr, nullptr) < 0)
+    // A process that is already gone is detached; its children still need it.
+    if (ptrace(PTRACE_DETACH, pid_, nullptr, nullptr) < 0 && errno != ESRCH)
         return std::unexpected(errFromErrno());
     // Children followed through pollChildren are tracees too: left attached
     // they would stop with no one to resume them. A tracee can only be

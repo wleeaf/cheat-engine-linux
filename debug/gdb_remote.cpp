@@ -1,5 +1,7 @@
 #include "debug/gdb_remote.hpp"
 #include "tinyxml2.h"
+#include <netinet/in.h>
+#include <netinet/tcp.h>
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <sys/socket.h>
@@ -117,7 +119,10 @@ bool GdbRemoteClient::connectTcp(const std::string& host,uint16_t port,std::stri
             result=getsockopt(fd_,SOL_SOCKET,SO_ERROR,&failure,&length);
             if (!result && failure) {errno=failure;result=-1;}
         }
-        if (!result) {error.clear();freeaddrinfo(addresses);return true;}
+        if (!result) {
+            const int one=1;setsockopt(fd_,IPPROTO_TCP,TCP_NODELAY,&one,sizeof(one));   // small requests, each awaiting a reply
+            error.clear();freeaddrinfo(addresses);return true;
+        }
         if (error.empty()) error=ioError("connect");
         ::close(fd_);fd_=-1;
     }
@@ -126,7 +131,7 @@ bool GdbRemoteClient::connectTcp(const std::string& host,uint16_t port,std::stri
 void GdbRemoteClient::close() {
     std::lock_guard lock(mutex_);
     if (fd_>=0) ::close(fd_);
-    fd_=-1;noAck_=false;packetSize_=1024;features_.clear();
+    fd_=-1;received_.clear();receivedAt_=0;noAck_=false;packetSize_=1024;features_.clear();
     registerLayout_.clear();individualReads_=individualWrites_=true;
 }
 bool GdbRemoteClient::waitReady(short events,std::string& error) {
@@ -158,11 +163,15 @@ bool GdbRemoteClient::sendAll(const std::string& data,std::string& error) {
 }
 std::expected<char,std::string> GdbRemoteClient::readByte() {
     for (;;) {
+        if (receivedAt_<received_.size()) return received_[receivedAt_++];
         std::string error;if (!waitReady(POLLIN,error)) return std::unexpected(error);
-        char c=0;ssize_t n=::recv(fd_,&c,1,0);
+        received_.resize(16384);receivedAt_=0;
+        ssize_t n=::recv(fd_,received_.data(),received_.size(),0);
+        const int failure=errno;
+        received_.resize(n>0 ? static_cast<size_t>(n) : 0);
+        errno=failure;
         if (n<0 && (errno==EINTR || errno==EAGAIN || errno==EWOULDBLOCK)) continue;
-        if (n!=1) return std::unexpected(n ? ioError("recv") : "GDB peer disconnected");
-        return c;
+        if (n<=0) return std::unexpected(n ? ioError("recv") : "GDB peer disconnected");
     }
 }
 std::expected<std::string,std::string> GdbRemoteClient::readPacket() {

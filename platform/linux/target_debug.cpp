@@ -315,10 +315,19 @@ Result<NativeHardwareBank> readNativeHardwareBank(pid_t tid, [[maybe_unused]] bo
 Result<void> restoreNativeHardwareBank(pid_t tid,[[maybe_unused]] bool execution,const NativeHardwareBank& saved) {
 #if defined(__x86_64__)
     if (saved.count!=4) return std::unexpected(invalid());
-    auto write=writeDr(tid,7,0);
-    for (unsigned i=0;write && i<4;++i) write=writeDr(tid,i,saved.entries[i].address);
-    if (write) write=writeDr(tid,6,saved.status);
-    if (write) write=writeDr(tid,7,saved.control);
+    // Only what changed: every write asks the kernel for a perf event, which
+    // it can refuse, and most threads' banks are already as they were.
+    auto current=readNativeHardwareBank(tid,false);
+    if (!current) return std::unexpected(current.error());
+    bool addresses=false;
+    for (unsigned i=0;i<4;++i) addresses|=current->entries[i].address!=saved.entries[i].address;
+    const bool control=addresses || current->control!=saved.control;
+    Result<void> write{};
+    if (control) write=writeDr(tid,7,0);
+    for (unsigned i=0;write && i<4;++i)
+        if (current->entries[i].address!=saved.entries[i].address) write=writeDr(tid,i,saved.entries[i].address);
+    if (write && current->status!=saved.status) write=writeDr(tid,6,saved.status);
+    if (write && control) write=writeDr(tid,7,saved.control);
     if (!write) return write;
     for (unsigned i=0;i<4;++i)
         if (!verifyDr(tid,i,saved.entries[i].address)) return std::unexpected(brokenRestore());

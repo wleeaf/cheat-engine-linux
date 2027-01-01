@@ -1,5 +1,6 @@
 #include "debug/stack_trace.hpp"
 
+#include <algorithm>
 #include <limits>
 
 namespace ce {
@@ -12,11 +13,13 @@ bool addWouldOverflow(uintptr_t value, size_t amount) {
     return value > std::numeric_limits<uintptr_t>::max() - amount;
 }
 
-bool isReadable(ProcessHandle& proc, uintptr_t address, size_t size) {
+bool isReadable(const std::vector<MemoryRegion>& regions, uintptr_t address, size_t size) {
     if (size == 0 || addWouldOverflow(address, size - 1)) return false;
 
-    auto region = proc.queryRegion(address);
-    if (!region || !(region->protection & MemProt::Read)) return false;
+    auto region = std::find_if(regions.begin(), regions.end(), [&](const MemoryRegion& r) {
+        return address >= r.base && address - r.base < r.size;
+    });
+    if (region == regions.end() || !(region->protection & MemProt::Read)) return false;
     if (addWouldOverflow(region->base, region->size)) return false;
 
     const uintptr_t end = address + size;
@@ -73,9 +76,10 @@ std::vector<StackFrame> buildStackTrace(ProcessHandle& proc,
     const size_t width=architecture==CpuArchitecture::X86_32 ? 4 :
         architecture==CpuArchitecture::X86_64 || architecture==CpuArchitecture::Arm64 ? 8 : 0;
     if (!width || machine.byteOrder==ByteOrder::Unknown) return frames;
+    const auto regions = proc.queryRegions();   // once, not per frame: it reads the whole memory map
     for (size_t index = 1; index < maxFrames; ++index) {
         if (rbp == 0 || addWouldOverflow(rbp, width * 2)) break;
-        if (!isReadable(proc, rbp, width * 2)) break;
+        if (!isReadable(regions, rbp, width * 2)) break;
 
         uintptr_t nextRbp = 0;
         uintptr_t returnAddress = 0;

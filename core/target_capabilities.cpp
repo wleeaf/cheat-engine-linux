@@ -1,4 +1,6 @@
 #include "core/target_capabilities.hpp"
+#include <sys/wait.h>
+#include <sched.h>
 #include <sys/ptrace.h>
 #include <unistd.h>
 #include <cerrno>
@@ -185,8 +187,7 @@ bool processOwnedByCaller(pid_t pid) {
     return uidsMatch && gidsMatch;
 }
 
-// A task that is gone or exiting: no /proc entry, or a zombie or dead state.
-static bool taskGone(pid_t tid) {
+bool taskGone(pid_t tid) {
     std::ifstream stat("/proc/" + std::to_string(tid) + "/stat");
     std::string text((std::istreambuf_iterator<char>(stat)), {});
     const auto close = text.rfind(')');
@@ -205,6 +206,25 @@ long seizeIfOwned(pid_t tid, unsigned long options) {
     const long result = ptrace(PTRACE_SEIZE, tid, nullptr, reinterpret_cast<void*>(options));
     if (result < 0 && errno == EPERM && taskGone(tid)) errno = ESRCH;
     return result;
+}
+
+bool StopPoll::pause() {
+    if (std::chrono::steady_clock::now() - start_ < std::chrono::microseconds(200)) {
+        sched_yield();
+        return false;
+    }
+    usleep(1000);
+    return ++sleeps_ % 30 == 0;
+}
+
+pid_t pollTracee(pid_t tid, int& status, StopPoll& poll) {
+    constexpr int options = __WALL | __WNOTHREAD | WNOHANG;
+    pid_t waited = waitpid(tid, &status, options);
+    if (waited || !poll.pause() || !taskGone(tid)) return waited;
+    waited = waitpid(tid, &status, options);   // it may have become reportable just now
+    if (waited) return waited;
+    errno = ESRCH;
+    return -1;
 }
 
 std::optional<std::string> memoryAccessProblem(ProcessHandle& process) {

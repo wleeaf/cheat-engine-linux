@@ -846,6 +846,12 @@ bool NativeCallOwner::pending(pid_t pid,uint64_t start) const {
          (pointer->abandoned || pointer->threadLease.expired()))))) return true;
     return false;
 }
+std::vector<std::pair<pid_t,uint64_t>> NativeCallOwner::owners() const {
+    std::vector<std::pair<pid_t,uint64_t>> result;
+    for (const auto& [key,_] : impl_->calls) result.emplace_back(key.first,key.second);
+    for (const auto& lease : impl_->leases) if (lease) result.emplace_back(lease->identity.pid,lease->identity.startTime);
+    return result;
+}
 bool NativeCallOwner::empty() const { return impl_->calls.empty() && impl_->leases.empty(); }
 void NativeCallOwner::releaseDetachedWorkersAtProcessExit() {
     for (auto it=impl_->leases.begin();it!=impl_->leases.end();) {

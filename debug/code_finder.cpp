@@ -155,16 +155,15 @@ void CodeFinder::consume(pid_t tid,int status) {
 }
 
 bool CodeFinder::waitForStop(pid_t tid) {
-    for (;;) {
+    for (StopPoll poll;;) {
         int status=0;
-        pid_t waited=waitpid(tid,&status,__WALL|__WNOTHREAD|WNOHANG);
+        pid_t waited=pollTracee(tid,status,poll);
         if (waited==tid) { consume(tid,status); return threads.at(tid).alive && threads.at(tid).stopped; }
         if (waited<0 && errno!=EINTR) {
             if (errno==ECHILD || errno==ESRCH) threads.at(tid).alive=false;
             else setError({errno,std::system_category()});
             return false;
         }
-        usleep(1000);
     }
 }
 
@@ -521,12 +520,14 @@ void CodeFinder::monitorLoop() {
     for (auto& [tid,state] : threads) if (state.alive && !resume(tid)) return;
     reportStartup(true);
 
+    StopPoll poll;
     while (!stopRequested_) {
         int status=0;
         pid_t tid=waitpid(-1,&status,__WALL|__WNOTHREAD|WNOHANG);
         if (tid<0 && errno==ECHILD) break;
         if (tid<0 && errno!=EINTR) { setError({errno,std::system_category()}); return; }
-        if (tid<=0) { usleep(1000); continue; }
+        if (tid<=0) { poll.pause(); continue; }
+        poll.restart();   // a busy watchpoint hits again soon
         bool unknown=!threads.contains(tid);
         consume(tid,status);
         auto& state=threads.at(tid);

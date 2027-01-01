@@ -4,6 +4,7 @@
 #include "debug/debug_session.hpp"
 #include "platform/network_compression.hpp"
 
+#include <netinet/tcp.h>
 #include <sys/socket.h>
 #include <sys/eventfd.h>
 #include <poll.h>
@@ -338,6 +339,7 @@ void CeserverServer::acceptLoop(int listener,int wakeFd) {
         // user's processes, so only this user's own programs may connect.
         if (auto owner = loopbackPeerUid(fd, tcpTableFd_); !owner || *owner != getuid()) { ::close(fd); continue; }
         std::lock_guard sockets(socketMutex_);
+        const int one=1;setsockopt(fd,IPPROTO_TCP,TCP_NODELAY,&one,sizeof(one));
         if (!running_.load()) { ::close(fd);break; }
         // Resource exhaustion affects this connection, not the accept owner or
         // existing clients. There is no fixed application-level client limit.
@@ -617,8 +619,9 @@ CeserverServer::Served CeserverServer::serveMemoryCommand(Connection& c, uint8_t
                 if (!sendAll(fd, sizes, sizeof sizes) || (sizes[1] && !sendAll(fd, packed->data(), sizes[1]))) return Served::Drop;
                 break;
             }
-            if (!sendAll(fd, &got, 4)) return Served::Drop;
-            if (got > 0 && !sendAll(fd, buf.data(), static_cast<size_t>(got))) return Served::Drop;
+            const auto* length = reinterpret_cast<const uint8_t*>(&got);
+            buf.insert(buf.begin(), length, length + sizeof got);   // one packet
+            if (!sendAll(fd, buf.data(), buf.size())) return Served::Drop;
             break;
         }
         case CMD_WRITEPROCESSMEMORY: {
@@ -707,15 +710,21 @@ CeserverServer::Served CeserverServer::serveMemoryCommand(Connection& c, uint8_t
             auto proc=process(handle);
             auto regions=proc ? proc->queryRegions() : std::vector<MemoryRegion>{};
             int32_t count = static_cast<int32_t>(regions.size());
-            if (!sendAll(fd, &count, 4)) return Served::Drop;
+            std::vector<uint8_t> reply;
+            reply.reserve(4 + regions.size() * 24);
+            auto put = [&](const auto& value) {
+                const auto* bytes = reinterpret_cast<const uint8_t*>(&value);
+                reply.insert(reply.end(), bytes, bytes + sizeof value);
+            };
+            put(count);
             // Upstream RegionInfo, sent raw: base, size, protection, type.
             for (auto& reg : regions) {
                 uint64_t base = reg.base, size = reg.size;
                 uint32_t protection = wireProtection(reg.protection);
                 uint32_t type = wireType(reg.type);
-                if (!sendAll(fd, &base, 8) || !sendAll(fd, &size, 8) ||
-                    !sendAll(fd, &protection, 4) || !sendAll(fd, &type, 4)) return Served::Drop;
+                put(base); put(size); put(protection); put(type);
             }
+            if (!sendAll(fd, reply.data(), reply.size())) return Served::Drop;
             break;
         }
         case CMD_CREATETOOLHELP32SNAPSHOTEX: {

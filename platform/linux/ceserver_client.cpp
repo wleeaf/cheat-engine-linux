@@ -1,5 +1,7 @@
 #include "platform/linux/ceserver_client.hpp"
 
+#include <netinet/in.h>
+#include <netinet/tcp.h>
 #include <netdb.h>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -141,6 +143,7 @@ bool CEServerClient::connectTcp(const std::string& host,uint16_t port,std::strin
         {
             std::lock_guard lock(stateMutex_);
             if (connected && generation_==generation && !closing_) {
+                const int one=1;setsockopt(candidate,IPPROTO_TCP,TCP_NODELAY,&one,sizeof(one));
                 fd_=candidate;++generation_;freeaddrinfo(results);return true;
             }
         }
@@ -310,14 +313,12 @@ CEServerClient::readProcessMemory(int32_t handle, uint64_t address, void* buffer
     beginRequest();
     if (fd_ < 0) return std::unexpected("not connected");
     std::string error;
-    uint32_t handleField = static_cast<uint32_t>(handle);
-    uint8_t compress = 0;
-    if (!sendCmd(CMD_READPROCESSMEMORY, error) ||
-        !sendAll(&handleField, sizeof(handleField), error) ||
-        !sendAll(&address, sizeof(address), error) ||
-        !sendAll(&size, sizeof(size), error) ||
-        !sendAll(&compress, sizeof(compress), error))
-        return std::unexpected(error);
+    // One packet: this is the request a refresh or a scan repeats most.
+#pragma pack(push, 1)
+    const struct { uint8_t command; uint32_t handle; uint64_t address; uint32_t size; uint8_t compress; } request{
+        CMD_READPROCESSMEMORY, static_cast<uint32_t>(handle), address, size, 0};
+#pragma pack(pop)
+    if (!sendAll(&request, sizeof(request), error)) return std::unexpected(error);
 
     int32_t read = 0;
     if (!recvAll(&read, sizeof(read), error))

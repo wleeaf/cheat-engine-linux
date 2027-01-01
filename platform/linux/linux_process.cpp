@@ -359,11 +359,13 @@ void LinuxProcessHandle::readMany(const uintptr_t* addrs, size_t count, size_t s
                                      remote.data(),remote.size(),0);});
         if (n < 0) {
             // The leading entry faulted before any transfer (or the process is
-            // gone). Mark it unreadable and advance; the next iteration retries
-            // the rest. Terminal errors (ESRCH) degrade to one failing syscall
-            // per remaining entry, but correctness holds.
-            ok[i] = 0;
-            ++i;
+            // gone, and then so are the rest). The entries that start in the
+            // same page fault too; the next iteration retries from there.
+            if (errno == ESRCH || errno == EPERM) { std::memset(ok + i, 0, count - i); return; }
+            const uintptr_t page = addrs[i] & ~uintptr_t{4095};
+            const bool wholeEntryInPage = ((addrs[i] + size - 1) & ~uintptr_t{4095}) == page;
+            do ok[i++] = 0;
+            while (wholeEntryInPage && errno == EFAULT && i < count && (addrs[i] & ~uintptr_t{4095}) == page);
             continue;
         }
         size_t full = static_cast<size_t>(n) / size; // fully-transferred leading entries
@@ -1087,13 +1089,6 @@ std::vector<ThreadInfo> LinuxProcessHandle::threads() {
 // argv that's preserved verbatim in /proc/PID/cmdline. Find the last
 // .exe-suffixed argv token and use its basename when comm is one of the
 // known Wine wrappers.
-static bool isWineLikeComm(const std::string& comm) {
-    if (comm == "Main Thread") return true;
-    if (comm.find("wine") != std::string::npos) return true;       // wine, wine64, wineserver, winedevice.exe
-    if (comm.find("preloader") != std::string::npos) return true;  // wine[64]-preloader
-    return false;
-}
-
 static std::string basenameOfBackslashOrSlash(const std::string& p) {
     auto slash = p.find_last_of("/\\");
     return slash == std::string::npos ? p : p.substr(slash + 1);
@@ -1158,7 +1153,6 @@ std::vector<ProcessInfo> LinuxProcessEnumerator::list() {
                 for (const auto& full : {argv0, exe})
                     if (full.size() > comm.size() && full.compare(0, comm.size(), comm) == 0) { p.name = full; break; }
             }
-            (void)isWineLikeComm;  // kept for future PortProton/Lutris annotation
 
             // Read exe symlink for path. For Wine targets this resolves to
             // the wine-preloader binary, which is less useful than the

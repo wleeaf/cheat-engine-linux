@@ -111,9 +111,9 @@ struct Tracer::LocalTrace {
         }
     }
     bool waitThread(pid_t tid, int& status, bool cancellable = true) {
-        for (;;) {
+        for (StopPoll poll;;) {
             if (cancellable && cancelled_.load()) return false;
-            pid_t result = waitpid(tid, &status, __WALL | __WNOTHREAD | WNOHANG);
+            pid_t result = pollTracee(tid, status, poll);
             if (result == tid) {
                 consume(tid, status);
                 return threads.at(tid).alive && threads.at(tid).stopped;
@@ -123,7 +123,6 @@ struct Tracer::LocalTrace {
                 else error({errno,std::system_category()});
                 return false;
             }
-            usleep(1000);
         }
     }
     bool resume(pid_t tid, enum __ptrace_request request) {
@@ -163,6 +162,8 @@ struct Tracer::LocalTrace {
         else state.armedAddress=address;
         return armed.has_value();
     }
+    // The new thread, 0 on failure. One that has exited already is returned
+    // with alive false: that ends the thread, not the trace.
     pid_t addClone(pid_t parent) {
         unsigned long child = 0;
         if (ptrace(PTRACE_GETEVENTMSG, parent, nullptr, &child) < 0 || !child) {
@@ -171,7 +172,7 @@ struct Tracer::LocalTrace {
         pid_t tid = static_cast<pid_t>(child);
         threads.emplace(tid,ThreadState{});
         int status = 0;
-        if (!threads.at(tid).stopped && !waitThread(tid, status)) return pid_t{0};
+        if (!threads.at(tid).stopped && !waitThread(tid, status)) return threads.at(tid).alive ? pid_t{0} : tid;
         threads.at(tid).signal = 0; // The initial auto-attach stop belongs to ptrace.
         return tid;
     }
@@ -200,6 +201,31 @@ struct Tracer::LocalTrace {
         }
     }
 };
+
+// The optional parts of a recorded step: the memory operand's value and the
+// top of the stack, read before the instruction runs.
+static void recordStepDetails(ProcessHandle& proc, const TraceConfig& config, const Instruction& instruction,
+                              TraceEntry& entry) {
+    if (config.dereferenceAddresses && instruction.memory.present) {
+        if (const uintptr_t at = computeEffectiveAddress(instruction, entry.context)) {
+            uint64_t value = 0;
+            const size_t width = std::min<size_t>(instruction.memory.size ? instruction.memory.size : 8, 8);
+            auto got = proc.read(at, &value, width);
+            char note[64];
+            if (got && *got == width)
+                std::snprintf(note, sizeof note, "[%llx]=%llx", static_cast<unsigned long long>(at),
+                              static_cast<unsigned long long>(value));
+            else
+                std::snprintf(note, sizeof note, "[%llx]=??", static_cast<unsigned long long>(at));
+            entry.memoryNote = note;
+        }
+    }
+    if (config.stackBytes) {
+        entry.stack.resize(config.stackBytes);
+        auto got = proc.read(entry.context.stackPointer(), entry.stack.data(), config.stackBytes);
+        entry.stack.resize(got ? *got : 0);
+    }
+}
 
 std::vector<TraceEntry> Tracer::trace(ProcessHandle& proc, Debugger& dbg, const TraceConfig& config) {
     std::unique_lock traceLock(traceMutex_,std::try_to_lock);
@@ -313,24 +339,34 @@ std::vector<TraceEntry> Tracer::trace(ProcessHandle& proc, Debugger& dbg, const 
                 if (failure==ESRCH) continue;
                 error({failure,std::system_category()}); return entries;
             }
-            if (ptrace(PTRACE_INTERRUPT, tid, nullptr, nullptr) < 0) {
+            // A thread can exit between the listing and here: the wait reaps
+            // it, and the trace goes on with the others.
+            if (ptrace(PTRACE_INTERRUPT, tid, nullptr, nullptr) < 0 && errno != ESRCH) {
                 error({errno,std::system_category()}); return entries;
             }
             int status = 0;
-            if (!waitThread(tid, status)) return entries;
+            if (!waitThread(tid, status)) {
+                if (threads.at(tid).alive) return entries;
+                continue;
+            }
             if (threads.at(tid).event==PTRACE_EVENT_CLONE && !addClone(tid)) return entries;
             if (threads.at(tid).event==PTRACE_EVENT_EXEC) return entries;
         }
     }
-    if (threads.empty()) return entries;
-    pid_t traceTid = threads.contains(proc.pid()) ? proc.pid() : threads.begin()->first;
+    auto live = threads.find(proc.pid());
+    if (live == threads.end() || !live->second.alive)
+        live = std::find_if(threads.begin(), threads.end(), [](const auto& entry) { return entry.second.alive; });
+    if (live == threads.end()) return entries;
+    pid_t traceTid = live->first;
 
     if (config.startAddress) {
         for (auto& [tid, state] : threads) {
-            if (!state.alive || !arm(tid, config.startAddress) || !resume(tid, PTRACE_CONT)) return entries;
+            if (!state.alive) continue;
+            if (!arm(tid, config.startAddress) || !resume(tid, PTRACE_CONT)) return entries;
         }
         ready_=true;
         bool hit = false;
+        StopPoll poll;
         while (!hit && !cancelled_.load()) {
             bool alive = false;
             for (auto& [tid, state] : threads) {
@@ -343,12 +379,14 @@ std::vector<TraceEntry> Tracer::trace(ProcessHandle& proc, Debugger& dbg, const 
                     error({errno,std::system_category()}); return entries;
                 }
                 if (result != tid) continue;
+                poll.restart();
                 consume(tid, status);
                 if (!state.alive || !state.stopped) continue;
                 if (state.event==PTRACE_EVENT_EXEC) return entries;
                 if ((status >> 16) == PTRACE_EVENT_CLONE) {
                     pid_t child = addClone(tid);
-                    if (!child || !arm(child, config.startAddress) || !resume(child, PTRACE_CONT)) return entries;
+                    if (!child || (threads.at(child).alive &&
+                                   (!arm(child, config.startAddress) || !resume(child, PTRACE_CONT)))) return entries;
                 } else if (WSTOPSIG(status) == SIGTRAP && (status >> 16) == 0) {
                     siginfo_t si{};
                     auto ctx = dbg.getContext(tid);
@@ -361,17 +399,20 @@ std::vector<TraceEntry> Tracer::trace(ProcessHandle& proc, Debugger& dbg, const 
                 if (!resume(tid, PTRACE_CONT)) return entries;
             }
             if (!alive) return entries;
-            if (!hit) usleep(1000);
+            if (!hit) poll.pause();
         }
         if (!hit) return entries;
         for (auto& [tid, state] : threads) {
             if (!state.alive) continue;
             if (!state.stopped) {
-                if (ptrace(PTRACE_INTERRUPT, tid, nullptr, nullptr) < 0) {
+                if (ptrace(PTRACE_INTERRUPT, tid, nullptr, nullptr) < 0 && errno != ESRCH) {
                     error({errno,std::system_category()}); return entries;
                 }
                 int status = 0;
-                if (!waitThread(tid, status)) return entries;
+                if (!waitThread(tid, status)) {
+                    if (state.alive) return entries;
+                    continue;
+                }
                 if ((status >> 16) == PTRACE_EVENT_CLONE && !addClone(tid)) return entries;
             }
             // Another thread may have reached the start address too.
@@ -403,25 +444,7 @@ std::vector<TraceEntry> Tracer::trace(ProcessHandle& proc, Debugger& dbg, const 
         if (instructions.empty()) { error(std::make_error_code(std::errc::illegal_byte_sequence)); break; }
         std::string text = instructions[0].mnemonic + " " + instructions[0].operands;
         entries.push_back({pc, text, *ctx});
-        if (config.dereferenceAddresses && instructions[0].memory.present) {
-            if (const uintptr_t at = computeEffectiveAddress(instructions[0], *ctx)) {
-                uint64_t value = 0;
-                const size_t width = std::min<size_t>(instructions[0].memory.size ? instructions[0].memory.size : 8, 8);
-                auto got = proc.read(at, &value, width);
-                char note[64];
-                if (got && *got == width)
-                    std::snprintf(note, sizeof note, "[%llx]=%llx", static_cast<unsigned long long>(at),
-                                  static_cast<unsigned long long>(value));
-                else
-                    std::snprintf(note, sizeof note, "[%llx]=??", static_cast<unsigned long long>(at));
-                entries.back().memoryNote = note;
-            }
-        }
-        if (config.stackBytes) {
-            entries.back().stack.resize(config.stackBytes);
-            auto got = proc.read(ctx->stackPointer(), entries.back().stack.data(), config.stackBytes);
-            entries.back().stack.resize(got ? *got : 0);
-        }
+        recordStepDetails(proc, config, instructions[0], entries.back());
         if (config.stopCondition && config.stopCondition(*ctx)) break;
         if ((config.stopAddress && pc == config.stopAddress) ||
             (config.stayInModule &&
@@ -518,7 +541,10 @@ std::vector<TraceEntry> Tracer::traceRemote(ProcessHandle& proc, Debugger& dbg, 
     pid_t traceTid = 0;
     while (!cancelled_.load() && !traceTid) {
         auto event = dbg.waitForStop(200);
-        if (!event) continue;
+        if (!event) {
+            if (dbg.reportsStops()) continue;
+            setError(std::make_error_code(std::errc::not_connected)); progress_.store(1); return entries;
+        }
         const pid_t tid = event->tid;
         if (event->signal == SIGTRAP && event->address == config.startAddress) {
             auto context = dbg.getContext(tid);
@@ -561,25 +587,7 @@ std::vector<TraceEntry> Tracer::traceRemote(ProcessHandle& proc, Debugger& dbg, 
         if (instructions.empty()) { setError(std::make_error_code(std::errc::illegal_byte_sequence)); break; }
         const auto& current = instructions[0];
         entries.push_back({pc, current.mnemonic + " " + current.operands, *ctx});
-        if (config.dereferenceAddresses && current.memory.present) {
-            if (const uintptr_t at = computeEffectiveAddress(current, *ctx)) {
-                uint64_t value = 0;
-                const size_t width = std::min<size_t>(current.memory.size ? current.memory.size : 8, 8);
-                auto got = proc.read(at, &value, width);
-                char note[64];
-                if (got && *got == width)
-                    std::snprintf(note, sizeof note, "[%llx]=%llx", static_cast<unsigned long long>(at),
-                                  static_cast<unsigned long long>(value));
-                else
-                    std::snprintf(note, sizeof note, "[%llx]=??", static_cast<unsigned long long>(at));
-                entries.back().memoryNote = note;
-            }
-        }
-        if (config.stackBytes) {
-            entries.back().stack.resize(config.stackBytes);
-            auto got = proc.read(ctx->stackPointer(), entries.back().stack.data(), config.stackBytes);
-            entries.back().stack.resize(got ? *got : 0);
-        }
+        recordStepDetails(proc, config, current, entries.back());
         if (config.stopCondition && config.stopCondition(*ctx)) break;
         if ((config.stopAddress && pc == config.stopAddress) ||
             (config.stayInModule && (pc < config.moduleBase || pc >= config.moduleEnd))) break;
@@ -600,7 +608,10 @@ std::vector<TraceEntry> Tracer::traceRemote(ProcessHandle& proc, Debugger& dbg, 
         bool back = false;
         while (!cancelled_.load()) {
             auto event = dbg.waitForStop(200);
-            if (!event) continue;
+            if (!event) {
+                if (dbg.reportsStops()) continue;
+                setError(std::make_error_code(std::errc::not_connected)); break;
+            }
             const pid_t tid = event->tid;
             if (tid == traceTid && event->signal == SIGTRAP && event->address == next) {
                 auto now = dbg.getContext(tid);

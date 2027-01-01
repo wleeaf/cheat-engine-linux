@@ -412,9 +412,8 @@ std::expected<uintptr_t,std::error_code> returnInstructionLastByte(pid_t tid,con
     return at+length-1;
 }
 pid_t waitStopped(pid_t tid, int& status) {
-    pid_t waited;
-    do { waited = waitpid(tid, &status, __WALL); } while (waited < 0 && errno == EINTR);
-    return waited;
+    for (StopPoll poll;;)
+        if (const pid_t waited = pollTracee(tid, status, poll); waited > 0 || (waited < 0 && errno != EINTR)) return waited;
 }
 
 bool peekTarget(pid_t tid,uint64_t address,void* output,size_t size) {

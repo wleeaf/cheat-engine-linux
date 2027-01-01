@@ -40,6 +40,9 @@ public:
         return true;
     }
     bool hasProcess() const { return proc_ != nullptr; }
+    /// Ask whether to keep a script that is saved nowhere. False when the user
+    /// cancels (or saving fails) and the editor should stay.
+    bool confirmClose();
 
     void setScript(const std::string& script);
     void setInjectionAddress(uintptr_t address, size_t size = 5) { injectionAddress_ = address; injectionSize_ = size; }

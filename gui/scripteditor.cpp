@@ -326,34 +326,34 @@ ScriptEditor::~ScriptEditor() {
     cleanupInjection(false);
 }
 
-void ScriptEditor::closeEvent(QCloseEvent* event) {
-    if (saveToEntry_ && editor_->document()->isModified()) {
-        QPointer<ScriptEditor> self(this);
-        const auto answer = QMessageBox::question(this, tr("Unsaved script"),
-            tr("Save the changes to \"%1\" in the cheat table?").arg(defaultDescription_),
+// Ask about a script that would be lost. False: keep the editor open.
+bool ScriptEditor::confirmClose() {
+    if (!editor_->document()->isModified()) return true;
+    QPointer<ScriptEditor> self(this);
+    const auto ask = [this](const QString& text) {
+        return QMessageBox::question(this, tr("Unsaved script"), text,
             QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Save);
-        if (!self) return;
-        if (answer == QMessageBox::Cancel || (answer == QMessageBox::Save && !saveToEntryNow())) {
-            event->ignore();
-            return;
-        }
+    };
+    if (saveToEntry_) {
+        const auto answer = ask(tr("Save the changes to \"%1\" in the cheat table?").arg(defaultDescription_));
+        if (!self) return true;
+        return answer == QMessageBox::Discard || (answer == QMessageBox::Save && saveToEntryNow());
     }
     // A script that is in no table and no file yet. Headless, nobody can answer.
-    if (!saveToEntry_ && addToTable_ && editor_->document()->isModified() && !editor_->toPlainText().trimmed().isEmpty() &&
-        QGuiApplication::platformName() != "offscreen" && QGuiApplication::platformName() != "minimal") {
-        QPointer<ScriptEditor> self(this);
-        const auto answer = QMessageBox::question(this, tr("Unsaved script"),
-            tr("Add this script to the cheat table before closing?"),
-            QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Save);
-        if (!self) return;
-        if (answer == QMessageBox::Save) onAddToTable();
-        if (!self) return;
-        if (answer == QMessageBox::Cancel || (answer == QMessageBox::Save && editor_->document()->isModified())) {
-            event->ignore();
-            return;
-        }
-    }
-    if (!cleanupInjection()) { event->ignore(); return; }
+    if (!addToTable_ || editor_->toPlainText().trimmed().isEmpty() ||
+        QGuiApplication::platformName() == "offscreen" || QGuiApplication::platformName() == "minimal") return true;
+    const auto answer = ask(tr("Add this script to the cheat table before closing?"));
+    if (!self) return true;
+    if (answer == QMessageBox::Save) onAddToTable();
+    if (!self) return true;
+    return answer == QMessageBox::Discard || (answer == QMessageBox::Save && !editor_->document()->isModified());
+}
+
+void ScriptEditor::closeEvent(QCloseEvent* event) {
+    QPointer<ScriptEditor> self(this);
+    const bool close = confirmClose();
+    if (!self) return;
+    if (!close || !cleanupInjection()) { event->ignore(); return; }
     QMainWindow::closeEvent(event);
 }
 

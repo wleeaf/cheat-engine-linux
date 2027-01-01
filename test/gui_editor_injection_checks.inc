@@ -94,7 +94,7 @@ bool profile(const char* path, unsigned width) {
         } else if (scenario == 4) {
             Fixture other(path); const auto otherReady = ready(other);
             main->attachToPid(other.pid, "editor replacement");
-            check(editor.isNull() && restored(allocation), "process switch cleans an editor before retiring its process handle");
+            check(editor && editor->hasProcess() && restored(allocation), "process switch cleans an editor before retiring its process handle and keeps its script for the next one");
             ce::os::LinuxProcessHandle otherProc(other.pid);
             check(otherReady.width == width && ce::readTypedValue(otherProc, otherReady.value, ce::ValueType::Int32) == "123456789", "replacement process receives no old editor cleanup writes");
             invoke(*main, "onDisconnectProcess"); check(other.finish(), "replacement process exits normally after successful switch");
@@ -108,11 +108,11 @@ bool profile(const char* path, unsigned width) {
             check(block() == allocation, "pending editor recovery cannot be overwritten by another execute");
             const uint8_t expected = 0x90; (void)proc.writeCode(r.code, &expected, 1);
             invoke(*main, "onDisconnectProcess");
-            check(editor.isNull() && restored(allocation), "repair permits disconnect and editor cleanup against the original target");
+            check(editor && !editor->hasProcess() && restored(allocation), "repair permits disconnect and editor cleanup against the original target");
             check(otherReady.width == width && other.finish(), "refused replacement target still exits normally");
         } else if (scenario == 6) {
             invoke(*main, "onDisconnectProcess");
-            check(editor.isNull() && restored(allocation), "disconnect restores editor code and frees allocation before deleting the editor");
+            check(editor && !editor->hasProcess() && restored(allocation), "disconnect restores editor code and frees allocation before the editor lets go of the target");
         } else if (scenario == 7) {
             const uint8_t conflict = 0xcc; (void)proc.writeCode(r.code, &conflict, 1);
             main->show(); check(!main->close() && editor, "failed editor cleanup refuses main-window close");
@@ -244,7 +244,7 @@ bool profile(const char* path, unsigned width) {
         Fixture replacement(path); const auto next = ready(replacement);
         main.attachToPid(replacement.pid, "after exiting editor fixture");
         ce::os::LinuxProcessHandle replacementProc(replacement.pid);
-        check(editor.isNull() && next.width == width && ce::readTypedValue(replacementProc, next.value, ce::ValueType::Int32) == "123456789",
+        check(editor && next.width == width && ce::readTypedValue(replacementProc, next.value, ce::ValueType::Int32) == "123456789",
             "retired editor undo cannot write into the replacement application's reused virtual addresses");
         invoke(main, "onDisconnectProcess"); check(replacement.finish(), "replacement remains live and exits normally after retiring dead-target undo");
     }

@@ -2049,8 +2049,18 @@ void MainWindow::closeEvent(QCloseEvent* ev) {
         QTimer::singleShot(100, this, &QWidget::close);
         return;
     }
+    // The editors go with this window: settle their scripts first, one of them
+    // may become a record of the table. Headless, nobody can answer.
+    if (QGuiApplication::platformName() != "offscreen" && QGuiApplication::platformName() != "minimal") {
+        QList<QPointer<ScriptEditor>> editors;
+        for (auto* editor : findChildren<ScriptEditor*>()) editors.push_back(editor);
+        for (const auto& editor : editors)
+            if (editor && editor->isVisible() && !editor->confirmClose()) { ev->ignore(); return; }
+    }
     if (!maybeSaveTable()) { ev->ignore(); return; }
     if (!releaseTargetUsers()) { ev->ignore(); return; }
+    // An editor left open would keep the program running without this window.
+    for (const auto& editor : std::exchange(unboundEditors_, {})) delete editor.data();
     // Remember where the user put the window and how they sized the panels, so
     // the next launch comes up the same (restored in the constructor).
     QSettings s;

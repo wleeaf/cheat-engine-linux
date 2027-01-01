@@ -39,8 +39,8 @@ reimplementation of Cheat Engine).
   for a call running inside the game; a trace over ceserver leaves the
   connection free for the value list.
 - Scripts are not lost any more: an open script editor stays when the game
-  exits, loading a file or a template can be undone, and closing asks about a
-  script that is in no table. Ctrl+S in an editor from an earlier table no
+  exits, loading a file or a template can be undone, and closing it, or
+  the main window, asks about a script that is in no table. Ctrl+S in an editor from an earlier table no
   longer overwrites a record of the current one.
 - Table: clicking away from a value you did not change no longer writes the old
   value back to the game; Change address keeps the types it does not list and

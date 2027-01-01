@@ -30,6 +30,8 @@ reimplementation of Cheat Engine).
   menus, settings, debugger and message boxes. Check boxes in the tables no
   longer show a second, ghost box, cells line up with their column titles, and
   the toolbars, margins and the About window were tidied up.
+- The program carries its own icon again: the artwork was never built in, so
+  windows had no icon unless the desktop supplied one, and About had no logo.
 - Scanning: a Byte or 2 Bytes scan no longer skips three addresses in four
   (Fast Scan's alignment now follows the value type), an unreadable page no
   longer hides the memory after it, and Greater, Less and Between compare

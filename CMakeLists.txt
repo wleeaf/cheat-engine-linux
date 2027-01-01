@@ -434,6 +434,7 @@ set_target_properties(ce_vulkan_overlay_layer PROPERTIES
 find_package(Qt6 6.4 COMPONENTS Widgets Network DBus)
 if(Qt6_FOUND)
     set(CMAKE_AUTOMOC ON)
+    set(CMAKE_AUTORCC ON)   # gui/resources.qrc: without it the artwork is silently left out
     # Every window of the app, compiled once: the app and the GUI tests link it.
     set(CE_GUI_SOURCES
         gui/theme.cpp

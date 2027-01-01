@@ -378,6 +378,7 @@ QWidget* SettingsDialog::buildLuaPage() {
         QDesktopServices::openUrl(QUrl::fromLocalFile(folder));
     });
     auto* row = new QHBoxLayout;
+    row->setSpacing(8);
     row->addWidget(path, 1);
     row->addWidget(open);
     form->addRow(tr("Autorun folder:"), row);
@@ -439,6 +440,7 @@ QWidget* SettingsDialog::buildAgentPage() {
     agentKeyEdit_->setPlaceholderText(tr("Paste a new key to save it"));
     auto* forget = new QPushButton(tr("Forget key"));
     auto* keyRow = new QHBoxLayout;
+    keyRow->setSpacing(8);
     keyRow->addWidget(agentKeyEdit_);
     keyRow->addWidget(forget);
     keyRow->addStretch(1);

@@ -350,15 +350,18 @@ QImage render(const QSize& size, IconId id, IconTone tone, QIcon::Mode mode) {
     QImage image(size, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     if (image.isNull()) return image;
+    const bool mono = tone == IconTone::OnAccent;
     {
         QPainter p(&image);
         p.setRenderHint(QPainter::Antialiasing);
         const qreal side = std::min(size.width(), size.height());
         p.translate((size.width() - side) / 2, (size.height() - side) / 2);
         p.scale(side / 24.0, side / 24.0);
-        const QColor ink = isDarkTheme() ? QColor(0x1e, 0x1e, 0x2e) : QColor(Qt::white);
+        // On an accent button: its text colour, also when it is disabled.
+        const bool off = mode == QIcon::Disabled;
+        const QColor ink = isDarkTheme() ? (off ? QColor(0xb4, 0xba, 0xcd) : QColor(0x1e, 0x1e, 0x2e))
+                                         : (off ? QColor(0x60, 0x67, 0x77) : QColor(Qt::white));
         for (const Layer& layer : layers(id)) {
-            const bool mono = tone == IconTone::OnAccent;
             // White details of a one-colour icon are holes in its silhouette.
             const bool erase = layer.cut || (mono && layer.monoOpacity == 0);
             p.setCompositionMode(erase ? QPainter::CompositionMode_DestinationOut : QPainter::CompositionMode_SourceOver);
@@ -366,7 +369,7 @@ QImage render(const QSize& size, IconId id, IconTone tone, QIcon::Mode mode) {
             draw(p, layer, erase ? QBrush(Qt::black) : mono ? QBrush(ink) : layer.brush);
         }
     }
-    if (mode != QIcon::Disabled) return image;
+    if (mode != QIcon::Disabled || mono) return image;
     // Grey and faint: recognisable, clearly off.
     const bool dark = isDarkTheme();
     for (int y = 0; y < image.height(); ++y) {

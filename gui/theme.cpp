@@ -420,11 +420,12 @@ void applyTheme(bool dark) {
             dark ? "#585b70" : "#b5bac4");
     // Rules shared by both themes. Item views show the current row through the
     // selection colour, so the style's dotted focus frame around one cell is noise.
+    // Qt ignores a list row's padding unless the rule has a border or background.
     // A drop-down tool button gets the same chevron as a combo box, drawn inside
     // padding reserved for it (the default indicator overlapped the frame).
     qss += QString(R"(
         QAbstractItemView { outline: 0; }
-        QListView::item { padding: 3px 6px; }
+        QListView::item { padding: 3px 6px; border: 0px solid transparent; }
         QListView::item:selected { background: palette(highlight); color: palette(highlighted-text); }
         QListView::item:hover:!selected { background: palette(alternate-base); }
         QAbstractScrollArea::corner { background: transparent; border: none; }

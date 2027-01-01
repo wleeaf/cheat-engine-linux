@@ -554,7 +554,7 @@ if(Qt6_FOUND)
             target_link_options(gui_register_smoke PRIVATE -rdynamic)
         endif()
         # Exercise target replacement with the same window implementation as the app.
-        qt_add_executable(gui_lifecycle_smoke test/gui_lifecycle_smoke.cpp)
+        qt_add_executable(gui_lifecycle_smoke test/gui_lifecycle_smoke.cpp gui/resources.qrc)
         target_link_libraries(gui_lifecycle_smoke PRIVATE cegui)
 
         # The AI Assistant panel with a scripted model, and its keyring client

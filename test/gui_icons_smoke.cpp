@@ -87,11 +87,17 @@ int main(int argc, char** argv) {
     const QColor on = stop.pixmap(QSize(48, 48), QIcon::Normal).toImage().pixelColor(24, 24);
     const QColor off = stop.pixmap(QSize(48, 48), QIcon::Disabled).toImage().pixelColor(24, 24);
     const bool disabledDiffers = on.saturation() > 100 && off.saturation() < 60 && off.alpha() < on.alpha();
+    // On a disabled accent button (light theme: pale blue) the icon stays readable.
+    applyTheme(false);
+    const QColor faint = icon(IconId::Stop, IconTone::OnAccent).pixmap(QSize(48, 48), QIcon::Disabled).toImage().pixelColor(24, 24);
+    const bool accentOff = faint.alpha() > 200 && faint.lightness() < 140;
+    applyTheme(true);
     // Message boxes use the set too, through the application style.
     const QImage info = QApplication::style()->standardIcon(QStyle::SP_MessageBoxInformation).pixmap(QSize(48, 48)).toImage();
     const bool messageBox = info == icon(IconId::Info).pixmap(QSize(48, 48)).toImage();
 
     check(drawn, "every icon draws inside its square at 16, 24 and 48 px in both themes");
+    check(accentOff, "a disabled accent button keeps a readable icon");
     check(scaled, "icons render at a device pixel ratio of 2");
     check(coloured, "every icon has its own colour");
     check(inside, "no icon is cut off at the edge of its square");

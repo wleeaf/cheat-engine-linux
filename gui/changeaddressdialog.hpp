@@ -68,6 +68,7 @@ private:
     void recomposeAddress();                   // rebuild the address field from base+offsets
     std::vector<int64_t> collectOffsets() const;
     QLineEdit* addrEdit_;
+    ce::ValueType ownType_ = ce::ValueType::Int32;   // the record's, when the list above lacks it
     QComboBox* typeCombo_;
     QCheckBox* hexCheck_;
     QCheckBox* signedCheck_;

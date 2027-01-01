@@ -127,6 +127,7 @@ protected:
     void resizeEvent(QResizeEvent* event) override;
     void keyPressEvent(QKeyEvent* event) override;
     void wheelEvent(QWheelEvent* event) override;
+    int wheelRemainder_ = 0;
     void mousePressEvent(QMouseEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;
     void contextMenuEvent(QContextMenuEvent* event) override;
@@ -273,6 +274,7 @@ protected:
     void resizeEvent(QResizeEvent* event) override;
     void keyPressEvent(QKeyEvent* event) override;
     void wheelEvent(QWheelEvent* event) override;
+    int wheelRemainder_ = 0;
     void mousePressEvent(QMouseEvent* event) override;
     void mouseDoubleClickEvent(QMouseEvent* event) override;
     void contextMenuEvent(QContextMenuEvent* event) override;
@@ -511,6 +513,7 @@ private:
     // current spot before moving; goBack/goForward replay the stacks.
     void navigateTo(uintptr_t addr, uintptr_t from = 0);
     void syncViews(uintptr_t addr);
+    uintptr_t shownAddress() const;
     // CE-style symbolic label for the address box: "module+offset" inside a mapped
     // module (round-trips through the expression parser), otherwise raw hex.
     QString addressBarText(uintptr_t addr) const;

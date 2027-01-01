@@ -30,6 +30,15 @@ public:
         proc_ = proc;
         updateExecutionActions();
     }
+    /// Let go of the target but keep the script: false while it has an
+    /// injection active or is running one.
+    bool detachProcess() {
+        if (enabled_ || busy_) return false;
+        proc_ = nullptr;
+        injectionAddress_ = 0;
+        updateExecutionActions();
+        return true;
+    }
     bool hasProcess() const { return proc_ != nullptr; }
 
     void setScript(const std::string& script);
@@ -66,6 +75,7 @@ private slots:
 
 private:
     void onGenerateInjection(ce::InjectionKind kind);
+    void replaceScript(const QString& text);
     uintptr_t injectionAddress_ = 0;
     size_t injectionSize_ = 5;
     ce::ProcessHandle* proc_;

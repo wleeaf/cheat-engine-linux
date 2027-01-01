@@ -11,6 +11,7 @@
 #include "arch/cpu_flags.hpp"
 #include "core/types.hpp"   // moduleOffsetString
 #include "core/cpu_registers.hpp"
+#include "gui/icons.hpp"
 #include "gui/theme.hpp"
 #include "debug/breakpoint_manager.hpp"
 #include "debug/patch.hpp"
@@ -72,9 +73,15 @@ DebuggerWindow::DebuggerWindow(ce::ProcessHandle* proc, QWidget* parent)
     contBtn_   = new QPushButton(tr("Continue"));     contBtn_->setShortcut(Qt::Key_F9);
     intoBtn_   = new QPushButton(tr("Step Into"));    intoBtn_->setShortcut(Qt::Key_F7);
     overBtn_   = new QPushButton(tr("Step Over"));    overBtn_->setShortcut(Qt::Key_F8);
-    outBtn_    = new QPushButton(tr("Step Out"));
+    outBtn_    = new QPushButton(tr("Step Out"));     outBtn_->setShortcut(QKeySequence("Shift+F8"));
     rtcBtn_    = new QPushButton(tr("Run to Cursor")); rtcBtn_->setShortcut(Qt::Key_F4);
     detachBtn_ = new QPushButton(tr("Detach"));
+    contBtn_->setIcon(icon(IconId::Run));
+    intoBtn_->setIcon(icon(IconId::StepInto));
+    overBtn_->setIcon(icon(IconId::StepOver));
+    outBtn_->setIcon(icon(IconId::StepOut));
+    rtcBtn_->setIcon(icon(IconId::RunToCursor));
+    detachBtn_->setIcon(icon(IconId::Stop));
     for (auto* b : {contBtn_, intoBtn_, overBtn_, outBtn_, rtcBtn_, detachBtn_})
         controls->addWidget(b);
 
@@ -82,6 +89,8 @@ DebuggerWindow::DebuggerWindow(ce::ProcessHandle* proc, QWidget* parent)
     // common CPU-trap signals. Toggling one arms/disarms addExceptionBreakpoint.
     auto* excBtn = new QToolButton();
     excBtn->setText(tr("Break on exceptions"));
+    excBtn->setIcon(icon(IconId::Breakpoint));
+    excBtn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     excBtn->setPopupMode(QToolButton::InstantPopup);
     auto* excMenu = new QMenu(excBtn);
     struct SigEntry { const char* name; int sig; };
@@ -224,7 +233,8 @@ DebuggerWindow::DebuggerWindow(ce::ProcessHandle* proc, QWidget* parent)
         if (row < 0 || row >= static_cast<int>(bps_.size())) return;
         bool wantEnabled = (it->checkState() == Qt::Checked);
         if (wantEnabled == bps_[row].enabled) return;   // programmatic text change, not a toggle
-        if (!session_->isAttached() || !paused()) {
+        // While the game runs too: the session stops it for the change.
+        if (!session_->isAttached() || stepping_) {
             QSignalBlocker block(bpList_);
             it->setCheckState(bps_[row].enabled ? Qt::Checked : Qt::Unchecked);
             statusLabel_->setText(tr("Stop the target to enable/disable breakpoints"));
@@ -334,7 +344,7 @@ void DebuggerWindow::setRunningUi(bool running, bool exited) {
         b->setEnabled(stopped);
     detachBtn_->setEnabled(!exited);
     threadCombo_->setEnabled(stopped && threadCombo_->count() > 0);
-    bpInput_->setEnabled(stopped);
+    bpInput_->setEnabled(!exited);
     regTable_->setEnabled(stopped);
     // Removal works while running, but not during a step (see removeBreakpointRow).
     rmBtn_->setEnabled(!stepping_ && bpList_->currentRow() >= 0);
@@ -396,14 +406,31 @@ void DebuggerWindow::runToAddress(uintptr_t addr) {
     if (!existing) {
         pendingRtcId_ = session_->setSoftwareBreakpoint(addr);
         pendingRtcAddr_ = addr;
+        if (pendingRtcId_ <= 0) {   // without it the game would just run away
+            pendingRtcId_ = 0;
+            pendingRtcAddr_ = 0;
+            statusLabel_->setText(tr("Failed to set breakpoint at %1").arg(hex(addr)));
+            return;
+        }
     }
     onContinue();
 }
 
 void DebuggerWindow::onDetach() {
     if (session_->isAttached()) session_->detach();
+    disarmAllRows();
     statusLabel_->setText(tr("Detached"));
     setRunningUi(false, true);
+}
+
+// The session has taken its breakpoints out of the game (or the game is gone):
+// keep the rows, switched off, so nothing treats them as planted.
+void DebuggerWindow::disarmAllRows() {
+    for (size_t i = 0; i < bps_.size(); ++i) {
+        bps_[i].id = 0;
+        bps_[i].enabled = false;
+        refreshBpRow(static_cast<int>(i));
+    }
 }
 
 void DebuggerWindow::onAddBreakpoint() {
@@ -413,28 +440,36 @@ void DebuggerWindow::onAddBreakpoint() {
     bpInput_->clear();
 }
 
-void DebuggerWindow::addBreakpointAt(uintptr_t addr, const QString& condition) {
-    if (!session_->isAttached() || !paused()) {
+bool DebuggerWindow::addBreakpointAt(uintptr_t addr, const std::optional<QString>& condition) {
+    if (!session_->isAttached() || stepping_) {
         statusLabel_->setText(tr("Stop the target before setting a breakpoint"));
-        return;
+        return false;
     }
-    for (size_t i = 0; i < bps_.size(); ++i) if (bps_[i].addr == addr) {  // already set — update condition
-        bps_[i].condition = condition.toStdString();
+    for (size_t i = 0; i < bps_.size(); ++i) if (!bps_[i].hardware && bps_[i].addr == addr) {   // already there
+        if (condition) bps_[i].condition = condition->toStdString();
+        if (!bps_[i].enabled) {
+            const int id = session_->setSoftwareBreakpoint(addr);
+            if (id <= 0) { statusLabel_->setText(tr("Failed to set breakpoint at %1").arg(hex(addr))); return false; }
+            bps_[i].id = id;
+            bps_[i].enabled = true;
+        }
         refreshBpRow(static_cast<int>(i));
-        return;
+        if (paused()) updateDisassembly(session_->getStopContext());
+        return true;
     }
     // ARM64 replaces a full instruction, while x86 replaces a single byte.
     std::vector<uint8_t> original(session_->getStopContext().architecture == ce::CpuArchitecture::Arm64 ? 4 : 1);
     auto read = proc_ ? proc_->read(addr, original.data(), original.size()) : ce::Result<size_t>{std::unexpected(std::make_error_code(std::errc::bad_address))};
     if (!read || *read != original.size()) original.clear();
     int id = session_->setSoftwareBreakpoint(addr);
-    if (id <= 0) { statusLabel_->setText(tr("Failed to set breakpoint at %1").arg(hex(addr))); return; }
-    Bp bp; bp.id = id; bp.addr = addr; bp.condition = condition.toStdString();
+    if (id <= 0) { statusLabel_->setText(tr("Failed to set breakpoint at %1").arg(hex(addr))); return false; }
+    Bp bp; bp.id = id; bp.addr = addr; bp.condition = condition.value_or(QString()).toStdString();
     bp.original = std::move(original);
     bps_.push_back(bp);
     bpList_->addItem(new QListWidgetItem());
     refreshBpRow(static_cast<int>(bps_.size()) - 1);
     if (paused()) updateDisassembly(session_->getStopContext());
+    return true;
 }
 
 QString DebuggerWindow::bpLabel(uintptr_t addr, const QString& condition) {
@@ -470,16 +505,18 @@ void DebuggerWindow::setConditionalBreakpointAtCursor() {
     const auto architecture = session_->getStopContext().architecture;
     const QString example = architecture == ce::CpuArchitecture::Arm64 ? "X0 == 5" :
                             architecture == ce::CpuArchitecture::X86_32 ? "EAX == 5" : "RAX == 5";
+    QString existing;
+    for (const auto& b : bps_) if (!b.hardware && b.addr == addr) existing = QString::fromStdString(b.condition);
     QString cond = QInputDialog::getText(this, tr("Conditional breakpoint"),
         tr("Break only when this expression is true\n"
            "(Lua; register names accept either case, also available in ctx, e.g. \"%1\"):").arg(example),
-        QLineEdit::Normal, QString(), &ok);
+        QLineEdit::Normal, existing, &ok);
     if (!ok) return;
     addBreakpointAt(addr, cond.trimmed());
 }
 
 void DebuggerWindow::addRegisterChangesForTest(uintptr_t addr, const RegisterChanges& changes) {
-    addBreakpointAt(addr, QString());
+    addBreakpointAt(addr);
     for (size_t i = 0; i < bps_.size(); ++i)
         if (!bps_[i].hardware && bps_[i].addr == addr) {
             bps_[i].registerChanges = changes;
@@ -503,7 +540,7 @@ void DebuggerWindow::changeRegistersAt(uintptr_t addr) {
     ChangeRegistersDialog dialog(addr, session_->getStopContext(), current, this);
     if (dialog.exec() != QDialog::Accepted) return;
     const RegisterChanges changes = dialog.changes();
-    addBreakpointAt(addr, QString());
+    addBreakpointAt(addr);
     for (size_t i = 0; i < bps_.size(); ++i)
         if (!bps_[i].hardware && bps_[i].addr == addr) {
             bps_[i].registerChanges = changes;
@@ -649,6 +686,7 @@ void DebuggerWindow::onDebugEvent(int type, quintptr address) {
         return;
     }
     if (type == static_cast<int>(ce::DebugEventType::ProcessExited)) {
+        disarmAllRows();
         statusLabel_->setText(tr("Process exited"));
         setRunningUi(false, true);
         return;
@@ -948,8 +986,8 @@ void DebuggerWindow::updateRegisters(const ce::CpuContext& c) {
     if (flagsLabel_) {
         // Show every status flag's 0/1 state (CE-style), not just the set ones, so a
         // clear flag next to a conditional jump is still readable.
-        flagsLabel_->setText(tr("Flags: %1") +
-                             (kGp ? QString::fromStdString(ce::describeCpuStatusFlags(c)) : tr("Unavailable")));
+        flagsLabel_->setText(tr("Flags: %1").arg(
+            kGp ? QString::fromStdString(ce::describeCpuStatusFlags(c)) : tr("Unavailable")));
     }
     // Show all architectural SIMD registers, preserving unavailable reads.
     for (int r = 0; r < vectorCount; ++r) {

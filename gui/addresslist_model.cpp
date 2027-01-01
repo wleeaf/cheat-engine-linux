@@ -1323,7 +1323,13 @@ bool AddressListModel::dropMimeData(const QMimeData* data, Qt::DropAction action
     // row=-1 + parent; an empty-area drop gives row=-1 + invalid parent (append at end).
     int dest, nestIndent = -1;
     if (row >= 0) {
-        dest = row;                                   // between rows: flat move
+        // Between rows: at the level of the row it lands above, so dropping
+        // among a group's children joins the group and dropping after it leaves.
+        dest = row;
+        std::vector<int> indents;
+        for (const auto& e : entries_) indents.push_back(e.indent);
+        const int blockEnd = (int)ce::descendantRange(indents, src).second;
+        if (dest <= src || dest >= blockEnd) nestIndent = dest < (int)entries_.size() ? entries_[dest].indent : 0;
     } else if (parent.isValid()) {
         int pr = parent.row();
         if (pr >= 0 && pr < (int)entries_.size() && entries_[pr].isGroup && pr != src) {
@@ -1880,7 +1886,11 @@ void AddressListDelegate::setEditorData(QWidget* editor, const QModelIndex& inde
     if (editor->property("ceFilled").toBool()) return;
     editor->setProperty("ceFilled", true);
     auto* combo = qobject_cast<QComboBox*>(editor);
-    if (!combo) { QStyledItemDelegate::setEditorData(editor, index); return; }
+    if (!combo) {
+        QStyledItemDelegate::setEditorData(editor, index);
+        if (auto* line = qobject_cast<QLineEdit*>(editor)) line->setProperty("ceInitial", line->text());
+        return;
+    }
     const QString current = index.data(Qt::EditRole).toString().trimmed();
     int at = combo->findData(current);
     if (at < 0) at = combo->findText(current, Qt::MatchFixedString);
@@ -1901,6 +1911,9 @@ void AddressListDelegate::setModelData(QWidget* editor, QAbstractItemModel* mode
             value = combo->currentText();
     } else if (auto* line = qobject_cast<QLineEdit*>(editor)) {
         value = line->text();
+        // Looked at, not edited: writing it back would undo whatever the game
+        // has done to the value since the editor opened.
+        if (line->property("ceInitial").isValid() && line->property("ceInitial").toString() == value.toString()) return;
     } else {
         QStyledItemDelegate::setModelData(editor, model, index);
         return;

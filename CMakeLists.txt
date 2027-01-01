@@ -548,7 +548,7 @@ if(Qt6_FOUND)
     if(CECORE_BUILD_TESTS)
         if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64|aarch64|arm64)$")
             qt_add_executable(gui_register_smoke test/gui_register_smoke.cpp
-                gui/debuggerwindow.cpp gui/exceptionlists.cpp gui/changeregisters.cpp gui/registereditor.cpp gui/stackview.cpp gui/theme.cpp)
+                gui/debuggerwindow.cpp gui/exceptionlists.cpp gui/changeregisters.cpp gui/registereditor.cpp gui/stackview.cpp gui/icons.cpp gui/theme.cpp)
             target_include_directories(gui_register_smoke PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
             target_link_libraries(gui_register_smoke PRIVATE cecore Qt6::Widgets)
             target_link_options(gui_register_smoke PRIVATE -rdynamic)
@@ -587,7 +587,7 @@ if(Qt6_FOUND)
         qt_add_executable(gui_guest_scan_smoke
             test/gui_guest_scan_smoke.cpp
             gui/guest_scan_dialog.cpp
-            gui/theme.cpp   # shared table style and empty-state hints
+            gui/icons.cpp gui/theme.cpp   # shared table style and empty-state hints
         )
         target_include_directories(gui_guest_scan_smoke PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
         target_link_libraries(gui_guest_scan_smoke PRIVATE cecore Qt6::Widgets)
@@ -598,7 +598,7 @@ if(Qt6_FOUND)
             test/gui_structdissect_smoke.cpp
             gui/structuredissector.cpp
             gui/structuredissectorconfig.cpp
-            gui/theme.cpp
+            gui/icons.cpp gui/theme.cpp
         )
         target_include_directories(gui_structdissect_smoke PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
         target_link_libraries(gui_structdissect_smoke PRIVATE cecore Qt6::Widgets)
@@ -607,7 +607,7 @@ if(Qt6_FOUND)
         qt_add_executable(gui_pointerscan_smoke
             test/gui_pointerscan_smoke.cpp
             gui/pointerscan_dialog.cpp
-            gui/theme.cpp
+            gui/icons.cpp gui/theme.cpp
         )
         target_include_directories(gui_pointerscan_smoke PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
         target_link_libraries(gui_pointerscan_smoke PRIVATE cecore Qt6::Widgets)
@@ -638,7 +638,7 @@ if(Qt6_FOUND)
         qt_add_executable(gui_luaconsole_smoke
             test/gui_luaconsole_smoke.cpp
             gui/luaconsole.cpp
-            gui/theme.cpp
+            gui/icons.cpp gui/theme.cpp
             scripting/lua_gui.cpp
             gui/canvaswidget.cpp
             scripting/lua_bitmap.cpp
@@ -652,7 +652,7 @@ if(Qt6_FOUND)
             test/gui_codefinder_smoke.cpp
             gui/codefinder.cpp
             gui/changedaddresses.cpp
-            gui/theme.cpp   # shared table style and empty-state hints
+            gui/icons.cpp gui/theme.cpp   # shared table style and empty-state hints
         )
         target_include_directories(gui_codefinder_smoke PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
         target_link_libraries(gui_codefinder_smoke PRIVATE cecore Qt6::Widgets)
@@ -672,7 +672,7 @@ if(Qt6_FOUND)
         qt_add_executable(gui_changeaddr_smoke
             test/gui_changeaddr_smoke.cpp
             gui/changeaddressdialog.cpp
-            gui/theme.cpp   # shared table style and empty-state hints
+            gui/icons.cpp gui/theme.cpp   # shared table style and empty-state hints
         )
         target_include_directories(gui_changeaddr_smoke PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
         target_link_libraries(gui_changeaddr_smoke PRIVATE cecore Qt6::Widgets)
@@ -680,7 +680,7 @@ if(Qt6_FOUND)
         # Offscreen smoke test for light/dark theme switching.
         qt_add_executable(gui_theme_smoke
             test/gui_theme_smoke.cpp
-            gui/theme.cpp
+            gui/icons.cpp gui/theme.cpp
         )
         target_include_directories(gui_theme_smoke PRIVATE ${CMAKE_SOURCE_DIR})
         target_link_libraries(gui_theme_smoke PRIVATE Qt6::Widgets)
@@ -704,7 +704,7 @@ if(Qt6_FOUND)
             gui/helpview.cpp
             gui/helpview.hpp
             gui/helpmarkdown.cpp
-            gui/theme.cpp   # applyTheme() for the --shot render
+            gui/icons.cpp gui/theme.cpp   # applyTheme() for the --shot render
         )
         target_include_directories(gui_help_smoke PRIVATE ${CMAKE_SOURCE_DIR})
         target_link_libraries(gui_help_smoke PRIVATE md4c Qt6::Widgets)
@@ -728,7 +728,7 @@ if(Qt6_FOUND)
         qt_add_executable(gui_mono_shot
             test/gui_mono_shot.cpp
             gui/monodissector.cpp
-            gui/theme.cpp
+            gui/icons.cpp gui/theme.cpp
         )
         target_include_directories(gui_mono_shot PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
         target_link_libraries(gui_mono_shot PRIVATE cecore Qt6::Widgets)

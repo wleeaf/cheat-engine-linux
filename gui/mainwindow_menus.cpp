@@ -133,7 +133,7 @@ void MainWindow::setupMenus() {
 
     // ── File ──
     auto* file = menuBar()->addMenu(tr("&File"));
-    file->addAction(tr("Clear scan results"), this, [this]() {
+    file->addAction(icon(IconId::Delete), tr("Clear scan results"), this, [this]() {
         resultsModel_->clear(); lastResult_.reset(); undoResult_.reset();
         foundLabel_->setText(tr("Found: 0"));
         updateScanButtons();
@@ -149,13 +149,13 @@ void MainWindow::setupMenus() {
     file->addSeparator();
     file->addAction(tr("Save scan results..."), QKeySequence("Alt+Shift+S"), this, &MainWindow::onSaveScanResults);
     file->addSeparator();
-    file->addAction(tr("Generate Trainer Lua Script..."), this, &MainWindow::onCreateTrainer);
+    file->addAction(icon(IconId::Lua), tr("Generate Trainer Source (C)..."), this, &MainWindow::onCreateTrainer);
     file->addSeparator();
-    file->addAction(tr("Connect to ceserver..."), this, &MainWindow::onConnectCeserver);  // Linux extra
-    file->addAction(tr("Connect to GDB / QEMU..."), this, &MainWindow::onConnectGdb);
+    file->addAction(icon(IconId::Network), tr("Connect to ceserver..."), this, &MainWindow::onConnectCeserver);  // Linux extra
+    file->addAction(icon(IconId::Debugger), tr("Connect to GDB / QEMU..."), this, &MainWindow::onConnectGdb);
     file->addAction(tr("Disconnect target"), this, &MainWindow::onDisconnectProcess);
     file->addSeparator();
-    file->addAction(tr("Quit"), QKeySequence("Ctrl+Q"), this, &QWidget::close);
+    file->addAction(icon(IconId::Quit), tr("Quit"), QKeySequence("Ctrl+Q"), this, &QWidget::close);
 
     // ── Top-level menus in CE's order (D3D dropped — Windows-only, see below) ──
     // File · Edit · Process · Table · Tools · .Net · Network · Plugins ·
@@ -169,7 +169,7 @@ void MainWindow::setupMenus() {
     auto* tools = menuBar()->addMenu(tr("&Tools"));
     auto* dotnet = menuBar()->addMenu(tr(".Net"));
     // CE's .Net/Mono menu: dissect a Mono/IL2CPP runtime's classes and fields.
-    dotnet->addAction(tr("Mono dissector..."), this, &MainWindow::openMonoDissector);
+    dotnet->addAction(icon(IconId::Structure), tr("Mono dissector..."), this, &MainWindow::openMonoDissector);
     // CE also has Network, Plugins and Languages menus. Their ceserver transfer
     // options, plugin loader and translations don't exist here, so the menus are
     // left out rather than shown full of disabled items (same call as D3D above).
@@ -190,9 +190,9 @@ void MainWindow::buildTableMenus(const MenuBarMenus& menus) {
     QMenu* table = menus.table;
     QMenu* tools = menus.tools;
     // ── Table (CE: Lua script + forms) ──
-    table->addAction(tr("Show Cheat Table Lua Script"), QKeySequence("Ctrl+Alt+L"), this, &MainWindow::showTableLuaScript);
+    table->addAction(icon(IconId::Lua), tr("Show Cheat Table Lua Script"), QKeySequence("Ctrl+Alt+L"), this, &MainWindow::showTableLuaScript);
     table->addSeparator();
-    table->addAction(tr("Create Form..."), this, [this]() {
+    table->addAction(icon(IconId::Display), tr("Create Form..."), this, [this]() {
         auto* fd = new FormDesigner(this); fd->setAttribute(Qt::WA_DeleteOnClose); fd->show();
     });
 
@@ -202,8 +202,8 @@ void MainWindow::buildTableMenus(const MenuBarMenus& menus) {
     // Regions, Heap list, Module list, Referenced strings, Thread list, Stacktrace,
     // Registers, Breakpoint list, Debugger, Branch mapper, Break-and-trace, …) live
     // in ITS View/Debug menus — matching CE — populated by populateBrowserMenus().
-    tools->addAction(tr("Memory Viewer..."), QKeySequence("Ctrl+M"), this, &MainWindow::onMemoryView);
-    tools->addAction(tr("AI Assistant"), QKeySequence("Ctrl+Shift+I"), this, [this]() { showAgentPanel(); });
+    tools->addAction(icon(IconId::MemoryView), tr("Memory Viewer..."), QKeySequence("Ctrl+M"), this, &MainWindow::onMemoryView);
+    tools->addAction(icon(IconId::Assistant), tr("AI Assistant"), QKeySequence("Ctrl+Shift+I"), this, [this]() { showAgentPanel(); });
     tools->addSeparator();
     // Analysis panels (also in the Memory Viewer's Tools menu) — surfaced here so
     // they're findable from the main window without opening the viewer first.
@@ -216,11 +216,11 @@ void MainWindow::buildTableMenus(const MenuBarMenus& menus) {
     // Table-wide edits (the entry context menu keeps to the entry under the cursor).
     for (auto* button : findChildren<QPushButton*>())
         if (button->text() == tr("Add Address"))
-            edit->addAction(tr("Add Address..."), button, &QPushButton::click);
-    edit->addAction(tr("Add Group"), this, [this]() { addressListModel_->addGroup(); });
+            edit->addAction(icon(IconId::AddAddress), tr("Add Address..."), button, &QPushButton::click);
+    edit->addAction(icon(IconId::Group), tr("Add Group"), this, [this]() { addressListModel_->addGroup(); });
     edit->addSeparator();
-    edit->addAction(tr("Enable all entries"), this, [this]() { addressListModel_->setAllActive(true); });
-    edit->addAction(tr("Disable all entries"), this, [this]() { addressListModel_->setAllActive(false); });
+    edit->addAction(icon(IconId::Check), tr("Enable all entries"), this, [this]() { addressListModel_->setAllActive(true); });
+    edit->addAction(icon(IconId::Stop), tr("Disable all entries"), this, [this]() { addressListModel_->setAllActive(false); });
     edit->addSeparator();
     edit->addAction(icon(IconId::Settings), tr("Settings..."), this, [this]() { openSettingsDialog(); });
 
@@ -230,11 +230,11 @@ void MainWindow::buildTableMenus(const MenuBarMenus& menus) {
 void MainWindow::buildProcessMenu(const MenuBarMenus& menus) {
     QMenu* process = menus.process;
     // ── Process menu ──
-    process->addAction(tr("Open Process..."), this, &MainWindow::onOpenProcess);
+    process->addAction(icon(IconId::Process), tr("Open Process..."), this, &MainWindow::onOpenProcess);
     // CE formProcessInfo (Process/System Info) — Linux equivalents.
     // CE "Create Process" / frmopenfileasprocessdialogunit: launch an executable
     // and attach. As our own child it is ptrace-accessible under yama scope=1.
-    process->addAction(tr("Create Process..."), this, [this]() {
+    process->addAction(icon(IconId::Run), tr("Create Process..."), this, [this]() {
         auto path = QFileDialog::getOpenFileName(this, tr("Open file as process"), "", tr("Executables (*)"));
         if (path.isEmpty()) return;
         std::string p = path.toStdString();
@@ -250,7 +250,7 @@ void MainWindow::buildProcessMenu(const MenuBarMenus& menus) {
         // before process_ is replaced (they hold a raw handle).
         attachToPid(pid, QFileInfo(path).fileName());
     });
-    process->addAction(tr("Process/System Info"), this, [this]() {
+    process->addAction(icon(IconId::Info), tr("Process/System Info"), this, [this]() {
         QDialog dialog(this);
         dialog.setWindowTitle(tr("Process and System Info"));
         auto* layout = new QVBoxLayout(&dialog);
@@ -315,7 +315,7 @@ void MainWindow::buildProcessMenu(const MenuBarMenus& menus) {
         dialog.exec();
     });
     // "Pause the process" toggle (CE's pause-the-game) — SIGSTOP/SIGCONT the target.
-    auto* pauseAct = process->addAction(tr("Pause the process"));
+    auto* pauseAct = process->addAction(icon(IconId::Pause), tr("Pause the process"));
     pauseAct->setCheckable(true);
     pauseAction_ = pauseAct;
     connect(pauseAct, &QAction::toggled, this, [this, pauseAct](bool checked) {
@@ -341,7 +341,7 @@ void MainWindow::buildMemoryToolMenus(const MenuBarMenus& menus) {
     QMenu* table = menus.table;
     QMenu* tools = menus.tools;
     // ── Table menu ──
-    table->addAction(icon(IconId::Template), tr("Auto Assemble..."), QKeySequence("Ctrl+Alt+A"), this, [this]() {
+    table->addAction(icon(IconId::Code), tr("Auto Assemble..."), QKeySequence("Ctrl+Alt+A"), this, [this]() {
         auto* editor = new ScriptEditor(process_.get(), &autoAsm_, this);
         for (auto it = memoryViewers_.rbegin(); it != memoryViewers_.rend(); ++it) {
             if (*it && (*it)->isVisible()) {
@@ -361,13 +361,13 @@ void MainWindow::buildMemoryToolMenus(const MenuBarMenus& menus) {
         editor->setBeforeExecute([this]() { stopCodeFindersForInjection(); });
         editor->show();
     });
-    tools->addAction(tr("File Patcher..."), this, [this]() {
+    tools->addAction(icon(IconId::Edit), tr("File Patcher..."), this, [this]() {
         auto* dlg = new FilePatcher(this);
         dlg->setAttribute(Qt::WA_DeleteOnClose);
         dlg->show();
     });
     // CE frmSaveMemoryRegionUnit (Save memoryregion): dump a From..To range to a file.
-    tools->addAction(tr("Save Memory Region..."), this, [this]() {
+    tools->addAction(icon(IconId::Save), tr("Save Memory Region..."), this, [this]() {
         if (!process_) { QMessageBox::warning(this, tr("Save Memory Region"), tr("Open a process first.")); return; }
         auto* dlg = new QDialog(this);
         dlg->setWindowTitle(tr("Save Memory Region"));
@@ -485,7 +485,7 @@ void MainWindow::buildMemoryToolMenus(const MenuBarMenus& menus) {
         dlg->show();
     });
     // CE frmExeTrainerGeneratorUnit: compile a standalone trainer executable.
-    tools->addAction(tr("Generate Trainer (executable)..."), this, [this]() {
+    tools->addAction(icon(IconId::Template), tr("Generate Trainer (executable)..."), this, [this]() {
         auto path = QFileDialog::getSaveFileName(this, tr("Generate Trainer executable"), "trainer");
         if (path.isEmpty()) return;
         try {
@@ -508,7 +508,7 @@ void MainWindow::buildAnalysisToolMenus(const MenuBarMenus& menus) {
     QMenu* tools = menus.tools;
     // CE frmStringPointerScanUnit (Structure spider): find pointer paths to a target
     // and dissect the structure there.
-    tools->addAction(tr("Structure Spider..."), this, [this]() {
+    tools->addAction(icon(IconId::Structure), tr("Structure Spider..."), this, [this]() {
         if (!process_) { QMessageBox::warning(this, tr("Structure Spider"), tr("Open a process first.")); return; }
         bool ok = false;
         // Start from the selected cheat-table entry, the usual thing to spider from.
@@ -679,6 +679,8 @@ void MainWindow::buildAnalysisToolMenus(const MenuBarMenus& menus) {
         for (const auto& i : insns)
             f << std::hex << i.address << ": " << i.mnemonic
               << (i.operands.empty() ? "" : " ") << i.operands << "\n";
+        f.flush();
+        if (!f) { QMessageBox::warning(this, tr("Save Disassembly"), tr("Could not write %1.").arg(path)); return; }
         QMessageBox::information(this, tr("Saved"), QString(tr("Wrote %1 instructions to %2."))
                                     .arg(insns.size()).arg(path));
     });
@@ -838,8 +840,8 @@ void MainWindow::buildSnapshotMenu(const MenuBarMenus& menus) {
                 .arg(snapshot_->regionCount()).arg(snapshot_->byteCount()));
     });
     tools->addSeparator();
-    tools->addAction(tr("Overlay..."), this, &MainWindow::showOverlayDialog);
-    tools->addAction(tr("Speedhack..."), this, [this]() {
+    tools->addAction(icon(IconId::Display), tr("Overlay..."), this, &MainWindow::showOverlayDialog);
+    tools->addAction(icon(IconId::Speed), tr("Speedhack..."), this, [this]() {
         auto* dlg = new QDialog(this);
         dlg->setWindowTitle(tr("Speedhack"));
         auto* layout = new QVBoxLayout(dlg);
@@ -954,7 +956,7 @@ void MainWindow::buildHelpMenu() {
         openHelpDoc("README.md", tr("Cheat Engine for Linux: Help"),
                     "https://github.com/wleeaf/cheat-engine-linux/blob/main/README.md");
     });
-    help->addAction(tr("Lua documentation"), this, [this]() {
+    help->addAction(icon(IconId::Lua), tr("Lua documentation"), this, [this]() {
         openHelpDoc("docs/SCRIPTING.md", tr("Lua / Scripting documentation"),
                     "https://github.com/wleeaf/cheat-engine-linux/blob/main/docs/SCRIPTING.md");
     });
@@ -966,7 +968,7 @@ void MainWindow::buildHelpMenu() {
             QMessageBox::warning(this, tr("Tutorial not found"),
                 QString(tr("Could not start %1. It is installed next to cheatengine.")).arg(path));
     };
-    help->addAction(tr("Cheat Engine Tutorial..."), this, [launchTutorial]() { launchTutorial("cetutorial"); });
+    help->addAction(icon(IconId::Run), tr("Cheat Engine Tutorial..."), this, [launchTutorial]() { launchTutorial("cetutorial"); });
     help->addAction(tr("Graphical Tutorial..."), this, [launchTutorial]() { launchTutorial("cegtutorial"); });
     help->addSeparator();
     auto* updates = help->addAction(icon(IconId::Update), tr("Check for Updates..."), this, &MainWindow::checkForUpdates);

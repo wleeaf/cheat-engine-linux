@@ -55,7 +55,7 @@ CodeFilterWindow::CodeFilterWindow(ProcessHandle* process, QWidget* parent) : QM
     stopButton_ = new QPushButton(tr("Stop"), central);
     right->addWidget(startButton_);
     right->addWidget(stopButton_);
-    auto* filters = new QGroupBox(tr("Filter out"), central);
+    auto* filters = new QGroupBox(tr("Keep only"), central);
     auto* filterLayout = new QVBoxLayout(filters);
     executedButton_ = new QPushButton(tr("Has been executed"), filters);
     executedButton_->setToolTip(tr("Keep only the addresses that executed since Start"));
@@ -196,10 +196,11 @@ void CodeFilterWindow::keep(bool executed) {
 void CodeFilterWindow::refreshList() {
     list_->clear();
     const auto addresses = filter_.addresses();
+    const auto modules = process_ ? process_->modules() : std::vector<ce::ModuleInfo>{};   // once: it reads the memory map
     for (size_t i = 0; i < addresses.size() && i < static_cast<size_t>(kShownRows); ++i) {
         QString label = upperHex(addresses[i]);
         if (process_) {
-            const std::string module = moduleOffsetString(process_->modules(), addresses[i]);
+            const std::string module = moduleOffsetString(modules, addresses[i]);
             if (!module.empty()) label += "  (" + QString::fromStdString(module) + ")";
         }
         auto* item = new QListWidgetItem(label, list_);

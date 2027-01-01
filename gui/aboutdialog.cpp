@@ -1,6 +1,9 @@
 #include "gui/aboutdialog.hpp"
 
+#include <QApplication>
 #include <QDialogButtonBox>
+#include <QHBoxLayout>
+#include <QIcon>
 #include <QLabel>
 #include <QTabWidget>
 #include <QTextBrowser>
@@ -28,7 +31,14 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent) {
     about->setWordWrap(true);
     about->setAlignment(Qt::AlignTop | Qt::AlignLeft);
     about->setContentsMargins(12, 12, 12, 12);
-    tabs_->addTab(about, tr("About"));
+    auto* page = new QWidget;
+    auto* row = new QHBoxLayout(page);
+    auto* logo = new QLabel;
+    logo->setPixmap(QApplication::windowIcon().pixmap(96, 96));
+    logo->setContentsMargins(12, 16, 0, 12);
+    row->addWidget(logo, 0, Qt::AlignTop);
+    row->addWidget(about, 1);
+    tabs_->addTab(page, tr("About"));
 
     credits_ = QString(tr(
         "<p>Modelled on <a href='https://github.com/cheat-engine/cheat-engine'>Cheat Engine</a> "
@@ -57,7 +67,7 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent) {
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
     layout->addWidget(buttons);
-    resize(520, 420);
+    resize(560, 380);
 }
 
 QString AboutDialog::creditsTextForTest() const { return credits_; }

@@ -80,7 +80,7 @@ void FindStaticsWindow::onScan() {
 
     statusLabel_->setText(tr("Scanning…"));
     scanBtn_->setEnabled(false);
-    QApplication::processEvents();
+    statusLabel_->repaint();   // not processEvents(): that could close this window under the scan
 
     if (!symbolsLoaded_) {
         resolver_.loadProcess(*proc_);

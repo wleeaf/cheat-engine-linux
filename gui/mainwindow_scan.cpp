@@ -464,9 +464,7 @@ void MainWindow::onFirstScan() {
         }
         config.alignment = 1;
     } else if (config.valueType == ValueType::Binary) {
-        config.parseBinary(text.toStdString());
-        // parseBinary returns void; an empty pattern means nothing was parsed.
-        if (config.byteArray.empty()) {
+        if (!config.parseBinary(text.toStdString())) {
             warnScanInput(this, tr("Enter a valid binary pattern (e.g. \"0110??01\")."), scanValueEdit_);
             return;
         }
@@ -594,9 +592,7 @@ void MainWindow::onNextScan() {
         }
         config.alignment = 1;
     } else if (config.valueType == ValueType::Binary) {
-        config.parseBinary(text.toStdString());
-        // parseBinary returns void; an empty pattern means nothing was parsed.
-        if (config.byteArray.empty()) {
+        if (!config.parseBinary(text.toStdString())) {
             warnScanInput(this, tr("Enter a valid binary pattern (e.g. \"0110??01\")."), scanValueEdit_);
             return;
         }

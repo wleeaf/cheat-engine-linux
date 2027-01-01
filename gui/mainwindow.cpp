@@ -371,8 +371,8 @@ void MainWindow::setupUi() {
     // ── Assemble: scan panel (top) / cheat table (bottom) / actions bar ──
     auto* newCentral = new QWidget;
     auto* v = new QVBoxLayout(newCentral);
-    v->setContentsMargins(2, 2, 2, 2);
-    v->setSpacing(2);
+    v->setContentsMargins(8, 4, 8, 6);
+    v->setSpacing(6);
 
     auto* vsplit = new QSplitter(Qt::Vertical);
     vsplit->setObjectName("vsplit");   // persisted across runs
@@ -421,9 +421,7 @@ void MainWindow::buildProcessBar(UiParts& parts) {
     // Remove the default button padding so the icon fills the button instead of
     // being clipped by the frame.
     openBtn->setStyleSheet("QPushButton { padding: 0px; }");
-    // The process glyph (a window under a target reticle, the app icon's motif)
-    // in the accent colour, which reads on both the light and dark process bar.
-    openBtn->setIcon(icon(IconId::Process, IconTone::Accent));
+    openBtn->setIcon(icon(IconId::Process));
     openBtn->setIconSize(QSize(24, 24));
     connect(openBtn, &QPushButton::clicked, this, &MainWindow::onOpenProcess);
     processLabel_ = new QLabel(tr("No process selected"));
@@ -463,6 +461,7 @@ void MainWindow::buildResultsPane(UiParts& parts) {
     resultsView_->setAlternatingRowColors(true);   // activates the theme's zebra rows
     resultsView_->setFont(settingsMonospaceFont());
     resultsView_->verticalHeader()->setVisible(false);
+    resultsView_->verticalHeader()->setDefaultSectionSize(QFontMetrics(settingsMonospaceFont()).height() + 11);
     resultsView_->horizontalHeader()->setStretchLastSection(true);
     // Headers align with their (left-aligned) cells, as in every other table.
     resultsView_->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
@@ -756,6 +755,12 @@ void MainWindow::buildScanOptions(UiParts& parts) {
     optLayout->addWidget(alignEdit_, 4, 1);
     // The alignment field only applies when Fast Scan is on; grey it out otherwise.
     connect(fastScanCheck_, &QCheckBox::toggled, alignEdit_, &QLineEdit::setEnabled);
+    // As in Cheat Engine: with the alignment left at 4, a scan for a byte
+    // looked at one address in four and missed the rest.
+    connect(valueTypeCombo_, &QComboBox::currentIndexChanged, this, [this](int index) {
+        const auto type = mapValueType(index);
+        alignEdit_->setText(type == ce::ValueType::Byte ? "1" : type == ce::ValueType::Int16 ? "2" : "4");
+    });
 
     // Apply the persisted scan defaults from the Settings dialog (previously these
     // were saved but never used). Writable/Executable store a bool "only-<prot>":
@@ -1003,6 +1008,7 @@ void MainWindow::buildAddressList() {
     addressListView_->setSelectionBehavior(QAbstractItemView::SelectRows);
     addressListView_->setFont(settingsMonospaceFont());
     addressListView_->verticalHeader()->setVisible(false);
+    addressListView_->verticalHeader()->setDefaultSectionSize(QFontMetrics(settingsMonospaceFont()).height() + 11);
     auto* addressHeader = addressListView_->horizontalHeader();
     addressHeader->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     addressHeader->setHighlightSections(false);
@@ -1076,7 +1082,7 @@ void MainWindow::buildAddressList() {
         const QModelIndex value = addressListModel_->index(row, 4);
         const QModelIndex target = (addressListModel_->flags(value) & Qt::ItemIsEditable)
             ? value : addressListModel_->index(row, 1);
-        addressListView_->setCurrentIndex(target);
+        addressListView_->selectionModel()->setCurrentIndex(target, QItemSelectionModel::NoUpdate);   // keep a multi-selection
         addressListView_->edit(target);
     };
     connect(editValueShortcut, &QShortcut::activated, this, editCurrentValue);
@@ -1164,14 +1170,14 @@ void MainWindow::arrangeScanPanel(UiParts& parts) {
     // bottom.
     auto* scanPanel = new QWidget;
     auto* sv = new QVBoxLayout(scanPanel);
-    sv->setContentsMargins(2, 2, 2, 2);
-    sv->setSpacing(3);
+    sv->setContentsMargins(0, 2, 0, 4);
+    sv->setSpacing(6);
 
     // Process bar (spans the width): open-process button, process name (stretches),
     // and the scan progress bar (shown only while scanning).
     openBtn->setMinimumSize(0, 0);
     openBtn->setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
-    openBtn->setFixedSize(32, 32);
+    openBtn->setFixedSize(36, 36);
     auto* procRow = new QHBoxLayout;
     procRow->addWidget(openBtn);
     procRow->addSpacing(4);
@@ -1293,8 +1299,8 @@ void MainWindow::showResultsMenu(const QPoint& pos) {
     auto* addAct = menu.addAction(sel.size() > 1
         ? QString(tr("Add %1 selected addresses to the address list")).arg(sel.size())
         : QString(tr("Add selected address to the address list")));
-    auto* browseAct = menu.addAction(tr("Browse this memory region"));
-    auto* disasmAct = menu.addAction(tr("Disassemble this memory region"));
+    auto* browseAct = menu.addAction(icon(IconId::MemoryView), tr("Browse this memory region"));
+    auto* disasmAct = menu.addAction(icon(IconId::Code), tr("Disassemble this memory region"));
     auto* copyAct = menu.addAction(sel.size() > 1 ? QString(tr("Copy %1 addresses")).arg(sel.size())
                                                   : QString(tr("Copy address")));
     copyAct->setShortcut(QKeySequence::Copy);
@@ -1303,10 +1309,10 @@ void MainWindow::showResultsMenu(const QPoint& pos) {
         : QString(tr("Remove selected address from the results")));
     removeAct->setShortcut(QKeySequence::Delete);
     menu.addSeparator();
-    auto* accAct = menu.addAction(tr("Find out what accesses this address"));
-    auto* wrAct  = menu.addAction(tr("Find out what writes to this address"));
+    auto* accAct = menu.addAction(icon(IconId::Scan), tr("Find out what accesses this address"));
+    auto* wrAct  = menu.addAction(icon(IconId::Edit), tr("Find out what writes to this address"));
     menu.addSeparator();
-    auto* customizeAct = menu.addAction(tr("Change Foundlist settings..."));
+    auto* customizeAct = menu.addAction(icon(IconId::Settings), tr("Change Foundlist settings..."));
     QAction* picked = menu.exec(resultsView_->viewport()->mapToGlobal(pos));
     if (!picked) return;
     if (picked == customizeAct) {
@@ -1393,6 +1399,8 @@ void MainWindow::changeEntryAddress(int row) {
     // The dialog's event loop runs table scripts that can add or remove
     // records: take the ID now, never a reference or row.
     const int id = e.id;
+    const ce::ValueType oldType = e.type;
+    const int shownLength = e.byteCount > 0 ? (int)e.byteCount : 1;
     QString addrStr = !e.addressExpr.isEmpty()
         ? e.addressExpr : QString("0x%1").arg((qulonglong)e.address, 0, 16);
     ce::gui::ChangeAddressDialog dlg(addrStr, e.type, e.showAsHex,
@@ -1414,12 +1422,13 @@ void MainWindow::changeEntryAddress(int row) {
     else
         addressListModel_->setAddressExpression(id, a.toStdString());
     const ce::ValueType nt = dlg.valueType();
-    addressListModel_->setType(id, nt);
+    if (nt != oldType) addressListModel_->setType(id, nt);
     addressListModel_->setHexView(id, dlg.showHex());
     addressListModel_->setSigned(id, dlg.isSigned());
     // Length applies to String / Array of byte (and Unicode strings).
-    if (nt == ce::ValueType::String || nt == ce::ValueType::UnicodeString ||
-        nt == ce::ValueType::ByteArray)
+    // One left as it was stays as it was, an unknown length included.
+    if ((nt == ce::ValueType::String || nt == ce::ValueType::UnicodeString || nt == ce::ValueType::ByteArray) &&
+        (nt != oldType || dlg.length() != shownLength))
         addressListModel_->setByteCount(id, (std::size_t)dlg.length());
 }
 
@@ -1439,8 +1448,8 @@ void MainWindow::showAddressListMenu(const QPoint& pos) {
     }
 
     menu.addSeparator();
-    menu.addAction(tr("Add Address Manually..."), this, &MainWindow::addAddressManually);
-    menu.addAction(tr("Add Group"), [this]() {
+    menu.addAction(icon(IconId::AddAddress), tr("Add Address Manually..."), this, &MainWindow::addAddressManually);
+    menu.addAction(icon(IconId::Group), tr("Add Group"), [this]() {
         addressListModel_->addGroup();
     });
     // With entries selected, Paste is already in the edit group above.
@@ -1464,12 +1473,12 @@ void MainWindow::addRecordEditActions(QMenu& menu, const QList<QPersistentModelI
     // "Edit script..." for a single auto-assembler entry — it has no
     // address to edit, so this opens the script in the AA editor.
     if (selected.size() == 1 && addressListModel_->isScriptEntry(firstRow)) {
-        menu.addAction(tr("Edit script..."), [this, first]() { if (first.row() >= 0) editScriptEntry(first.row()); });
+        menu.addAction(icon(IconId::Code), tr("Edit script..."), [this, first]() { if (first.row() >= 0) editScriptEntry(first.row()); });
         menu.addSeparator();
     } else if (selected.size() == 1 && firstRow < (int)addressListModel_->entries().size()
                && !addressListModel_->entries()[firstRow].isGroup) {
         // CE "Change address" (formAddressChangeUnit): edit address/type/flags.
-        menu.addAction(tr("Change address..."), [this, first]() {
+        menu.addAction(icon(IconId::Edit), tr("Change address..."), [this, first]() {
             if (first.row() >= 0) changeEntryAddress(first.row());
         });
         menu.addSeparator();
@@ -1477,7 +1486,7 @@ void MainWindow::addRecordEditActions(QMenu& menu, const QList<QPersistentModelI
 
     // CE PopupMenu2: Cut / Copy / Paste (PasteTableentryFRM).
     menu.addAction(tr("Cut"), QKeySequence::Cut, this, [this]() { onCopyAddresses(); deleteSelectedEntries(false); });
-    menu.addAction(tr("Copy"), QKeySequence::Copy, this, &MainWindow::onCopyAddresses);
+    menu.addAction(icon(IconId::Copy), tr("Copy"), QKeySequence::Copy, this, &MainWindow::onCopyAddresses);
     // The same paste as Ctrl+V: every field, groups, scripts and CE XML.
     menu.addAction(tr("Paste"), QKeySequence::Paste, this, &MainWindow::onPasteAddresses);
     // Copy an individual field of the first selected entry to the clipboard.
@@ -1502,7 +1511,7 @@ void MainWindow::addRecordEditActions(QMenu& menu, const QList<QPersistentModelI
                 QApplication::clipboard()->setText(fe.autoAsmScript);
             });
     }
-    menu.addAction(tr("Delete"), QKeySequence::Delete, this, &MainWindow::onDeleteAddresses);
+    menu.addAction(icon(IconId::Delete), tr("Delete"), QKeySequence::Delete, this, &MainWindow::onDeleteAddresses);
 
     menu.addSeparator();
     // Rarely used items sit in submenus so the menu stays one column at
@@ -1586,7 +1595,7 @@ QMenu* MainWindow::addRecordValueActions(QMenu& menu, const QList<QPersistentMod
     });
 
     menu.addSeparator();
-    auto* freezeMenu = menu.addMenu(tr("Freeze Mode"));
+    auto* freezeMenu = menu.addMenu(icon(IconId::Freeze), tr("Freeze Mode"));
     freezeMenu->addAction(tr("Normal"), [this, selected]() {
         for (auto& idx : selected) addressListModel_->setFreezeMode(idx.row(), FreezeMode::Normal);
     });
@@ -1606,7 +1615,7 @@ QMenu* MainWindow::addRecordValueActions(QMenu& menu, const QList<QPersistentMod
     // Obfuscated values: declare a codec so the value is displayed decoded and
     // edited/frozen by its logical value (block 6). Reuses ce::ValueCodec::parse.
     // How the entry is shown and decoded: format, colour, dropdown, codec.
-    QMenu* encodingMenu = menu.addMenu(tr("Display"));
+    QMenu* encodingMenu = menu.addMenu(icon(IconId::Display), tr("Display"));
     encodingMenu->addAction(tr("Set value codec..."), [this, selected]() {
         if (selected.isEmpty() || selected.first().row() < 0) return;
         QString cur = QString::fromStdString(
@@ -1734,7 +1743,7 @@ void MainWindow::addRecordToolActions(QMenu& menu, const QList<QPersistentModelI
     // have no address.
     if (firstRow >= 0 && firstRow < (int)ents0.size()
         && !ents0[firstRow].isGroup && ents0[firstRow].autoAsmScript.isEmpty()) {
-        auto* browse = menu.addAction(tr("Browse this memory region"), [this, selected]() {
+        auto* browse = menu.addAction(icon(IconId::MemoryView), tr("Browse this memory region"), [this, selected]() {
             if (!selected.isEmpty() && selected.first().row() >= 0)
                 browseEntryInMemoryView(selected.first().row());
         });
@@ -1743,11 +1752,11 @@ void MainWindow::addRecordToolActions(QMenu& menu, const QList<QPersistentModelI
     // A group or a script has no address to watch.
     if (firstRow >= 0 && firstRow < (int)ents0.size()
         && !ents0[firstRow].isGroup && ents0[firstRow].autoAsmScript.isEmpty()) {
-        menu.addAction(tr("Find what accesses this address"), [this, selected]() {
+        menu.addAction(icon(IconId::Scan), tr("Find what accesses this address"), [this, selected]() {
             if (!selected.isEmpty())
                 startCodeFinder(selected.first().row(), false);
         });
-        menu.addAction(tr("Find what writes to this address"), [this, selected]() {
+        menu.addAction(icon(IconId::Edit), tr("Find what writes to this address"), [this, selected]() {
             if (!selected.isEmpty())
                 startCodeFinder(selected.first().row(), true);
         });
@@ -1755,7 +1764,7 @@ void MainWindow::addRecordToolActions(QMenu& menu, const QList<QPersistentModelI
     // CE "Pointer scan for this address".
     if (firstRow >= 0 && firstRow < (int)ents0.size()
         && !ents0[firstRow].isGroup && ents0[firstRow].autoAsmScript.isEmpty()) {
-        menu.addAction(tr("Pointer scan for this address"), [this, selected]() {
+        menu.addAction(icon(IconId::PointerScan), tr("Pointer scan for this address"), [this, selected]() {
             if (!process_ || selected.isEmpty()) return;
             const int row = selected.first().row();
             const auto& entries = addressListModel_->entries();
@@ -1813,7 +1822,7 @@ void MainWindow::addRecordToolActions(QMenu& menu, const QList<QPersistentModelI
         menu.addSeparator();
         // Cheat Engine's Set/Change hotkey window: every hotkey of the
         // record, each with its action, value and description.
-        menu.addAction(tr("Set/Change hotkeys..."), [this, selected]() {
+        menu.addAction(icon(IconId::Keyboard), tr("Set/Change hotkeys..."), [this, selected]() {
             int row = selected.first().row();
             const auto& entries = addressListModel_->entries();
             if (row < 0 || row >= (int)entries.size()) return;
@@ -1865,7 +1874,9 @@ void MainWindow::deleteSelectedEntries(bool confirm) {
     // Delete can be pressed again.
     const int left = addressListModel_->rowCount();
     if (left > 0 && firstRow != INT_MAX) {
-        const QModelIndex next = addressListModel_->index(std::min(firstRow, left - 1), 1);
+        int row = std::min(firstRow, left - 1);
+        while (row > 0 && addressListView_->isRowHidden(row)) --row;   // not one inside a collapsed group
+        const QModelIndex next = addressListModel_->index(row, 1);
         addressListView_->selectionModel()->setCurrentIndex(next, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
     }
 }
@@ -2024,6 +2035,14 @@ bool MainWindow::maybeSaveTable() {
 }
 
 void MainWindow::closeEvent(QCloseEvent* ev) {
+    if (scanInProgress_) {
+        // The scan runs under this event loop with input blocked, so a prompt
+        // here could not be answered: end the scan, then close.
+        if (scanner_) scanner_->cancel();
+        ev->ignore();
+        QTimer::singleShot(100, this, &QWidget::close);
+        return;
+    }
     if (!maybeSaveTable()) { ev->ignore(); return; }
     if (!releaseTargetUsers()) { ev->ignore(); return; }
     // Remember where the user put the window and how they sized the panels, so
@@ -2088,7 +2107,11 @@ bool MainWindow::releaseTargetUsersOnce(bool force) {
     while (!targetWindows_.empty()) {
         const auto window = targetWindows_.back();
         targetWindows_.pop_back();
-        if (window) delete window.data();
+        if (!window) continue;
+        // A script being written outlives the game: it waits for the next target.
+        if (auto* editor = qobject_cast<ScriptEditor*>(window.data()); editor && !force && editor->detachProcess())
+            unboundEditors_.push_back(editor);
+        else delete window.data();
     }
     // Finder-window destruction callbacks and refresh timers borrow these.
     codeFinders_.clear();
@@ -2223,7 +2246,10 @@ void MainWindow::editScriptEntry(int row) {
     QString desc = entries[row].description;
     QString script = entries[row].autoAsmScript;
     // One editor per record: opening it again brings that editor forward.
-    if (auto open = scriptEditors_.value(id)) {
+    // IDs start over with every loaded table: an editor from before belongs to
+    // another table's record, and must neither open for this one nor save to it.
+    const auto table = addressListModel_->replaceGeneration();
+    if (auto open = scriptEditors_.value(id); open && open->property("ceTable").toULongLong() == table) {
         if (open->isMinimized()) open->showNormal();
         open->raise();
         open->activateWindow();
@@ -2238,8 +2264,9 @@ void MainWindow::editScriptEntry(int row) {
     editor->setScript(script.toStdString());
     // Save back to THIS entry (found by stable id, so it survives reordering)
     // instead of appending a duplicate row.
-    editor->setSaveToEntry([this, id](const QString& s) {
-        return addressListModel_->updateScriptEntryById(id, QString(), s);
+    editor->setProperty("ceTable", static_cast<qulonglong>(table));
+    editor->setSaveToEntry([this, id, table](const QString& s) {
+        return addressListModel_->replaceGeneration() == table && addressListModel_->updateScriptEntryById(id, QString(), s);
     });
     editor->setBeforeExecute([this]() { stopCodeFindersForInjection(); });
     scriptEditors_.insert(id, editor);
@@ -2587,6 +2614,7 @@ void MainWindow::showDebugger() {
     if (!process_) { QMessageBox::warning(this, tr("No process"), tr("Open a process first.")); return; }
     // Reuse the existing window: it holds the ptrace attachment, so a second one
     // would fail to attach. Just raise it if it is already open.
+    if (debuggerWindow_ && !debuggerWindow_->attached()) delete debuggerWindow_;   // detached: attach again
     if (debuggerWindow_) {
         debuggerWindow_->show();
         debuggerWindow_->raise();
@@ -2872,7 +2900,7 @@ MemoryBrowser* MainWindow::openMemoryView(uintptr_t addr, bool newWindow) {
     browser->addUserSymbols(luaResolver_.userSymbols());
     browser->setUserSymbolCallback([this](uintptr_t addr, const std::string& name) {
         if (name.empty()) luaResolver_.removeUserSymbol(addr);
-        else              luaResolver_.addUserSymbol(addr, name);
+        else { luaResolver_.removeUserSymbol(addr); luaResolver_.addUserSymbol(addr, name); }
         // Re-point any record addressed by that label at the new resolution immediately.
         if (process_) addressListModel_->updateValues(process_.get());
         // Fan the label out to every other open Memory Viewer so they display it too.
@@ -2917,7 +2945,7 @@ void MainWindow::populateBrowserMenus(MemoryBrowser* b) {
     auto needProc = [this]() { return process_ != nullptr; };
 
     // ── View: navigable info windows ──
-    view->addAction(tr("Memory Regions"), this, [this, openAt]() {
+    view->addAction(icon(IconId::MemoryView), tr("Memory Regions"), this, [this, openAt]() {
         if (!process_) return;
         auto* w = new MemoryRegionsWindow(process_.get(), this);
         trackTargetWindow(w);
@@ -2962,7 +2990,7 @@ void MainWindow::populateBrowserMenus(MemoryBrowser* b) {
         connect(w, &StackViewWindow::navigateTo, this, [this](uintptr_t a) { openMemoryView(a); });
         w->setAttribute(Qt::WA_DeleteOnClose); w->show();
     });
-    view->addAction(tr("Graphical memory view"), this, [this]() {
+    view->addAction(icon(IconId::Display), tr("Graphical memory view"), this, [this]() {
         if (!process_) return;
         auto* w = new ce::gui::GraphicalMemoryView(process_.get(), this);
         trackTargetWindow(w);
@@ -2981,9 +3009,9 @@ void MainWindow::populateBrowserMenus(MemoryBrowser* b) {
         });
         // The debugger window holds the breakpoints that are actually armed
         // (set there, or from the Memory Viewer); its list is the real one.
-        dbg->addAction(tr("Breakpoint list"), this, [this]() { showDebugger(); });
-        dbg->addAction(tr("Full debugger"), this, [this]() { showDebugger(); });
-        dbg->addAction(tr("Break and trace"), this, [this]() {
+        dbg->addAction(icon(IconId::Breakpoint), tr("Breakpoint list"), this, [this]() { showDebugger(); });
+        dbg->addAction(icon(IconId::Debugger), tr("Full debugger"), this, [this]() { showDebugger(); });
+        dbg->addAction(icon(IconId::RunToCursor), tr("Break and trace"), this, [this]() {
             if (!process_) return;
             releaseTraceHolders();   // the trace attaches when it starts
             auto* tw = new TracerWindow(process_.get(),
@@ -3013,7 +3041,7 @@ void MainWindow::populateBrowserMenus(MemoryBrowser* b) {
 }
 
 void MainWindow::addAnalysisToolsMenu(QMenu* tools) {
-    tools->addAction(tr("Auto Assemble..."), this, [this]() {
+    tools->addAction(icon(IconId::Code), tr("Auto Assemble..."), this, [this]() {
         auto* editor = new ScriptEditor(process_.get(), &autoAsm_, this);
         trackTargetWindow(editor);
         editor->setAttribute(Qt::WA_DeleteOnClose);
@@ -3021,7 +3049,7 @@ void MainWindow::addAnalysisToolsMenu(QMenu* tools) {
         editor->setBeforeExecute([this]() { stopCodeFindersForInjection(); });
         editor->show();
     });
-    tools->addAction(tr("Pointer scan..."), this, [this]() {
+    tools->addAction(icon(IconId::PointerScan), tr("Pointer scan..."), this, [this]() {
         if (!process_) return;
         auto* dlg = new PointerScanDialog(process_.get(), this);
         trackTargetWindow(dlg);
@@ -3032,7 +3060,7 @@ void MainWindow::addAnalysisToolsMenu(QMenu* tools) {
                 });
         dlg->setAttribute(Qt::WA_DeleteOnClose); dlg->show();
     });
-    tools->addAction(tr("Emulator guest scan..."), this, [this]() {
+    tools->addAction(icon(IconId::Scan), tr("Emulator guest scan..."), this, [this]() {
         if (!process_) { QMessageBox::warning(this, tr("No process"), tr("Open a process first.")); return; }
         auto* dlg = new GuestScanDialog(process_.get(), this);
         trackTargetWindow(dlg);
@@ -3043,7 +3071,7 @@ void MainWindow::addAnalysisToolsMenu(QMenu* tools) {
                 });
         dlg->setAttribute(Qt::WA_DeleteOnClose); dlg->show();
     });
-    tools->addAction(tr("Dissect data/structures..."), this, [this]() {
+    tools->addAction(icon(IconId::Structure), tr("Dissect data/structures..."), this, [this]() {
         if (!process_) return;
         auto* sd = new StructureDissector(process_.get(), 0, this);
         sd->setAttribute(Qt::WA_DeleteOnClose);
@@ -3051,15 +3079,15 @@ void MainWindow::addAnalysisToolsMenu(QMenu* tools) {
         trackStructDissector(sd);
         sd->show();
     });
-    tools->addAction(tr("Find static addresses..."), this, [this]() {
+    tools->addAction(icon(IconId::Scan), tr("Find static addresses..."), this, [this]() {
         if (!process_) { QMessageBox::warning(this, tr("No process"), tr("Open a process first.")); return; }
         auto* w = new FindStaticsWindow(process_.get(), this);
         trackTargetWindow(w);
         connect(w, &FindStaticsWindow::navigateTo, this, [this](uintptr_t a) { openMemoryView(a); });
         w->setAttribute(Qt::WA_DeleteOnClose); w->show();
     });
-    tools->addAction(tr("Mono dissector..."), this, &MainWindow::openMonoDissector);
-    tools->addAction(tr("Lua Engine..."), this, [this]() {
+    tools->addAction(icon(IconId::Structure), tr("Mono dissector..."), this, &MainWindow::openMonoDissector);
+    tools->addAction(icon(IconId::Lua), tr("Lua Engine..."), this, [this]() {
         luaEngine_.setProcess(process_.get());
         luaEngine_.setAddressList(addressListModel_);   // so getMemoryRecord etc. work
         if (process_) { luaResolver_.loadProcess(*process_); luaEngine_.setResolver(&luaResolver_); }
@@ -3076,7 +3104,7 @@ void MainWindow::addAnalysisToolsMenu(QMenu* tools) {
         trackTargetWindow(w);
         w->show();
     });
-    tools->addAction(tr("Code Filter..."), this, [this]() {
+    tools->addAction(icon(IconId::NextScan), tr("Code Filter..."), this, [this]() {
         if (!process_) { QMessageBox::warning(this, tr("No process"), tr("Open a process first.")); return; }
         auto* w = new CodeFilterWindow(process_.get(), this);
         trackTargetWindow(w);
@@ -3088,12 +3116,12 @@ void MainWindow::addAnalysisToolsMenu(QMenu* tools) {
         });
         w->show();
     });
-    tools->addAction(tr("PE Info..."), this, [this]() {
+    tools->addAction(icon(IconId::Info), tr("PE Info..."), this, [this]() {
         auto* w = new PEInfoWindow(process_.get(), this);
         if (process_) trackTargetWindow(w);
         w->show();
     });
-    tools->addAction(tr("ELF Inspector..."), this, [this]() {
+    tools->addAction(icon(IconId::Info), tr("ELF Inspector..."), this, [this]() {
         QString initial;
         // Only a local target's module path names a file readelf can open here
         // (modules() already maps a sandboxed target's paths through /proc).

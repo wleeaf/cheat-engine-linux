@@ -60,7 +60,7 @@ ChangeAddressDialog::ChangeAddressDialog(const QString& address, ce::ValueType t
     form->addRow(label(tr("Address:")), addrEdit_);
 
     typeCombo_ = new QComboBox;                   // CE cbvarType
-    int sel = 2;                                  // default 4 Bytes
+    int sel = -1;
     for (int i = 0; i < (int)(sizeof(kTypes) / sizeof(kTypes[0])); ++i) {
         typeCombo_->addItem(tr(kTypes[i].label));
         if (kTypes[i].type == type) sel = i;
@@ -71,6 +71,11 @@ ChangeAddressDialog::ChangeAddressDialog(const QString& address, ce::ValueType t
     if (startUnicode)
         for (int i = 0; i < (int)(sizeof(kTypes) / sizeof(kTypes[0])); ++i)
             if (kTypes[i].type == ce::ValueType::String) { sel = i; break; }
+    if (sel < 0) {   // a Binary or Custom record keeps its type unless another is picked
+        ownType_ = type;
+        sel = typeCombo_->count();
+        typeCombo_->addItem(ce::valueTypeName(type));
+    }
     typeCombo_->setCurrentIndex(sel);
     form->addRow(label(tr("Type:")), typeCombo_);
 
@@ -351,7 +356,7 @@ void ChangeAddressDialog::setPointerMode(bool on) {
 ce::ValueType ChangeAddressDialog::valueType() const {
     int i = typeCombo_->currentIndex();
     ce::ValueType t = (i >= 0 && i < (int)(sizeof(kTypes) / sizeof(kTypes[0])))
-                          ? kTypes[i].type : ce::ValueType::Int32;
+                          ? kTypes[i].type : ownType_;
     // Unicode is a modifier on the String type (CE cbunicode), not its own entry.
     if (t == ce::ValueType::String && unicodeCheck_->isChecked())
         return ce::ValueType::UnicodeString;
@@ -370,7 +375,7 @@ int ChangeAddressDialog::length() const {
 void ChangeAddressDialog::syncFlagState() {
     int i = typeCombo_->currentIndex();
     ce::ValueType base = (i >= 0 && i < (int)(sizeof(kTypes) / sizeof(kTypes[0])))
-                             ? kTypes[i].type : ce::ValueType::Int32;
+                             ? kTypes[i].type : ownType_;
     bool isString = (base == ce::ValueType::String);
     lengthEdit_->setEnabled(isString || base == ce::ValueType::ByteArray);
     lengthEdit_->setVisible(isString || base == ce::ValueType::ByteArray);

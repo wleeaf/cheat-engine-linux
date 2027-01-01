@@ -1,6 +1,7 @@
 #pragma once
 
 #include "platform/process_api.hpp"
+#include "symbols/elf_symbols.hpp"
 #include <QComboBox>
 #include <QLabel>
 #include <QMainWindow>
@@ -23,6 +24,8 @@ private:
     void refreshStack();
 
     ce::ProcessHandle* proc_;
+    ce::SymbolResolver symbols_;
+    size_t symbolModules_ = 0;
     QComboBox* threadCombo_;
     QLabel* statusLabel_;
     QTabWidget* tabs_;

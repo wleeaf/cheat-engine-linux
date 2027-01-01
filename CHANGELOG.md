@@ -13,7 +13,7 @@ reimplementation of Cheat Engine).
 
 ---
 
-## Unreleased
+## v1.3.2: new icons, fewer freezes, complete scans (2027-01-01)
 
 - A `PKGBUILD` for Arch Linux and its derivatives in `packaging/arch`,
   contributed by cytodev
@@ -30,8 +30,8 @@ reimplementation of Cheat Engine).
   menus, settings, debugger and message boxes. Check boxes in the tables no
   longer show a second, ghost box, cells line up with their column titles, and
   the toolbars, margins and the About window were tidied up.
-- The program carries its own icon again: the artwork was never built in, so
-  windows had no icon unless the desktop supplied one, and About had no logo.
+- The program carries its own icon: the artwork was never built in, so windows
+  had no icon unless the desktop supplied one, and About had no logo.
 - Scanning: a Byte or 2 Bytes scan no longer skips three addresses in four
   (Fast Scan's alignment now follows the value type), an unreadable page no
   longer hides the memory after it, and Greater, Less and Between compare
@@ -43,9 +43,9 @@ reimplementation of Cheat Engine).
 - ceserver: stepping quickly no longer fails now and then with an input/output
   error. A command right after a step was refused while the step was ending.
 - Scripts are not lost any more: an open script editor stays when the game
-  exits, loading a file or a template can be undone, and closing it, or
-  the main window, asks about a script that is in no table. Ctrl+S in an editor from an earlier table no
-  longer overwrites a record of the current one.
+  exits, loading a file or a template can be undone, and closing it, or the
+  main window, asks about a script that is in no table. Ctrl+S in an editor
+  from an earlier table no longer overwrites a record of the current one.
 - Table: clicking away from a value you did not change no longer writes the old
   value back to the game; Change address keeps the types it does not list and
   lengths it does not know; dropping a record among a group's children joins

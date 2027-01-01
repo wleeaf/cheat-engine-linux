@@ -21,7 +21,7 @@
 %global keystone_sha256 23aac537d6a596b1b9a597219fd30ee0c3a0955336b3d20df408aed432b9bcf8
 
 Name:           cheat-engine-linux
-Version:        1.3.1
+Version:        1.3.2
 Release:        1%{?dist}
 Summary:        Linux-native Cheat Engine: memory scanner, debugger and injector
 
@@ -183,6 +183,9 @@ fi
 %{_libdir}/pkgconfig/cecore.pc
 
 %changelog
+* Fri Jan 01 2027 wleeaf <wleeaf@users.noreply.github.com> - 1.3.2-1
+- Update to 1.3.2.
+
 * Mon Nov 30 2026 wleeaf <wleeaf@users.noreply.github.com> - 1.3.1-1
 - Update to 1.3.1.
 

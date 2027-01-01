@@ -41,6 +41,14 @@
   <url type="bugtracker">https://github.com/wleeaf/cheat-engine-linux/issues</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.3.2" date="2027-01-01">
+      <description>
+        <p>New icons and tidier windows. Find what writes and Break and trace
+        no longer freeze together with a game whose main thread has ended, Byte
+        and 2 Bytes scans no longer skip addresses, unsaved scripts are not
+        lost, and Lua hotkeys work.</p>
+      </description>
+    </release>
     <release version="1.3.1" date="2026-11-30">
       <description>
         <p>The AppImage uses the system's OpenSSL, so secure connections work

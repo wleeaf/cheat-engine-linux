@@ -553,6 +553,13 @@ static bool linuxKeyDown(int keycode) {
     return down;
 }
 
+bool virtualKeysDown(const std::vector<int>& keys) {
+    return std::all_of(keys.begin(), keys.end(), [](int vk) {
+        const int key = linuxKeyForVk(vk);
+        return key >= 0 && linuxKeyDown(key);
+    });
+}
+
 int l_isKeyPressed(lua_State* L) {
     // All supplied keys must be down (CE allows a small combo).
     int n = lua_gettop(L);

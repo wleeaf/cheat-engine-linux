@@ -5,6 +5,7 @@
 #include "platform/linux/syscall_service.hpp"
 #include "platform/linux/memory_image.hpp"
 #include "symbols/elf_symbols.hpp"
+#include <strings.h>
 #include <set>
 #include <sstream>
 #include <fstream>
@@ -157,11 +158,18 @@ static size_t findAobInRange(ProcessHandle& proc, uintptr_t start, uintptr_t sto
         // overlapping the next by the pattern length less one byte.
         constexpr size_t kChunk = size_t(16) << 20;
         std::vector<uint8_t> buffer;
+        int unreadable = 0;
         for (uintptr_t chunkStart = regionStart; chunkStart < regionEnd;) {
             const size_t want = std::min<uintptr_t>(kChunk + pattern.size() - 1, regionEnd - chunkStart);
             buffer.resize(want);
             auto readResult = proc.read(chunkStart, buffer.data(), buffer.size());
-            if (!readResult || *readResult < pattern.size()) break;
+            if (!readResult || *readResult < pattern.size()) {
+                // An unreadable page (a guard page inside a mapping): go on after it.
+                if (++unreadable == 16) break;
+                chunkStart = (chunkStart / 4096 + 1) * 4096;
+                continue;
+            }
+            unreadable = 0;
             const size_t bytesRead = *readResult;
             const size_t limit = bytesRead - pattern.size() + 1;
             for (size_t offset = 0; offset < limit; ++offset) {
@@ -179,8 +187,8 @@ static size_t findAobInRange(ProcessHandle& proc, uintptr_t start, uintptr_t sto
                     ++matches;
                 }
             }
-            if (bytesRead < want) break;   // the rest of the region is unreadable
-            chunkStart += limit;
+            if (bytesRead < want) chunkStart = ((chunkStart + bytesRead) / 4096 + 1) * 4096;   // past the page that faulted
+            else chunkStart += limit;
         }
     }
 
@@ -386,7 +394,14 @@ static bool parseStructDataSize(const std::string& line, size_t& size, std::stri
 }
 
 static bool isSimpleLabelDefinition(const std::string& line) {
-    return !line.empty() && line.back() == ':' && line.find_first_of(" \t") == std::string::npos;
+    if (line.empty() || line.back() != ':') return false;
+    char quote = 0;   // "My Game.exe"+1234: is one address
+    for (char c : line) {
+        if (quote) { if (c == quote) quote = 0; }
+        else if (c == '"' || c == '\'') quote = c;
+        else if (c == ' ' || c == '\t') return false;
+    }
+    return true;
 }
 
 // How a script uses an undeclared "name:" definition (see autoDeclareNamedLabels).
@@ -1303,8 +1318,7 @@ uintptr_t AutoAssembler::resolveAddress(const std::string& expr,
         for (const auto& d : defines) if (d.name == name) return resolve(d.value, depth + 1);
         auto it = globalSymbols_.find(stripOptionalQuotes(name));
         if (it != globalSymbols_.end()) return it->second;
-        for (auto module = targetModules_.rbegin(); module != targetModules_.rend(); ++module)
-            if (!module->name.empty() && module->name == stripOptionalQuotes(name)) return module->base;
+        if (const auto* module = findTargetModule(stripOptionalQuotes(name))) return module->base;
         if (auto site = hookSites_.find(stripOptionalQuotes(name)); site != hookSites_.end()) return site->second;
         if (auto symbol = processSymbol(stripOptionalQuotes(name))) return symbol;
         // Quoted module names can contain '+' and '-'; split arithmetic only
@@ -1843,9 +1857,19 @@ AutoAssembler::HookSiteSymbol AutoAssembler::hookSiteSymbol(const std::string& n
 uintptr_t AutoAssembler::resolveSymbol(const std::string& name) const {
     auto it = globalSymbols_.find(name);
     if (it != globalSymbols_.end()) return it->second;
-    for (auto module = targetModules_.rbegin(); module != targetModules_.rend(); ++module)
-        if (!module->name.empty() && module->name == name) return module->base;
+    if (const auto* module = findTargetModule(name)) return module->base;
     return 0;
+}
+
+// An exact match first, then one that differs only in case: a table made on
+// Windows says "KERNEL32.DLL" where Wine maps kernel32.dll.
+const ModuleInfo* AutoAssembler::findTargetModule(const std::string& name) const {
+    if (name.empty()) return nullptr;
+    for (auto module = targetModules_.rbegin(); module != targetModules_.rend(); ++module)
+        if (module->name == name) return &*module;
+    for (auto module = targetModules_.rbegin(); module != targetModules_.rend(); ++module)
+        if (module->name.size() == name.size() && strcasecmp(module->name.c_str(), name.c_str()) == 0) return &*module;
+    return nullptr;
 }
 
 void AutoAssembler::registerCommand(const std::string& name, CustomCommandHandler handler) {
@@ -1896,8 +1920,7 @@ bool AutoAssembler::preprocessScript(std::string& code,
     std::vector<std::string> undecided;
     autoDeclareNamedLabels(code, [&](const std::string& name, const NamedLabelUse& use) {
         if (globalSymbols_.contains(name) || knownNames.contains(name)) return true;
-        for (const auto& module : targetModules_)
-            if (module.name == name) return true;
+        if (findTargetModule(name)) return true;
         // Cheat Engine tries every "name:" as a symbol before making it a
         // label. Here a name the code jumps to ("jmp exit ... exit:") stays a
         // local label, and so does a name that only the C runtime or the

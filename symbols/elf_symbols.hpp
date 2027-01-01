@@ -43,7 +43,8 @@ public:
     /// User-defined labels. These take priority over module symbols in
     /// resolve() (like Cheat Engine's user-defined symbols).
     void addUserSymbol(uintptr_t address, const std::string& name);
-    void removeUserSymbol(uintptr_t address);
+    void removeUserSymbol(uintptr_t address);          // with every name it has
+    void removeUserSymbol(const std::string& name);    // one address can have several
     /// All user-defined labels (address -> name), for persistence/enumeration.
     const std::map<uintptr_t, std::string>& userSymbols() const { return userSymbols_; }
 

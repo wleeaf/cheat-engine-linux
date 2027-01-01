@@ -806,8 +806,8 @@ void SymbolResolver::parseElf32Symbols(const std::string& path, const std::strin
 }
 
 void SymbolResolver::addUserSymbol(uintptr_t address, const std::string& name) {
-    removeUserSymbol(address);
-    if (name.empty()) return;
+    if (name.empty()) { removeUserSymbol(address); return; }
+    removeUserSymbol(name);   // it may have named another address
     userSymbols_[address] = name;
     userNameIndex_[name] = address;
 }
@@ -815,15 +815,22 @@ void SymbolResolver::addUserSymbol(uintptr_t address, const std::string& name) {
 void SymbolResolver::removeUserSymbol(uintptr_t address) {
     auto it = userSymbols_.find(address);
     if (it != userSymbols_.end()) {
-        std::string name = it->second;
         userSymbols_.erase(it);
-        auto index = userNameIndex_.find(name);
-        if (index != userNameIndex_.end() && index->second == address) {
-            userNameIndex_.erase(index);
-            for (const auto& [otherAddress, otherName] : userSymbols_)
-                if (otherName == name) userNameIndex_[name] = otherAddress;
-        }
+        std::erase_if(userNameIndex_, [&](const auto& entry) { return entry.second == address; });
     }
+}
+
+void SymbolResolver::removeUserSymbol(const std::string& name) {
+    auto index = userNameIndex_.find(name);
+    if (index == userNameIndex_.end()) return;
+    const uintptr_t address = index->second;
+    userNameIndex_.erase(index);
+    auto shown = userSymbols_.find(address);
+    if (shown == userSymbols_.end() || shown->second != name) return;
+    // Another name registered at the same address shows from now on.
+    auto other = std::find_if(userNameIndex_.begin(), userNameIndex_.end(), [&](const auto& entry) { return entry.second == address; });
+    if (other != userNameIndex_.end()) shown->second = other->first;
+    else userSymbols_.erase(shown);
 }
 
 std::string SymbolResolver::resolve(uintptr_t address) const {

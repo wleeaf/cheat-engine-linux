@@ -1,6 +1,7 @@
 /// Memory snapshot — capture, diff, restore, serialise.
 
 #include "scanner/snapshot.hpp"
+#include "scanner/readable_runs.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -23,6 +24,30 @@ bool overlap(uint64_t aBase, uint64_t aLen, uint64_t bBase, uint64_t bLen,
     hi = std::min(aEnd, bEnd);
     return lo < hi;
 }
+
+// Reads `region` (its bytes sized to what is wanted) and adds it, as several
+// regions when unreadable pages split it.
+void addRuns(ProcessHandle& proc, SnapshotRegion region, std::vector<SnapshotRegion>& regions, uint64_t& budget) {
+    const size_t wanted = region.bytes.size();
+    std::vector<std::pair<size_t, size_t>> runs;
+    readReadableRuns(proc, (uintptr_t)region.base, region.bytes.data(), wanted,
+                     [&](size_t offset, size_t length) { runs.emplace_back(offset, length); });
+    if (runs.size() == 1 && runs[0].first == 0) {
+        region.bytes.resize(runs[0].second);
+        budget -= runs[0].second;
+        regions.push_back(std::move(region));
+        return;
+    }
+    for (const auto& [offset, length] : runs) {
+        SnapshotRegion part;
+        part.base = region.base + offset;
+        part.size = length;
+        part.protection = region.protection;
+        part.bytes.assign(region.bytes.begin() + (ptrdiff_t)offset, region.bytes.begin() + (ptrdiff_t)(offset + length));
+        budget -= length;
+        regions.push_back(std::move(part));
+    }
+}
 } // namespace
 
 Snapshot Snapshot::capture(ProcessHandle& proc, uint64_t maxBytes) {
@@ -41,11 +66,7 @@ Snapshot Snapshot::capture(ProcessHandle& proc, uint64_t maxBytes) {
         uint64_t take = std::min<uint64_t>(r.size, budget);
         if (take < r.size) snap.truncated_ = true;
         saved.bytes.resize((size_t)take);
-        auto got = proc.read(r.base, saved.bytes.data(), (size_t)take);
-        if (!got || *got == 0) continue;
-        saved.bytes.resize(*got);
-        budget -= (uint64_t)*got;
-        snap.regions_.push_back(std::move(saved));
+        addRuns(proc, std::move(saved), snap.regions_, budget);
     }
     return snap;
 }
@@ -63,10 +84,8 @@ Snapshot Snapshot::recapture(ProcessHandle& proc) const {
             part.size = hi - lo;
             part.protection = (uint32_t)r.protection;
             part.bytes.resize((size_t)(hi - lo));
-            auto got = proc.read((uintptr_t)lo, part.bytes.data(), part.bytes.size());
-            if (!got || *got == 0) continue;
-            part.bytes.resize(*got);
-            now.regions_.push_back(std::move(part));
+            uint64_t unlimited = UINT64_MAX;
+            addRuns(proc, std::move(part), now.regions_, unlimited);
         }
     }
     return now;

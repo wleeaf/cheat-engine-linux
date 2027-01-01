@@ -937,7 +937,7 @@ static int cmd_scan(pid_t pid, int argc, char** argv) {
             if (!config.parseAOB(valueStr)) {fprintf(stderr,"Invalid scan byte pattern\n");return 1;}
             config.alignment = 1;
         } else if (config.valueType == ValueType::Binary) {
-            config.parseBinary(valueStr);
+            if (!config.parseBinary(valueStr)) {fprintf(stderr,"Invalid scan binary pattern\n");return 1;}
             config.alignment = 1;
         } else if (config.valueType == ValueType::Pointer) {
             bool valid=false;config.intValue=parseIntegerScalar(valueStr,false,valid);

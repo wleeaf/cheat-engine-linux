@@ -256,7 +256,7 @@ static ScanConfig luaScanConfig(lua_State* L, int scanTypeIndex, int valueTypeIn
             cfg.alignment = 1;
             break;
         case ValueType::Binary:
-            cfg.parseBinary(value);
+            if (!cfg.parseBinary(value)) throw std::invalid_argument("Invalid scan binary pattern");
             cfg.alignment = 1;
             break;
         case ValueType::Float:

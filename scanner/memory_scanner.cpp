@@ -2,6 +2,7 @@
 #include <bit>
 #include <array>
 #include "scanner/memory_scanner.hpp"
+#include "scanner/readable_runs.hpp"
 
 #include <thread>
 #include <exception>
@@ -338,7 +339,8 @@ template<typename T>
 bool compareFloating(const ScanConfig& config, T current, T, T) {
     if (config.compareType == ScanCompare::Exact)
         return compareFloatingExact(config, current, config.floatValue);
-    return getCompare<double>(config.compareType)(static_cast<double>(current), config.floatValue, config.floatValue2);
+    // In the scanned type, as Cheat Engine does: 0.1f is not greater than "0.1".
+    return getCompare<T>(config.compareType)(current, static_cast<T>(config.floatValue), static_cast<T>(config.floatValue2));
 }
 
 bool supportsPercentageCompare(ScanCompare cmp) {
@@ -975,7 +977,8 @@ template<typename T>
 bool compareAllFloatingLiteral(const ScanConfig& config, T current) {
     if (config.compareType == ScanCompare::Exact)
         return compareFloatingExact(config, current, config.floatValue);
-    return getCompare<double>(config.compareType)(static_cast<double>(current), config.floatValue, config.floatValue2);
+    // In the scanned type, as Cheat Engine does: 0.1f is not greater than "0.1".
+    return getCompare<T>(config.compareType)(current, static_cast<T>(config.floatValue), static_cast<T>(config.floatValue2));
 }
 // The same bits read with the opposite signedness, widened (a byte 0xFF is
 // 255 one way and -1 the other).
@@ -1088,7 +1091,7 @@ size_t groupedTermValueSize(const ScanConfig::GroupedTerm& term,uint8_t pointerW
         case ValueType::String:
             return std::max<size_t>(1, term.stringValue.size());
         case ValueType::UnicodeString:
-            return std::max<size_t>(2, utf16Bytes(term.stringValue,ByteOrder::Little).size());
+            return std::max<size_t>(2, term.byteArray.size());
         case ValueType::ByteArray:
         case ValueType::Binary:
             return std::max<size_t>(1, term.byteArray.size());
@@ -1589,7 +1592,8 @@ bool ScanConfig::parseAOB(const std::string& pattern) {
     return valid && !byteArray.empty();
 }
 
-void ScanConfig::parseBinary(const std::string& pattern) {
+bool ScanConfig::parseBinary(const std::string& pattern) {
+    bool valid = true;
     // Parse binary string like "0110??01" into bytes + mask
     // Every 8 bits = 1 byte. ? = wildcard bit.
     byteArray.clear();
@@ -1615,7 +1619,7 @@ void ScanConfig::parseBinary(const std::string& pattern) {
                 currentMask = 0;
                 bitCount = 0;
             }
-        }
+        } else valid = false;   // a typo must not scan for something else
     }
     // Handle partial last byte
     if (bitCount > 0) {
@@ -1628,6 +1632,7 @@ void ScanConfig::parseBinary(const std::string& pattern) {
     byteArrayMask.resize(byteMask.size());
     for (size_t i = 0; i < byteMask.size(); ++i)
         byteArrayMask[i] = byteMask[i];
+    return valid && !byteArray.empty();
 }
 
 size_t ScanConfig::stringValueSize() const {
@@ -1679,18 +1684,20 @@ bool ScanConfig::parseGrouped(const std::string& expression, std::string* error)
 
         GroupedTerm term;
         term.offset = offset;
+        // Signed or unsigned, but no more than the type holds: 300 is no byte.
+        const auto fits = [](int64_t value, int bits) { return value >= -(int64_t{1} << (bits - 1)) && value < (int64_t{1} << bits); };
 
         if (typeToken == "byte" || typeToken == "i8" || typeToken == "int8" || typeToken == "1") {
             term.valueType = ValueType::Byte;
-            if (!parseInt64Token(valueToken, term.intValue))
+            if (!parseInt64Token(valueToken, term.intValue) || !fits(term.intValue, 8))
                 return fail("invalid byte value in grouped term " + std::to_string(termIndex));
         } else if (typeToken == "i16" || typeToken == "int16" || typeToken == "short" || typeToken == "word" || typeToken == "2") {
             term.valueType = ValueType::Int16;
-            if (!parseInt64Token(valueToken, term.intValue))
+            if (!parseInt64Token(valueToken, term.intValue) || !fits(term.intValue, 16))
                 return fail("invalid i16 value in grouped term " + std::to_string(termIndex));
         } else if (typeToken == "i32" || typeToken == "int32" || typeToken == "dword" || typeToken == "int" || typeToken == "4") {
             term.valueType = ValueType::Int32;
-            if (!parseInt64Token(valueToken, term.intValue))
+            if (!parseInt64Token(valueToken, term.intValue) || !fits(term.intValue, 32))
                 return fail("invalid i32 value in grouped term " + std::to_string(termIndex));
         } else if (typeToken == "i64" || typeToken == "int64" || typeToken == "long" || typeToken == "qword" || typeToken == "8") {
             term.valueType = ValueType::Int64;
@@ -1721,7 +1728,8 @@ bool ScanConfig::parseGrouped(const std::string& expression, std::string* error)
         } else if (typeToken == "aob" || typeToken == "bytearray") {
             term.valueType = ValueType::ByteArray;
             ScanConfig temp;
-            temp.parseAOB(valueToken);
+            if (!temp.parseAOB(valueToken))
+                return fail("invalid AOB pattern in grouped term " + std::to_string(termIndex));
             term.byteArray = std::move(temp.byteArray);
             term.byteArrayMask = std::move(temp.byteArrayMask);
             if (term.byteArray.empty())
@@ -1729,7 +1737,8 @@ bool ScanConfig::parseGrouped(const std::string& expression, std::string* error)
         } else if (typeToken == "binary" || typeToken == "bin") {
             term.valueType = ValueType::Binary;
             ScanConfig temp;
-            temp.parseBinary(valueToken);
+            if (!temp.parseBinary(valueToken))
+                return fail("invalid binary pattern in grouped term " + std::to_string(termIndex));
             term.byteArray = std::move(temp.byteArray);
             term.byteMask = std::move(temp.byteMask);
             term.byteArrayMask = std::move(temp.byteArrayMask);
@@ -3264,15 +3273,14 @@ ScanResult MemoryScanner::firstScan(ProcessHandle& proc, const ScanConfig& reque
              !failed.load(std::memory_order_relaxed); ++ci) {
             const Chunk& c = chunks[ci];
             buf.resize(c.readLen);
-            auto readResult = proc.read(c.base, buf.data(), c.readLen);
-            size_t bytesRead = (readResult && *readResult > 0) ? *readResult : 0;
-            if (bytesRead == 0) continue;
             // Owned start positions: everything up to `owned`; the
             // trailing bytes are overlap lookahead only.
-            size_t emitLimit = std::min<size_t>(bytesRead, c.owned);
-            scanRegion(buf.data(), bytesRead, c.base, res, &customEval, emitLimit);
-            // Don't double-count the overlap lookahead in progress.
-            scannedBytes.fetch_add(std::min(bytesRead, c.owned), std::memory_order_relaxed);
+            readReadableRuns(proc, c.base, buf.data(), c.readLen, [&](size_t offset, size_t length) {
+                if (offset < c.owned)
+                    scanRegion(buf.data() + offset, length, c.base + offset, res, &customEval,
+                               std::min<size_t>(length, c.owned - offset));
+            });
+            scannedBytes.fetch_add(c.owned, std::memory_order_relaxed);
             progress_.store((float)scannedBytes.load(std::memory_order_relaxed) / totalMem, std::memory_order_relaxed);
         }
         res.finalize();

@@ -340,7 +340,11 @@ int l_autoAssemble(lua_State* L) {
         AutoAssembler aa;
         auto result = aa.disable(*p, script, *info);
         lua_pushboolean(L, result.success);
-        if (result.success) { *info = {}; lua_pushnil(L); }   // a second disable is a no-op
+        if (result.success) {
+            if (auto* r = getResolver(L))   // their memory is freed now
+                for (auto& [name, addr] : info->symbols) r->removeUserSymbol(name);
+            *info = {}; lua_pushnil(L);   // a second disable is a no-op
+        }
         else lua_pushstring(L, result.error.c_str());
         return 2;
     }

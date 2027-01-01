@@ -103,6 +103,7 @@ public:
     /// Resolve an explicit symbol or a module in the latest execute() snapshot.
     /// check() has no process and clears that module snapshot.
     uintptr_t resolveSymbol(const std::string& name) const;
+    const ModuleInfo* findTargetModule(const std::string& name) const;
 
     /// Register a parser extension command. Command names are case-insensitive.
     void registerCommand(const std::string& name, CustomCommandHandler handler);

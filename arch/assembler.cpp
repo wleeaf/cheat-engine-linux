@@ -40,8 +40,9 @@ std::string stripPtrKeyword(const std::string& in) {
 // explicit hex prefix; tables write `[rsi+1C]`, `mov [rax+C8],ecx`,
 // `mov al,FF` and `mov eax,#1000`. Keystone only accepts hex that starts with
 // a digit, and neither prefix, so rewrite those operand tokens to 0x form.
-// Mnemonics, quoted text and labels defined in the same block are left alone,
-// as are all-decimal-digit tokens (their existing Keystone meaning is kept).
+// All-digit tokens are hex too, and have to be said so: Keystone took
+// "00000064" for octal and a bare [140012345] for decimal. Mnemonics, quoted
+// text and labels defined in the same block are left alone.
 std::string normalizeCeNumbers(const std::string& in) {
     auto isIdent = [](unsigned char c) { return std::isalnum(c) || c == '_' || c == '.' || c == '@' || c == '?'; };
     auto lower = [](std::string s) { for (auto& c : s) c = std::tolower(static_cast<unsigned char>(c)); return s; };
@@ -106,7 +107,7 @@ std::string normalizeCeNumbers(const std::string& in) {
                 } catch (...) {}   // out of range: leave it for Keystone to reject
             } else if (token.size() > 1 && token[0] == '$' && allHex(token.substr(1))) {
                 token = "0x" + token.substr(1);
-            } else if (allHex(token) && std::any_of(token.begin(), token.end(), [](unsigned char d) { return std::isalpha(d); }) &&
+            } else if (token.size() > (std::isdigit(static_cast<unsigned char>(token[0])) ? 1u : 0u) && allHex(token) &&
                        std::find(labels.begin(), labels.end(), lower(token)) == labels.end()) {
                 token = "0x" + token;
             }

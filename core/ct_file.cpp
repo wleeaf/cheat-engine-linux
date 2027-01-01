@@ -858,7 +858,7 @@ bool writeTableXml(const CheatTable& table,std::ostream& f) {
     if (!author.empty())
         f << "  <Author>" << xmlEscape(author) << "</Author>\n";
     if (!comment.empty())
-        f << "  <Comment>" << xmlEscape(comment) << "</Comment>\n";
+        f << "  <Comments>" << xmlEscape(comment) << "</Comments>\n";   // Cheat Engine's name for it
 
     if (!luaScript.empty()) {
         f << "  <LuaScript>" << xmlEscape(luaScript) << "</LuaScript>\n";
@@ -1735,7 +1735,7 @@ bool CheatTable::loadFromString(const std::string& xml) {
 
     // Header fields only: nested sections have tags of the same names (each
     // disassembler comment has a <Comment>).
-    for (const char* section : {"DisassemblerComments", "Structures", "Forms", "UserdefinedSymbols", "Files"}) {
+    for (const char* section : {"DisassemblerComments", "Structures", "Forms", "UserdefinedSymbols", "Files", "CheatCodes"}) {
         const auto ranges = tagBlockRanges(headerXml, section);
         for (auto it = ranges.rbegin(); it != ranges.rend(); ++it) headerXml.erase(it->first, it->second - it->first);
     }
@@ -1744,13 +1744,15 @@ bool CheatTable::loadFromString(const std::string& xml) {
     // is parsed below.
     rawSectionsXml.clear();
     for (const auto& [section, attributesOnly] : {std::pair{"UserdefinedSymbols", false}, std::pair{"Files", false},
+                                                  std::pair{"CheatCodes", false},
                                                   std::pair{"Structures", true}})
         for (const auto& [begin, end] : tagBlockRanges(xml, section, attributesOnly))
             rawSectionsXml += "  " + xml.substr(begin, end - begin) + "\n";
     gameName = xmlUnescape(getTag(headerXml, "GameName"));
     gameVersion = xmlUnescape(getTag(headerXml, "GameVersion"));
     author = xmlUnescape(getTag(headerXml, "Author"));
-    comment = xmlUnescape(getTag(headerXml, "Comment"));
+    comment = xmlUnescape(getTag(headerXml, "Comments"));
+    if (comment.empty()) comment = xmlUnescape(getTag(headerXml, "Comment"));   // as this program wrote it up to 1.3
     luaScript = xmlUnescape(getTag(headerXml, "LuaScript"));
 
     // Preserve the raw <Forms> block (Delphi form designs) verbatim so editing

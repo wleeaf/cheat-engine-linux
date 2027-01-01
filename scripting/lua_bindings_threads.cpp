@@ -4,6 +4,7 @@
 #include "core/module_files.hpp"
 #include "arch/target_arch.hpp"
 /// Extended Lua API bindings — CE-compatible function set.
+#include <functional>
 #include <charconv>
 #include <bit>
 #include <array>
@@ -93,6 +94,7 @@ namespace ce::lua_detail {
 struct LuaHotkey {
     int callbackRef = LUA_NOREF;
     bool enabled = true;
+    bool down = false;        // its keys were held at the last look
     std::vector<int> keys;
 };
 
@@ -104,10 +106,24 @@ static LuaHotkey* checkHotkey(lua_State* L, int index) {
     return ref->data;
 }
 
+// Hotkeys work until they are destroyed, as in Cheat Engine, whether or not
+// the script keeps the object: this registry table (LuaHotkey* -> userdata)
+// holds them, and pumpHotkeys() goes through it.
+constexpr const char* kHotkeyTable = "ce_hotkeys";
+
+static void forgetHotkey(lua_State* L, LuaHotkey* hotkey) {
+    if (lua_getfield(L, LUA_REGISTRYINDEX, kHotkeyTable) == LUA_TTABLE) {
+        lua_pushnil(L);
+        lua_rawsetp(L, -2, hotkey);
+    }
+    lua_pop(L, 1);
+}
+
 int l_hotkey_gc(lua_State* L) {
     auto* ref = static_cast<LuaHotkeyRef*>(luaL_checkudata(L, 1, "CEHotkey"));
     auto* hotkey = ref->data;
     if (!hotkey) return 0;
+    forgetHotkey(L, hotkey);
     if (hotkey->callbackRef != LUA_NOREF) {
         luaL_unref(L, LUA_REGISTRYINDEX, hotkey->callbackRef);
         hotkey->callbackRef = LUA_NOREF;
@@ -139,8 +155,32 @@ int l_hotkey_trigger(lua_State* L) {
     return 1;
 }
 
+void pumpHotkeys(lua_State* L, const std::function<void(const std::string&)>& onError) {
+    const int top = lua_gettop(L);
+    if (lua_getfield(L, LUA_REGISTRYINDEX, kHotkeyTable) != LUA_TTABLE) { lua_settop(L, top); return; }
+    const int table = lua_gettop(L);
+    std::vector<LuaHotkey*> pressed;
+    for (lua_pushnil(L); lua_next(L, table); lua_pop(L, 1)) {
+        auto* hotkey = static_cast<LuaHotkey*>(lua_touserdata(L, -2));
+        const bool down = hotkey->enabled && !hotkey->keys.empty() && virtualKeysDown(hotkey->keys);
+        if (down && !hotkey->down) pressed.push_back(hotkey);
+        hotkey->down = down;
+    }
+    for (auto* hotkey : pressed) {
+        // An earlier callback may have destroyed this one.
+        if (lua_rawgetp(L, table, hotkey) == LUA_TUSERDATA && hotkey->callbackRef != LUA_NOREF) {
+            lua_rawgeti(L, LUA_REGISTRYINDEX, hotkey->callbackRef);
+            lua_pushvalue(L, -2);   // the callback gets the hotkey
+            if (lua_pcall(L, 1, 0, 0) != LUA_OK) onError(lua_tostring(L, -1) ? lua_tostring(L, -1) : "lua error");
+        }
+        lua_settop(L, table);
+    }
+    lua_settop(L, top);
+}
+
 int l_hotkey_destroy(lua_State* L) {
     auto* hotkey = checkHotkey(L, 1);
+    forgetHotkey(L, hotkey);
     hotkey->enabled = false;
     if (hotkey->callbackRef != LUA_NOREF) {
         luaL_unref(L, LUA_REGISTRYINDEX, hotkey->callbackRef);
@@ -218,7 +258,16 @@ int l_createHotkey(lua_State* L) {
     for (int i = 2; i < top; ++i) {
         if (lua_isinteger(L, i))
             hotkey->keys.push_back(static_cast<int>(lua_tointeger(L, i)));
+        else if (lua_istable(L, i))   // createHotkey(f, {VK_CONTROL, VK_F1})
+            for (lua_Integer k = 1, n = static_cast<lua_Integer>(lua_rawlen(L, i)); k <= n && k <= 8; ++k) {
+                if (lua_rawgeti(L, i, k) == LUA_TNUMBER) hotkey->keys.push_back(static_cast<int>(lua_tointeger(L, -1)));
+                lua_pop(L, 1);
+            }
     }
+    luaL_getsubtable(L, LUA_REGISTRYINDEX, kHotkeyTable);
+    lua_pushvalue(L, -2);
+    lua_rawsetp(L, -2, hotkey);
+    lua_pop(L, 1);
 
     luaL_getmetatable(L, "CEHotkey");
     lua_setmetatable(L, -2);

@@ -9,6 +9,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <expected>
+#include <functional>
+#include <vector>
 #include <string>
 #include <string_view>
 #include <sys/types.h>
@@ -18,6 +20,11 @@ extern "C" {
 }
 
 namespace ce::lua_detail {
+
+// Runs the createHotkey() callbacks whose keys went down since the last call.
+void pumpHotkeys(lua_State* L, const std::function<void(const std::string&)>& onError);
+// Whether all these Windows virtual keys are held (lua_bindings_utility.cpp).
+bool virtualKeysDown(const std::vector<int>& keys);
 
 // Helpers defined in lua_bindings.cpp.
 ProcessHandle* getProc(lua_State* L);

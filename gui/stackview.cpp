@@ -135,11 +135,15 @@ void StackViewWindow::refreshStack() {
     }
 
     // Resolve symbols after releasing the stop; parsing debug files can be slow.
-    SymbolResolver symbols;
-    symbols.loadProcess(*proc_);
+    // Loaded again only when the modules change, not on every refresh.
+    if (const auto modules = proc_->modules(); modules.size() != symbolModules_) {
+        symbols_.clear();
+        symbols_.loadProcess(*proc_);
+        symbolModules_ = modules.size();
+    }
     auto& frames = snapshot->frames;
     for (auto& frame : frames)
-        if (frame.instructionPointer) frame.symbol = symbols.resolve(frame.instructionPointer);
+        if (frame.instructionPointer) frame.symbol = symbols_.resolve(frame.instructionPointer);
     traceTable_->setRowCount((int)frames.size());
     for (int row = 0; row < (int)frames.size(); ++row) {
         const auto& frame = frames[(size_t)row];

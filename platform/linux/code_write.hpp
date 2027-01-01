@@ -15,7 +15,6 @@ public:
     std::expected<void,std::error_code> write(std::span<const uint8_t> bytes);
     std::expected<void,std::error_code> restore();
     bool changed() const {return attempted_!=0;}
-    bool overlaps(uintptr_t address,size_t size) const;
 private:
     int fd_=-1;
     uintptr_t address_=0;

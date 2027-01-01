@@ -476,6 +476,48 @@ void test_lua_hotkey_bindings() {
     printf("  createHotkey/setHotkeyAction: %s\n", err.empty() ? "OK" : "FAILED");
 }
 
+// An unreadable page inside a mapping (a guard page glibc puts in a thread's
+// stack, which the memory map does not show) must not hide what follows it.
+void test_scan_past_unreadable_page() {
+    printf("\n── Test: scanning past an unreadable page ──\n");
+    constexpr uintptr_t base = 0x500000;
+    std::vector<uint8_t> before(0x1000, 0), after(0x2000, 0);
+    const int32_t wanted = 0x1234567;
+    std::memcpy(after.data() + 0x10, &wanted, sizeof wanted);
+    // One 16 KB mapping; its second page faults. The second segment only
+    // supplies bytes: its own region is empty.
+    FakeProcessHandle proc({
+        {{base, 0x4000, MemProt::ReadWrite, MemType::Private, MemState::Committed, "[heap]"}, before},
+        {{base + 0x2000, 0, MemProt::ReadWrite, MemType::Private, MemState::Committed, ""}, after},
+    }, {});
+    ScanConfig config;
+    config.valueType = ValueType::Int32;
+    config.intValue = wanted;
+    MemoryScanner scanner;
+    auto found = scanner.firstScan(proc, config);
+    printf("  a value after it is found: %s\n", found.count() == 1 && found.address(0) == base + 0x2010 ? "OK" : "FAILED");
+    auto snapshot = Snapshot::capture(proc);
+    printf("  a snapshot holds both sides: %s\n", snapshot.byteCount() == 0x3000 ? "OK" : "FAILED");
+
+    ScanConfig binary, grouped;
+    const bool refused = !binary.parseBinary("0110x") && !binary.parseBinary("") && binary.parseBinary("0110 ??01") &&
+        !grouped.parseGrouped("byte:300@0") && grouped.parseGrouped("byte:255@0") && !grouped.parseGrouped("aob:4Z@0");
+    printf("  mistyped binary and grouped scans are refused: %s\n", refused ? "OK" : "FAILED");
+}
+
+// Names share addresses and move between them (registersymbol in scripts).
+void test_user_symbol_names() {
+    printf("\n── Test: user symbols by name ──\n");
+    SymbolResolver symbols;
+    symbols.addUserSymbol(0x1000, "first");
+    symbols.addUserSymbol(0x1000, "second");
+    const bool both = symbols.lookup("first") == 0x1000 && symbols.lookup("second") == 0x1000;
+    symbols.addUserSymbol(0x2000, "first");
+    symbols.removeUserSymbol(std::string("first"));
+    const bool removed = symbols.lookup("first") == 0 && symbols.lookup("second") == 0x1000 && symbols.resolve(0x1000) == "second";
+    printf("  two names for one address, and a moved name: %s\n", both && removed ? "OK" : "FAILED");
+}
+
 void test_lua_thread_bindings() {
     printf("\n── Test: Lua thread bindings ──\n");
 
@@ -2536,10 +2578,11 @@ template<typename T>
 bool refFloatFirst(const ScanConfig& c, T cur) {
     switch (c.compareType) {
         case ScanCompare::Exact:   return refFloatExact<T>(c, cur, c.floatValue);
-        case ScanCompare::Greater: return (double)cur > c.floatValue;
-        case ScanCompare::Less:    return (double)cur < c.floatValue;
+        // The bounds are taken in the scanned type, as in Cheat Engine.
+        case ScanCompare::Greater: return cur > (T)c.floatValue;
+        case ScanCompare::Less:    return cur < (T)c.floatValue;
         case ScanCompare::Between: {
-            double v = c.floatValue, v2 = c.floatValue2;
+            T v = (T)c.floatValue, v2 = (T)c.floatValue2;
             return v <= v2 ? (cur >= v && cur <= v2) : (cur >= v2 && cur <= v);
         }
         default: return false;

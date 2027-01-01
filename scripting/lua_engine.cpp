@@ -1,6 +1,7 @@
 #include "core/expression.hpp"
 #include "scripting/lua_safe.hpp"
 #include "scripting/lua_engine.hpp"
+#include "scripting/lua_bindings_internal.hpp"
 #include "scripting/lua_memrec.hpp"
 #include "core/log.hpp"
 #include "core/address_list.hpp"
@@ -549,8 +550,16 @@ void LuaEngine::stringlistClear(int id) {
 }
 
 void LuaEngine::pumpTimers() {
-    if (!L_ || timers_.empty()) return;
+    if (!L_) return;
     const double now = steadyNowMs();
+    if (now - lastHotkeyMs_ >= 40) {
+        lastHotkeyMs_ = now;
+        lua_detail::pumpHotkeys(L_, [this](const std::string& error) {
+            ce::log::warn(ce::log::Cat::Lua, "hotkey callback error: {}", error);
+            if (outputCb_) outputCb_("Hotkey error: " + error);
+        });
+    }
+    if (timers_.empty()) return;
     // Collect due timers first: a callback may create/destroy timers, which would
     // invalidate an in-progress iterator.
     std::vector<int> due;

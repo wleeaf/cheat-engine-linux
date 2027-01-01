@@ -98,8 +98,9 @@ struct ScanConfig {
     /// callers can reject typos instead of silently scanning a wrong pattern.
     bool parseAOB(const std::string& pattern);
 
-    /// Parse a binary pattern like "0110??01" into byteArray + mask
-    void parseBinary(const std::string& pattern);
+    /// Parse a binary pattern like "0110??01" into byteArray + mask. Returns
+    /// false when it is empty or has anything but 0, 1, ?, * and spaces.
+    bool parseBinary(const std::string& pattern);
 
     /// Encoded byte length of stringValue for ValueType::String scans.
     size_t stringValueSize() const;

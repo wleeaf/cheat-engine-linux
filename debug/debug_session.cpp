@@ -231,15 +231,20 @@ void DebugSession::stopOtherThreads(pid_t active) {
     for (bool progress=true; progress && imageGeneration_==generation;) {
         progress=false;
         std::vector<pid_t> tids(traced_.begin(),traced_.end());
+        // Interrupt them all, then collect: they stop side by side, so a game
+        // with many threads doesn't pay one wait after the other.
+        std::vector<pid_t> asked;
         for (pid_t tid : tids) {
-            if (imageGeneration_!=generation) break;
-            if (!traced_.contains(tid) || tid==active || stoppedTids_.contains(tid) || !attempted.insert(tid).second) continue;
+            if (tid==active || stoppedTids_.contains(tid) || !attempted.insert(tid).second) continue;
             progress=true;
-            if (ptrace(PTRACE_INTERRUPT,tid,nullptr,nullptr)<0) {
-                if (errno!=ESRCH) { setError({errno,std::system_category()}); continue; }
-                // A dead thread may still have an unconsumed exit notification.
-                // Drain it so cleanup does not wait forever for an impossible stop.
-            }
+            // A dead thread (ESRCH) may still have an unconsumed exit notification.
+            // Drain it so cleanup does not wait forever for an impossible stop.
+            if (ptrace(PTRACE_INTERRUPT,tid,nullptr,nullptr)<0 && errno!=ESRCH) setError({errno,std::system_category()});
+            else asked.push_back(tid);
+        }
+        for (pid_t tid : asked) {
+            if (imageGeneration_!=generation) break;
+            if (!traced_.contains(tid) || stoppedTids_.contains(tid)) continue;
             int status=0;
             if (!waitForStop(tid,status,false)) continue;
             if (!absorbStop(tid,status)) break;
@@ -390,6 +395,7 @@ bool DebugSession::applyMaskRestore(pid_t tid) {
 }
 
 bool DebugSession::waitForStop(pid_t tid,int& status,bool cancellable) {
+    StopPoll poll;
     bool interrupted=false;
     for (;;) {
         if (!traced_.contains(tid)) return false;
@@ -444,7 +450,7 @@ bool DebugSession::waitForStop(pid_t tid,int& status,bool cancellable) {
             }
             interrupted=true;
         }
-        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        poll.pause();
     }
 }
 
@@ -1032,11 +1038,6 @@ bool DebugSession::doRemoveHwBp(int id) {
     hwBreakpoints_.erase(bp);
     hardwareRecovery_=true; recoveryPending_=true;
     return recoverBreakpoints();
-}
-
-bool DebugSession::disarmAllHwBreakpoints() {
-    hwBreakpoints_.clear();
-    return restoreHardwareState();
 }
 
 bool DebugSession::continueExecution() {

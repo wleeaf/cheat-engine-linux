@@ -1,4 +1,5 @@
 #include "scanner/pointer_scanner.hpp"
+#include "scanner/readable_runs.hpp"
 #include "scanner/cuda_search.hpp"
 
 #include <algorithm>
@@ -120,14 +121,19 @@ void PointerMap::setEntries(std::vector<Entry> entries) {
     byTarget_ = std::move(entries);
     std::sort(byTarget_.begin(), byTarget_.end(),
               [](const Entry& a, const Entry& b) { return a.pointsTo < b.pointsTo; });
-    byLocated_.resize(byTarget_.size());
-    for (size_t i = 0; i < byLocated_.size(); ++i) byLocated_[i] = static_cast<uint32_t>(i);
-    std::sort(byLocated_.begin(), byLocated_.end(), [&](uint32_t a, uint32_t b) {
-        return byTarget_[a].locatedAt < byTarget_[b].locatedAt;
-    });
+    byLocated_.clear();
+    located_ = false;
 }
 
 std::optional<uintptr_t> PointerMap::valueAt(uintptr_t addr) const {
+    if (!located_) {   // only rescans against a saved map ask: a scan never does
+        byLocated_.resize(byTarget_.size());
+        for (size_t i = 0; i < byLocated_.size(); ++i) byLocated_[i] = static_cast<uint32_t>(i);
+        std::sort(byLocated_.begin(), byLocated_.end(), [&](uint32_t a, uint32_t b) {
+            return byTarget_[a].locatedAt < byTarget_[b].locatedAt;
+        });
+        located_ = true;
+    }
     auto lo = std::lower_bound(byLocated_.begin(), byLocated_.end(), addr,
         [&](uint32_t idx, uintptr_t a) { return byTarget_[idx].locatedAt < a; });
     if (lo != byLocated_.end() && byTarget_[*lo].locatedAt == addr)
@@ -319,10 +325,10 @@ PointerMap buildPointerMap(ProcessHandle& proc, const PointerScanConfig& config,
             const size_t owned = std::min(ownedLen, span.size - windowStart);
             size_t want = std::min<size_t>(ownedLen + ptrSize - 1, span.size - windowStart);
             buf.resize(want);
-            auto rr = proc.read(span.base + windowStart, buf.data(), want);
-            if (rr && *rr >= ptrSize) {
-                size_t bytesRead = *rr;
-                uintptr_t winBase = span.base + windowStart;
+            readReadableRuns(proc, span.base + windowStart, buf.data(), want, [&](size_t runOffset, size_t bytesRead) {
+                if (full || bytesRead < ptrSize || runOffset >= owned) return;
+                const uint8_t* data = buf.data() + runOffset;
+                const uintptr_t winBase = span.base + windowStart + runOffset;
 
                 const bool useGpuHere = gpuActive && order == ByteOrder::Little &&
                     nativeTargetMachine().byteOrder == ByteOrder::Little &&
@@ -330,27 +336,27 @@ PointerMap buildPointerMap(ProcessHandle& proc, const PointerScanConfig& config,
                     config.alignedOnly && ptrSize == 8; // GPU kernel walks 8-byte slots
 
                 if (useGpuHere) {
-                    auto candidates = gpu.searchU64Range(buf.data(), bytesRead, 0, UINTPTR_MAX);
+                    auto candidates = gpu.searchU64Range(data, bytesRead, 0, UINTPTR_MAX);
                     for (size_t off : candidates) {
                         uintptr_t val;
                         if (off + 8 > bytesRead) continue;
-                        std::memcpy(&val, buf.data() + off, 8);
+                        std::memcpy(&val, data + off, 8);
                         if (!readable.contains(val)) continue;
                         if (entries.size() >= maxEntries) { full = true; break; }
                         entries.push_back({val, winBase + off});
                     }
                 } else {
-                    size_t limit = std::min(ownedLen, bytesRead - ptrSize + 1);
+                    size_t limit = std::min(ownedLen - runOffset, bytesRead - ptrSize + 1);
                     for (size_t offset = 0; offset < limit; offset += ptrStep) {
                         if ((offset & kCancelMask) == 0 && cancelled()) break;
                         uintptr_t val = static_cast<uintptr_t>(*decodeTargetUnsigned(
-                            {buf.data() + offset, ptrSize}, order));
+                            {data + offset, ptrSize}, order));
                         if (!readable.contains(val)) continue;
                         if (entries.size() >= maxEntries) { full = true; break; }
                         entries.push_back({val, winBase + offset});
                     }
                 }
-            }
+            });
             scanned += owned;
             if (progress) progress->store(progressSpan * static_cast<float>(
                 static_cast<double>(scanned) / static_cast<double>(totalMem)));

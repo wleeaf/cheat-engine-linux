@@ -891,6 +891,7 @@ int main(int argc, char** argv) {
     pid_t first = target(), second = target();
     if (first < 0 || second < 0) return 1;
     QApplication app(argc, argv);
+    app.setWindowIcon(QIcon(QStringLiteral(":/icons/cheatengine-256.png")));   // as main.cpp: About shows it
     app.setOrganizationName("cecore-test");
     app.setApplicationName("gui-lifecycle");
     // The screenshot review can render another interface language: CE_LANG=zh_CN.
@@ -903,7 +904,12 @@ int main(int argc, char** argv) {
         waitpid(first, nullptr, 0); waitpid(second, nullptr, 0);
         return result;
     }
-    bool usability = updaterChecks() && usabilityChecks() && allTypeModelChecks() && allTypeGuiScanChecks() && guiScanFormatChecks() && guiTableSaveChecks() && guiHotkeyRuntimeChecks() && injectionTemplateChecks() && visualInteractionChecks() &&
+    // The artwork is built in: releases up to 1.3.1 left it out unnoticed.
+    bool artwork = !QIcon(QStringLiteral(":/icon.png")).pixmap(32, 32).isNull();
+    for (int size : {16, 24, 32, 48, 64, 128, 256})
+        artwork = QImage(QStringLiteral(":/icons/cheatengine-%1.png").arg(size)).width() == size && artwork;
+    printf("built-in icon artwork: %s\n", artwork ? "OK" : "FAILED");
+    bool usability = artwork && updaterChecks() && usabilityChecks() && allTypeModelChecks() && allTypeGuiScanChecks() && guiScanFormatChecks() && guiTableSaveChecks() && guiHotkeyRuntimeChecks() && injectionTemplateChecks() && visualInteractionChecks() &&
         mainWindowRuntimeChecks(first, second) && targetLivenessChecks();
     bool windowsReleased = false, traceReleased = false, debuggerReleased = false;
     {

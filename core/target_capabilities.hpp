@@ -1,6 +1,7 @@
 #pragma once
 
 #include "platform/process_api.hpp"
+#include <chrono>
 #include <optional>
 #include <string>
 #include <system_error>
@@ -45,5 +46,24 @@ bool processOwnedByCaller(pid_t pid);
 /// PTRACE_SEIZE of a thread, refused (-1, errno EPERM) for one that
 /// processOwnedByCaller rejects. Every seize goes through here.
 long seizeIfOwned(pid_t tid, unsigned long options);
+/// A task that is gone or exiting: no /proc entry, or a zombie or dead state.
+bool taskGone(pid_t tid);
+
+/// Paces a loop that polls waitpid(WNOHANG) for a traced thread. Most stops
+/// arrive within microseconds, so it yields first and then sleeps 1 ms.
+class StopPoll {
+public:
+    void restart() { *this = StopPoll(); }
+    /// Waits a moment. True about every 30 ms: time to check on the thread.
+    bool pause();
+private:
+    std::chrono::steady_clock::time_point start_ = std::chrono::steady_clock::now();
+    unsigned sleeps_ = 0;
+};
+/// waitpid(WNOHANG) on one traced thread of this tracer, then a StopPoll
+/// pause. 0 means not yet. A main thread that has exited while others live is
+/// never reported by waitpid, so waiting for its stop would hang for good:
+/// that, like any vanished thread, is -1 with errno ESRCH.
+pid_t pollTracee(pid_t tid, int& status, StopPoll& poll);
 
 } // namespace ce

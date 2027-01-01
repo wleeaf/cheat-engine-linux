@@ -44,6 +44,7 @@
 #include "platform/linux/injector.hpp"
 #include "platform/linux/target_syscall.hpp"
 #include <climits>
+#include <format>
 #include "platform/linux/ceserver_client.hpp"
 #include "platform/linux/ceserver_process.hpp"
 #include "platform/gdb_process.hpp"
@@ -379,12 +380,9 @@ int l_registerSymbol(lua_State* L) {
 int l_unregisterSymbol(lua_State* L) {
     auto* r = getResolver(L);
     const char* name = luaL_checkstring(L, 1);
+    if (r) r->removeUserSymbol(std::string(name));
     lua_getfield(L, LUA_REGISTRYINDEX, "ce_user_symbols");
     if (!lua_isnil(L, -1)) {
-        // Recover the address so we can drop it from the resolver too.
-        lua_getfield(L, -1, name);
-        if (r && lua_isinteger(L, -1)) r->removeUserSymbol((uintptr_t)lua_tointeger(L, -1));
-        lua_pop(L, 1);
         lua_pushnil(L);
         lua_setfield(L, -2, name);
     }
@@ -489,7 +487,7 @@ int l_readRegionFromFile(lua_State* L) {
             data.insert(data.end(), buf, buf + got);
         }
         auto r = p->write(addr, data.data(), data.size());
-        lua_pushboolean(L, r.has_value());
+        lua_pushboolean(L, r && *r == data.size());
         return 1;
     } catch (const std::exception& ex) {
         throw std::runtime_error(std::string("readRegionFromFile: ") + ex.what());   // the firewall reports it
@@ -512,9 +510,62 @@ int l_writeRegionToFile(lua_State* L) {
     auto r = p->read(addr, buf.data(), size);
     if (!r) { lua_pushboolean(L, 0); return 1; }
     std::ofstream f;
-    if (openNoFollow(f, filename, std::ios::out | std::ios::binary | std::ios::trunc)) { f.write((char*)buf.data(), *r); lua_pushboolean(L, f.good()); }
+    if (openNoFollow(f, filename, std::ios::out | std::ios::binary | std::ios::trunc)) { f.write((char*)buf.data(), *r); f.flush(); lua_pushboolean(L, f.good() && *r == size); }
     else lua_pushboolean(L, 0);
     return 1;
+}
+
+// The scan behind the AOBScan functions. Cheat Engine's optional arguments
+// start at stack index `options`: protection flags ("+X-C-W": + the memory
+// must have it, - must not, * or absent either way; copy-on-write is not
+// something Linux reports, so C is accepted and ignored), the alignment type
+// (1: the address divides by the parameter, 2: it ends in those hex digits)
+// and the alignment parameter.
+static std::vector<uintptr_t> aobScan(lua_State* L, ProcessHandle& proc, const char* pattern, int options,
+                                      const ModuleInfo* module = nullptr) {
+    ScanConfig cfg;
+    cfg.valueType = ValueType::ByteArray;
+    if (!cfg.parseAOB(pattern)) throw std::invalid_argument(std::string("AOBScan: invalid AOB pattern '") + pattern + "'");
+    cfg.alignment = 1;
+    if (module) { cfg.startAddress = module->base; cfg.stopAddress = module->base + module->size - 1; }
+    if (lua_type(L, options) == LUA_TSTRING) {
+        auto match = ProtMatch::Yes;
+        for (const char* c = lua_tostring(L, options); *c; ++c) {
+            switch (*c) {
+                case '+': match = ProtMatch::Yes; continue;
+                case '-': match = ProtMatch::No; continue;
+                case '*': match = ProtMatch::Any; continue;
+                case 'X': case 'x': cfg.executableMatch = match; break;
+                case 'W': case 'w': cfg.writableMatch = match; break;
+                case 'C': case 'c': case ' ': break;
+                default: throw std::invalid_argument("AOBScan: protection flags look like \"+X-C-W\"");
+            }
+            match = ProtMatch::Yes;
+        }
+    }
+    const auto alignment = lua_tointeger(L, options + 1);
+    std::string digits;
+    uintptr_t divisor = 0;
+    if (alignment == 1 || alignment == 2) {
+        if (!lua_isstring(L, options + 2)) throw std::invalid_argument("AOBScan: this alignment type needs a parameter");
+        digits = lua_type(L, options + 2) == LUA_TNUMBER ? std::format("{:x}", lua_tointeger(L, options + 2)) : lua_tostring(L, options + 2);
+        char* end = nullptr;
+        divisor = std::strtoull(digits.c_str(), &end, 16);
+        if (digits.empty() || *end || digits.size() > 16 || (alignment == 1 && !divisor))
+            throw std::invalid_argument("AOBScan: the alignment parameter is a hex number");
+    }
+    MemoryScanner scanner;
+    auto result = scanner.firstScan(proc, cfg);
+    if (result.hasWriteError()) throw std::runtime_error("AOBScan: the results could not be stored (is the disk full?)");
+    std::vector<uintptr_t> found;
+    const uintptr_t ending = digits.size() >= 16 ? UINTPTR_MAX : (uintptr_t{1} << (digits.size() * 4)) - 1;
+    for (size_t i = 0; i < result.count(); ++i) {
+        const uintptr_t address = result.address(i);
+        if (alignment == 1 && address % divisor) continue;
+        if (alignment == 2 && (address & ending) != divisor) continue;
+        found.push_back(address);
+    }
+    return found;
 }
 
 int l_AOBScan(lua_State* L) {
@@ -522,23 +573,17 @@ int l_AOBScan(lua_State* L) {
     if (!p) { lua_pushnil(L); return 1; }
     const char* pattern = luaL_checkstring(L, 1);
     try {
-        ScanConfig cfg;
-        cfg.valueType = ValueType::ByteArray;
-        if (!cfg.parseAOB(pattern))
-            throw std::invalid_argument(std::string("AOBScan: invalid AOB pattern '") + pattern + "'");
-        cfg.alignment = 1;
-        MemoryScanner scanner;
-        auto result = scanner.firstScan(*p, cfg);
+        auto result = aobScan(L, *p, pattern, 2);
         // CE returns a StringList of ALL matches (0-indexed hex strings, .Count,
         // .destroy()); our previous impl returned only the first address as an
         // integer, silently dropping the rest and breaking result iteration.
         // No match is nil, as in CE.
-        size_t n = result.count();
+        size_t n = result.size();
         if (n == 0) { lua_pushnil(L); return 1; }
         lua_newtable(L);
         for (size_t i = 0; i < n; ++i) {
             char hex[24];
-            snprintf(hex, sizeof(hex), "%llX", (unsigned long long)result.address(i));
+            snprintf(hex, sizeof(hex), "%llX", (unsigned long long)result[i]);
             lua_pushstring(L, hex);
             lua_rawseti(L, -2, (int)i);          // CE result lists are 0-indexed
         }
@@ -560,19 +605,13 @@ int l_AOBScanEx(lua_State* L) {
     if (!p) { lua_newtable(L); return 1; }
     const char* pattern = luaL_checkstring(L, 1);
     try {
-        ScanConfig cfg;
-        cfg.valueType = ValueType::ByteArray;
-        if (!cfg.parseAOB(pattern))
-            throw std::invalid_argument(std::string("AOBScan: invalid AOB pattern '") + pattern + "'");
-        cfg.alignment = 1;
-        MemoryScanner scanner;
-        auto result = scanner.firstScan(*p, cfg);
+        auto result = aobScan(L, *p, pattern, 2);
         lua_newtable(L);
         // Return ALL matches (like AOBScan and CE), not a silent first-1000 slice.
-        size_t count = result.count();
+        size_t count = result.size();
         luaL_checkstack(L, 2, "AOBScanEx result table");
         for (size_t i = 0; i < count; ++i) {
-            lua_pushinteger(L, (lua_Integer)result.address(i));
+            lua_pushinteger(L, (lua_Integer)result[i]);
             lua_rawseti(L, -2, i + 1);
         }
     } catch (const std::exception& ex) {
@@ -613,21 +652,13 @@ int l_AOBScanModule(lua_State* L) {
     const auto* mod = findModuleByName(p, modName);
     if (!mod) { lua_pushnil(L); return 1; }
     try {
-        ScanConfig cfg;
-        cfg.valueType = ValueType::ByteArray;
-        if (!cfg.parseAOB(pattern))
-            throw std::invalid_argument(std::string("AOBScan: invalid AOB pattern '") + pattern + "'");
-        cfg.alignment = 1;
-        cfg.startAddress = mod->base;
-        cfg.stopAddress = mod->base + mod->size;
-        MemoryScanner scanner;
-        auto result = scanner.firstScan(*p, cfg);
-        size_t n = result.count();
+        auto result = aobScan(L, *p, pattern, 3, mod);
+        size_t n = result.size();
         if (n == 0) { lua_pushnil(L); return 1; }   // like AOBScan
         lua_newtable(L);
         for (size_t i = 0; i < n; ++i) {
             char hex[24];
-            snprintf(hex, sizeof(hex), "%llX", (unsigned long long)result.address(i));
+            snprintf(hex, sizeof(hex), "%llX", (unsigned long long)result[i]);
             lua_pushstring(L, hex);
             lua_rawseti(L, -2, (int)i);
         }
@@ -652,15 +683,9 @@ int l_AOBScanUnique(lua_State* L) {
     if (!p) { lua_pushnil(L); return 1; }
     const char* pattern = luaL_checkstring(L, 1);
     try {
-        ScanConfig cfg;
-        cfg.valueType = ValueType::ByteArray;
-        if (!cfg.parseAOB(pattern))
-            throw std::invalid_argument(std::string("AOBScanUnique: invalid AOB pattern '") + pattern + "'");
-        cfg.alignment = 1;
-        MemoryScanner scanner;
-        auto result = scanner.firstScan(*p, cfg);
-        if (result.count() == 0) { lua_pushnil(L); return 1; }
-        lua_pushinteger(L, (lua_Integer)result.address(0));
+        auto result = aobScan(L, *p, pattern, 2);
+        if (result.size() == 0) { lua_pushnil(L); return 1; }
+        lua_pushinteger(L, (lua_Integer)result[0]);
     } catch (const std::exception& ex) {
         throw;   // the firewall reports it outside this catch
     } catch (...) {
@@ -678,17 +703,9 @@ int l_AOBScanModuleUnique(lua_State* L) {
     const auto* mod = findModuleByName(p, modName);
     if (!mod) { lua_pushnil(L); return 1; }
     try {
-        ScanConfig cfg;
-        cfg.valueType = ValueType::ByteArray;
-        if (!cfg.parseAOB(pattern))
-            throw std::invalid_argument(std::string("AOBScanModuleUnique: invalid AOB pattern '") + pattern + "'");
-        cfg.alignment = 1;
-        cfg.startAddress = mod->base;
-        cfg.stopAddress = mod->base + mod->size;
-        MemoryScanner scanner;
-        auto result = scanner.firstScan(*p, cfg);
-        if (result.hasWriteError() || result.count() != 1) { lua_pushnil(L); return 1; }
-        lua_pushinteger(L, (lua_Integer)result.address(0));
+        auto result = aobScan(L, *p, pattern, 3, mod);
+        if (result.size() != 1) { lua_pushnil(L); return 1; }
+        lua_pushinteger(L, (lua_Integer)result[0]);
     } catch (const std::exception& ex) {
         throw;   // the firewall reports it outside this catch
     } catch (...) {

@@ -20,14 +20,20 @@ std::vector<RawStackValue> readRawStack(ProcessHandle& process,const CpuContext&
     std::vector<RawStackValue> result;
     if (!width || order == ByteOrder::Unknown || count > 4096) return result;
     result.reserve(count);
+    // In one read; slot by slot only past what that could reach.
+    std::vector<uint8_t> block(count * width);
+    size_t have = 0;
+    if (count && context.stackPointer() <= UINTPTR_MAX - block.size())
+        if (auto read = process.read(context.stackPointer(),block.data(),block.size())) have = std::min(*read,block.size());
     for (size_t i = 0; i < count; ++i) {
         const uintptr_t offset = i * width;
         if (context.stackPointer() > UINTPTR_MAX - offset) break;
         const uintptr_t address = context.stackPointer() + offset;
         if (address > UINTPTR_MAX - (width - 1)) break;
         std::array<uint8_t,8> bytes{};
-        auto read = process.read(address,bytes.data(),width);
-        const bool full = read && *read == width;
+        bool full = offset + width <= have;
+        if (full) std::copy_n(block.data() + offset,width,bytes.data());
+        else { auto read = process.read(address,bytes.data(),width); full = read && *read == width; }
         result.push_back({address,full ? *decodeTargetUnsigned({bytes.data(),width},order) : 0,width,full});
     }
     return result;

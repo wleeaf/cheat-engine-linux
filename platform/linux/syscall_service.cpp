@@ -11,6 +11,7 @@
 #include <map>
 #include <mutex>
 #include <new>
+#include <set>
 #include <thread>
 #include <pthread.h>
 #include <unistd.h>
@@ -42,6 +43,11 @@ struct TargetSyscallService::Impl {
     std::map<Key, Pending> records;
     std::map<Key,std::shared_ptr<CodeWriteRecovery>> codeRecords;
     NativeCallOwner calls;
+    // The processes with unfinished recovery, as of the last finished job, so
+    // that asking (the value refresh does, for every target) never waits
+    // behind a call running in the game.
+    std::mutex pendingMutex;
+    std::set<Key> pendingKeys;
     std::atomic<bool> stopping{false};
     bool processLifetime=false;
     std::thread owner;
@@ -57,7 +63,10 @@ struct TargetSyscallService::Impl {
     template<class Function> auto submit(Function function) {
         if (activeOwner == this) return function();
         using Value = decltype(function());
-        auto task = std::make_shared<std::packaged_task<Value()>>(std::move(function));
+        auto task = std::make_shared<std::packaged_task<Value()>>([this, function = std::move(function)]() mutable {
+            struct Publish { Impl* impl; ~Publish() { impl->publishPending(); } } publish{this};   // before the caller wakes
+            return function();
+        });
         auto result = task->get_future();
         { std::lock_guard lock(mutex); jobs.emplace_back([task] { (*task)(); }); }
         ready.notify_one();
@@ -136,6 +145,27 @@ struct TargetSyscallService::Impl {
         }
     }
 
+    bool pendingNow(const Key& key) const {
+        return codeRecords.contains(key) || records.contains(key) || calls.pending(key.first,key.second) ||
+            std::any_of(records.begin(),records.end(),[&](const auto& record) {
+                const auto& process = record.second.inspectionProcess;
+                return process && Key{process->pid,process->startTime} == key;
+            });
+    }
+    void publishPending() noexcept {
+        try {
+            std::set<Key> keys;
+            for (const auto& [key,_] : codeRecords) keys.insert(key);
+            for (const auto& [key,record] : records) {
+                keys.insert(key);
+                if (record.inspectionProcess) keys.insert({record.inspectionProcess->pid,record.inspectionProcess->startTime});
+            }
+            for (const auto& key : calls.owners()) if (calls.pending(key.first,key.second)) keys.insert(key);
+            std::lock_guard lock(pendingMutex);
+            pendingKeys.swap(keys);
+        } catch (const std::bad_alloc&) {}   // the next pass, within 100 ms, publishes it
+    }
+
     void loop() {
         activeOwner = this;
         for (;;) {
@@ -148,6 +178,7 @@ struct TargetSyscallService::Impl {
             }
             if (job) job();
             recoverAll();
+            publishPending();
             if (stopping && processLifetime) calls.releaseDetachedWorkersAtProcessExit();
             // A failed restoration retains ownership even during shutdown.
             // Wait for a real retry interval instead of spinning on stopping.
@@ -243,13 +274,9 @@ std::expected<void, std::error_code> TargetSyscallService::recover(const TargetP
     });
 }
 bool TargetSyscallService::pending(pid_t pid, uint64_t startTime) {
-    return impl_->submit([=, this] {
-        return impl_->codeRecords.contains({pid,startTime}) || impl_->records.contains({pid, startTime}) || impl_->calls.pending(pid,startTime) ||
-            std::any_of(impl_->records.begin(),impl_->records.end(),[&](const auto& record) {
-                const auto& process = record.second.inspectionProcess;
-                return process && process->pid == pid && process->startTime == startTime;
-            });
-    });
+    if (Impl::activeOwner == impl_.get()) return impl_->pendingNow({pid,startTime});
+    std::lock_guard lock(impl_->pendingMutex);
+    return impl_->pendingKeys.contains({pid,startTime});
 }
 
 std::expected<size_t,std::error_code> TargetSyscallService::writeCode(

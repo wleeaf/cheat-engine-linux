@@ -666,8 +666,12 @@ void symbolTests(const fs::path& root) {
     elfSymbolTests<Elf64_Ehdr, Elf64_Shdr, Elf64_Sym>(root, ELFCLASS64);
     elfSymbolTests<Elf32_Ehdr, Elf32_Shdr, Elf32_Sym>(root, ELFCLASS32);
     SymbolResolver resolver;
-    resolver.addUserSymbol(0x1000, "old"); resolver.addUserSymbol(0x1000, "new");
-    check(resolver.lookup("old") == 0 && resolver.lookup("new") == 0x1000, "renaming user symbols removes obsolete name lookups");
+    // An address can carry several names, as in Cheat Engine; a rename removes
+    // the address's names first, as the windows do.
+    resolver.addUserSymbol(0x1000, "old"); resolver.addUserSymbol(0x1000, "alias");
+    check(resolver.lookup("old") == 0x1000 && resolver.lookup("alias") == 0x1000, "two user symbols can name one address");
+    resolver.removeUserSymbol(uintptr_t{0x1000}); resolver.addUserSymbol(0x1000, "new");
+    check(resolver.lookup("old") == 0 && resolver.lookup("alias") == 0 && resolver.lookup("new") == 0x1000, "renaming user symbols removes obsolete name lookups");
     resolver.clear();
     check(resolver.lookup("new") == 0x1000 && resolver.resolve(0x1000) == "new", "reloading module symbols preserves consistent user-symbol lookups");
     check(isolated([&] {

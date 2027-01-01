@@ -74,8 +74,12 @@ std::vector<InstructionAccess> findInstructionAccesses(
             }
             hits.fetch_add(1);
             if (onAccess) onAccess(snapshot);
-            session.continueExecution();   // runs inline on the tracer thread
         }
+        // Any other stop (a signal the game handles, another breakpoint's
+        // trap) runs on too, or the game would stay frozen. Inline on the
+        // tracer thread.
+        if (e.type != DebugEventType::ProcessExited && e.type != DebugEventType::ThreadExiting)
+            session.continueExecution();
     });
 
     if (session.setSoftwareBreakpoint(instructionAddress) < 0) {
@@ -86,7 +90,7 @@ std::vector<InstructionAccess> findInstructionAccesses(
     session.continueExecution();
 
     for (int i = 0; (timeoutMs <= 0 || i < timeoutMs / 10) && (maxHits <= 0 || hits.load() < maxHits) &&
-                    !(cancelled && cancelled()); ++i)
+                    !(cancelled && cancelled()) && session.isAttached(); ++i)
         usleep(10000);
 
     session.detach();

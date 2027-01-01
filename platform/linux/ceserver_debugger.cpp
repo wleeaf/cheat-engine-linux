@@ -4,6 +4,8 @@
 #include "platform/linux/ceserver_debugger.hpp"
 #include "platform/linux/ceserver_context.hpp"
 
+#include <thread>
+#include <algorithm>
 #include <chrono>
 #include <cstring>
 #include <system_error>
@@ -136,11 +138,26 @@ Result<void> RemoteDebugger::removeBreakpoint(pid_t tid, int reg) {
 }
 
 std::optional<CeDebugEvent> RemoteDebugger::waitForEvent(int timeoutMs) {
+    // The server answers at once and the waiting is done here, without the
+    // connection: a long wait on it held up every read of the game's memory,
+    // the window's own value refresh included.
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(std::max(timeoutMs, 0));
+    for (;;) {
+        {
+            auto operation=client_->lockConnection();
+            if (!connectionValid()) return std::nullopt;
+            auto r = client_->waitForDebugEvent(handle_, 0);
+            if (!r) return std::nullopt;
+            if (*r) return *r;
+        }
+        if (std::chrono::steady_clock::now() >= deadline) return std::nullopt;
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+}
+
+bool RemoteDebugger::reportsStops() const {
     auto operation=client_->lockConnection();
-    if (!connectionValid()) return std::nullopt;
-    auto r = client_->waitForDebugEvent(handle_, timeoutMs);
-    if (!r) return std::nullopt;
-    return *r;
+    return connectionValid();
 }
 
 std::optional<Debugger::Stop> RemoteDebugger::waitForStop(int timeoutMs) {

@@ -262,6 +262,7 @@ static void registerConstants(lua_State* L) {
     lua_pushinteger(L, 4); lua_setglobal(L, "vtSingle");
     lua_pushinteger(L, 5); lua_setglobal(L, "vtDouble");
     lua_pushinteger(L, 6); lua_setglobal(L, "vtString");
+    lua_pushinteger(L, static_cast<int>(ValueType::UnicodeString)); lua_setglobal(L, "vtUnicodeString");
     lua_pushinteger(L, 8); lua_setglobal(L, "vtByteArray");
     lua_pushinteger(L, 9); lua_setglobal(L, "vtBinary");
     lua_pushinteger(L, 10); lua_setglobal(L, "vtAll");

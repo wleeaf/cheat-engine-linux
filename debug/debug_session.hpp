@@ -155,7 +155,6 @@ private:
     bool doRemoveSoftBp(int id);
     long doSetHwBp(uintptr_t address, int type, int size);
     bool doRemoveHwBp(int id);
-    bool disarmAllHwBreakpoints();   // restore native banks before detach
     bool doSetRegs(const CpuContext& ctx);
     bool doSelectThread(pid_t tid);
     void publishStoppedThreads();   // snapshot stoppedTids_ for stoppedThreads()

@@ -58,7 +58,7 @@ public:
     Result<void> setBreakpoint(pid_t tid, int reg, uintptr_t address, int type, int size) override;
     Result<void> removeBreakpoint(pid_t tid, int reg) override;
 
-    bool reportsStops() const override { return true; }
+    bool reportsStops() const override;   // false once the connection is lost
     std::optional<Stop> waitForStop(int timeoutMs) override;
     Result<void> continueStop(pid_t tid) override { return continueAfterEvent(tid); }
 

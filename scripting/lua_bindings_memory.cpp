@@ -361,14 +361,21 @@ int l_writeDouble(lua_State* L) {
     return 1;
 }
 
+static std::string iconvString(const std::string& in, const char* from, const char* to);
+
 int l_writeString(lua_State* L) {
     auto* p = getProc(L);
     if (!p) { lua_pushboolean(L, 0); return 1; }
     uintptr_t addr = 0;
     if (!checkAddress(L, 1, p, addr)) { lua_pushboolean(L, 0); return 1; }
     const char* s = luaL_checkstring(L, 2);
-    // Return success like CE (and the other write* bindings).
-    lua_pushboolean(L, writeExact(p, addr, s, strlen(s) + 1));
+    // writeString(address, text[, widechar]): the text alone, with no ending
+    // zero (it would overwrite the next byte). Returns success, as in CE.
+    if (lua_toboolean(L, 3)) {
+        const bool big = p->targetDescription().program.byteOrder == ByteOrder::Big;
+        const std::string wide = iconvString(s, "UTF-8", big ? "UTF-16BE" : "UTF-16LE");
+        lua_pushboolean(L, writeExact(p, addr, wide.data(), wide.size()));
+    } else lua_pushboolean(L, writeExact(p, addr, s, strlen(s)));
     return 1;
 }
 

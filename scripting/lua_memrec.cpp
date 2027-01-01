@@ -219,7 +219,7 @@ int l_mr_setAddress(lua_State* L) {
     if (lua_type(L, 2) == LUA_TSTRING) {
         const char* s = lua_tostring(L, 2);
         char* endp = nullptr;
-        uintptr_t v = (uintptr_t)strtoull(s, &endp, 0);
+        uintptr_t v = (uintptr_t)strtoull(s, &endp, 16);   // hex, with or without 0x, like every address
         // A fully-numeric string is a plain address; anything else (pointer deref
         // "[base]+off", module+offset, arithmetic) is a live-resolved expression.
         if (endp && *endp == '\0' && endp != s)
@@ -591,11 +591,11 @@ int l_mr__newindex(lua_State* L) {
         return 0;
     }
     if (strcmp(key, "AllowDecrease") == 0) {
-        if (auto* list = currentList(L)) list->setFreezeMode(ref->id, lua_toboolean(L, 2) ? 0 : 1);
+        if (auto* list = currentList(L)) list->setFreezeMode(ref->id, int(lua_toboolean(L, 2) ? FreezeMode::DecreaseOnly : FreezeMode::Normal));
         return 0;
     }
     if (strcmp(key, "AllowIncrease") == 0) {
-        if (auto* list = currentList(L)) list->setFreezeMode(ref->id, lua_toboolean(L, 2) ? 0 : 3);
+        if (auto* list = currentList(L)) list->setFreezeMode(ref->id, int(lua_toboolean(L, 2) ? FreezeMode::IncreaseOnly : FreezeMode::Normal));
         return 0;
     }
 

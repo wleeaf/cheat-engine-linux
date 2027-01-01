@@ -82,6 +82,7 @@ HotkeysDialog::HotkeysDialog(const QString& record, QList<HotkeyBinding> hotkeys
     actionCombo_ = new QComboBox(this);
     for (int action = 0; action < 8; ++action) actionCombo_->addItem(HotkeyBinding::actionName(action));
     valueEdit_ = new QLineEdit(this);
+    valueEdit_->setPlaceholderText(tr("Value"));
     auto* actionRow = new QHBoxLayout;
     actionRow->addWidget(actionCombo_);
     actionRow->addWidget(valueEdit_, 1);
@@ -117,7 +118,7 @@ HotkeysDialog::HotkeysDialog(const QString& record, QList<HotkeyBinding> hotkeys
         if (keysEdit_->hasFocus()) applyButton_->setFocus();
     });
     connect(actionCombo_, &QComboBox::currentIndexChanged, this, [this](int action) {
-        valueEdit_->setEnabled(HotkeyBinding::takesValue(action));
+        valueEdit_->setVisible(HotkeyBinding::takesValue(action));
     });
     connect(table_, &QTableWidget::currentCellChanged, this, [this](int row) { loadEditor(row); });
     connect(newButton, &QPushButton::clicked, this, [this]() {
@@ -162,7 +163,7 @@ void HotkeysDialog::loadEditor(int row) {
     keysEdit_->setKeySequence(QKeySequence(hotkey.keys));
     actionCombo_->setCurrentIndex(hotkey.action);
     valueEdit_->setText(hotkey.value);
-    valueEdit_->setEnabled(HotkeyBinding::takesValue(hotkey.action));
+    valueEdit_->setVisible(HotkeyBinding::takesValue(hotkey.action));
     descriptionEdit_->setText(hotkey.description);
     applyButton_->setText(editing_ >= 0 ? tr("Apply") : tr("Add"));
     deleteButton_->setEnabled(editing_ >= 0);

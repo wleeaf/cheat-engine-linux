@@ -3,6 +3,7 @@
 
 #include "gui/updater.hpp"
 #include "gui/settingsdialog.hpp"
+#include "gui/icons.hpp"
 #include "gui/theme.hpp"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -135,30 +136,31 @@ SettingsDialog::SettingsDialog(QWidget* parent) : QDialog(parent) {
     const QFontMetrics navMetrics(nav->font());
     for (const QString& name : pageNames)
         navTextWidth = std::max(navTextWidth, navMetrics.horizontalAdvance(name));
-    nav->setFixedWidth(std::max(160, navTextWidth + 48));
+    nav->setFixedWidth(std::max(176, navTextWidth + 76));
+    nav->setIconSize(QSize(20, 20));
     nav->setUniformItemSizes(true);
     nav->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     nav->setStyleSheet("QListWidget#settingsNav { padding: 4px; }"
                        "QListWidget#settingsNav::item { padding: 6px 10px; border-radius: 4px; }");
     auto* pages = new QStackedWidget;
-    auto addPage = [&](QWidget* w, const QString& name) {
+    auto addPage = [&](QWidget* w, IconId glyph) {
         auto* scroll = new QScrollArea;
         scroll->setWidgetResizable(true);
         scroll->setFrameShape(QFrame::NoFrame);
         scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         scroll->setWidget(w);
-        nav->addItem(name);
+        nav->addItem(new QListWidgetItem(icon(glyph), pageNames[nav->count()]));
         pages->addWidget(scroll);
     };
-    addPage(buildScanPage(),       pageNames[0]);
-    addPage(buildDisplayPage(),    pageNames[1]);
-    addPage(buildLanguagePage(),   pageNames[2]);
-    addPage(buildMemoryViewPage(), pageNames[3]);
-    addPage(buildDebuggerPage(),   pageNames[4]);
-    addPage(buildHotkeysPage(),    pageNames[5]);
-    addPage(buildNetworkPage(),    pageNames[6]);
-    addPage(buildLuaPage(),        pageNames[7]);
-    addPage(buildAgentPage(),      pageNames[8]);
+    addPage(buildScanPage(),       IconId::Scan);
+    addPage(buildDisplayPage(),    IconId::Display);
+    addPage(buildLanguagePage(),   IconId::Language);
+    addPage(buildMemoryViewPage(), IconId::MemoryView);
+    addPage(buildDebuggerPage(),   IconId::Debugger);
+    addPage(buildHotkeysPage(),    IconId::Keyboard);
+    addPage(buildNetworkPage(),    IconId::Network);
+    addPage(buildLuaPage(),        IconId::Lua);
+    addPage(buildAgentPage(),      IconId::Assistant);
 
     connect(nav, &QListWidget::currentRowChanged, pages, &QStackedWidget::setCurrentIndex);
     nav->setCurrentRow(0);
@@ -376,6 +378,7 @@ QWidget* SettingsDialog::buildLuaPage() {
         QDesktopServices::openUrl(QUrl::fromLocalFile(folder));
     });
     auto* row = new QHBoxLayout;
+    row->setSpacing(8);
     row->addWidget(path, 1);
     row->addWidget(open);
     form->addRow(tr("Autorun folder:"), row);
@@ -437,6 +440,7 @@ QWidget* SettingsDialog::buildAgentPage() {
     agentKeyEdit_->setPlaceholderText(tr("Paste a new key to save it"));
     auto* forget = new QPushButton(tr("Forget key"));
     auto* keyRow = new QHBoxLayout;
+    keyRow->setSpacing(8);
     keyRow->addWidget(agentKeyEdit_);
     keyRow->addWidget(forget);
     keyRow->addStretch(1);

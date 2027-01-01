@@ -61,11 +61,11 @@ static void allTypeNumberTests() {
         floatSpecial=floatSpecial && c.parseAllValues("nan") && first().empty();
         put(UINT64_C(0x40200000),4,order); c.compareType=ScanCompare::Unknown;auto original=first();
         c.compareType=ScanCompare::Less;
-        floatBounds=floatBounds && c.parseAllValues("2.50000001") && (first().allTypeCandidates(0)&16) &&
-            (next(original).allTypeCandidates(0)&16);
+        floatBounds=floatBounds && c.parseAllValues("2.50000001") && !(first().allTypeCandidates(0)&16) &&
+            c.parseAllValues("2.5000005") && (first().allTypeCandidates(0)&16) && (next(original).allTypeCandidates(0)&16);
         c.compareType=ScanCompare::Greater;
-        floatBounds=floatBounds && c.parseAllValues("2.49999999") && (first().allTypeCandidates(0)&16) &&
-            (next(original).allTypeCandidates(0)&16);
+        floatBounds=floatBounds && c.parseAllValues("2.49999999") && !(first().allTypeCandidates(0)&16) &&
+            c.parseAllValues("2.4999995") && (first().allTypeCandidates(0)&16) && (next(original).allTypeCandidates(0)&16);
         c.compareType=ScanCompare::Unknown; floatSpecial=floatSpecial && c.parseAllValues("") && first().allTypeCandidates(0)==63;
     }
     check(fraction,"All numeric literals preserve fractional and negative integer comparison boundaries in both byte orders");
@@ -73,7 +73,7 @@ static void allTypeNumberTests() {
     check(limits,"All numeric literals retain exact signed 64-bit boundaries independently of double rounding");
     check(deltas,"All delta literals reject fractional integer changes and preserve the complete unsigned distance across signed endpoints");
     check(floatSpecial,"All infinity searches and unknown nonfinite candidates never invent integer zero matches");
-    check(floatBounds,"All floating relational bounds retain double input precision rather than rounding to the candidate's width");
+    check(floatBounds,"All floating relational bounds round to the candidate's width, as in Cheat Engine");
     check(percentages,"All percentage comparisons use their own thresholds without requiring unrelated numeric search values");
     c.compareType=ScanCompare::Exact; c.parseAllValues("42");
     bool malformed=true;

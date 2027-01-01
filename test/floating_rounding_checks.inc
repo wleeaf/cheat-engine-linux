@@ -29,7 +29,8 @@ static void floatingRoundingTests() {
         }
         c.valueType=ValueType::Float;c.roundingType=0;c.floatTolerance=0;put(UINT64_C(0x40200000),4,order);
         c.compareType=ScanCompare::Unknown;auto captured=first();c.compareType=ScanCompare::Less;
-        relational=relational && c.parseFloatingValues("2.50000001") && first().count()==1 && next(captured).count()==1;
+        relational=relational && c.parseFloatingValues("2.50000001") && first().empty() && next(captured).empty() &&
+            c.parseFloatingValues("2.5000005") && first().count()==1 && next(captured).count()==1;
         c.compareType=ScanCompare::Between;
         relational=relational && c.parseFloatingValues("2.49999999","2.50000001") && first().count()==1;
         c.valueType=ValueType::Grouped;c.compareType=ScanCompare::Exact;c.roundingType=1;c.floatDecimals=1;
@@ -38,7 +39,7 @@ static void floatingRoundingTests() {
     check(rounded,"Rounded float and All first/next scans retain the full requested decimal boundary in both byte orders");
     check(truncated,"Truncated float and All scans cannot invent matches by rounding requested integers or fractions to float");
     check(extreme,"Extreme float and All scans preserve the full center/tolerance, including wide finite ranges without infinity matches");
-    check(relational,"Typed float relational and Between scans retain requested double precision through first and next scans");
+    check(relational,"Typed float relational and Between scans compare in the scanned type, as Cheat Engine does, through first and next scans");
     check(grouped,"Grouped float terms use their full requested value for rounded comparisons");
     c=ScanConfig{};c.valueType=ValueType::Float;c.floatValue=17;
     bool parsing=c.parseFloatingValues("3e-2") && c.floatValue==0.03 && c.floatDecimals==2 &&

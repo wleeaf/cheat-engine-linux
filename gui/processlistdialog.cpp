@@ -15,7 +15,10 @@
 #include <QSettings>
 #include <QCoreApplication>
 #include <sys/stat.h>
+#include "gui/icons.hpp"
 #include "gui/theme.hpp"
+#include <QFileInfo>
+#include <QHash>
 
 namespace ce::gui {
 
@@ -76,6 +79,7 @@ ProcessListDialog::ProcessListDialog(QWidget* parent) : QDialog(parent) {
     processList_->setHeaderLabels({tr("Name"), tr("PID"), tr("Memory"), tr("Command")});
     processList_->setRootIsDecorated(false);
     processList_->setUniformRowHeights(true);
+    processList_->setIconSize(QSize(18, 18));
     processList_->setAlternatingRowColors(true);
     processList_->setTextElideMode(Qt::ElideMiddle);
     processList_->setAllColumnsShowFocus(true);
@@ -143,6 +147,21 @@ static uint64_t residentBytes(pid_t pid) {
     return 0;
 }
 
+// The program's own icon where the desktop's icon theme has one under its name.
+static QIcon processIcon(const QString& name, const QString& command, const QIcon& fallback) {
+    static QHash<QString, QIcon> known;   // hundreds of processes, few programs
+    const QString program = QFileInfo(command.section(' ', 0, 0)).fileName();
+    const QString key = program.isEmpty() ? name : program;
+    auto it = known.find(key);
+    if (it == known.end()) {
+        QIcon themed;
+        for (const QString& candidate : {key, key.toLower(), name, name.toLower()})
+            if (themed.isNull() && !candidate.isEmpty() && QIcon::hasThemeIcon(candidate)) themed = QIcon::fromTheme(candidate);
+        it = known.insert(key, themed.isNull() ? fallback : themed);
+    }
+    return *it;
+}
+
 void ProcessListDialog::refreshList() {
     auto* selected = processList_->currentItem();
     qlonglong previousPid = selected ? selected->data(NameColumn, PidRole).toLongLong() : 0;
@@ -150,6 +169,7 @@ void ProcessListDialog::refreshList() {
     processList_->clear();
     os::LinuxProcessEnumerator enumerator;
     const uid_t me = geteuid();
+    const QIcon fallback = icon(IconId::Process);
     QTreeWidgetItem* reselect = nullptr;
     for (const auto& p : enumerator.list()) {
         const uint64_t rss = residentBytes(p.pid);
@@ -162,6 +182,7 @@ void ProcessListDialog::refreshList() {
         const QString name = QString::fromStdString(p.name);
         const QString command = QString::fromStdString(p.path);
         auto* item = new ProcessItem;
+        item->setIcon(NameColumn, processIcon(name, command, fallback));
         item->setText(NameColumn, p.sandboxed ? name + "  " + tr("[sandboxed]") : name);
         item->setText(PidColumn, QString::number(p.pid));
         item->setText(MemoryColumn, rss ? formatByteSize(rss) : QStringLiteral("-"));

@@ -1697,6 +1697,11 @@ public:
     bool setColor(int id, const std::string& v) override { auto* e = find(id); if (!e) return false; e->color = v; return true; }
     bool setScript(int id, const std::string& v) override { auto* e = find(id); if (!e) return false; e->script = v; return true; }
     void setActivationCallback(ActivationCallback cb) override { cb_ = std::move(cb); }
+    bool setFreezeMode(int id, int mode) override {
+        for (auto& e : entries_) if (e.id == id) { e.freezeMode = mode; return true; }
+        return false;
+    }
+
 private:
     std::vector<AddressEntrySnapshot> entries_;
     ActivationCallback cb_;
@@ -1741,6 +1746,20 @@ void test_lua_memrec() {
             std::abort();
         }
         printf("  property persistence: OK\n");
+    }
+
+    run("address text is hex, and AllowIncrease lets the value rise", R"(
+        local mr = getAddressList():getMemoryRecord(0)
+        mr.Address = "140001000"
+        assert(mr.Address == 0x140001000, "digits alone are hex")
+        mr.Address = "00401000"
+        assert(mr.Address == 0x401000, "leading zeros are not octal")
+        mr.AllowIncrease = true
+        mr.Address = 0xCAFE
+    )");
+    if (auto s = list.byId(seedId); !s || s->freezeMode != (int)FreezeMode::IncreaseOnly) {
+        printf("  AllowIncrease: FAILED\n");
+        std::abort();
     }
 
     run("createMemoryRecord global + by-description lookup", R"(

@@ -1,6 +1,7 @@
 #pragma once
 #include "gui/exceptionlists.hpp"
 #include "gui/changeregisters.hpp"
+#include <optional>
 #include <QSet>
 #include <QHash>
 #include <set>
@@ -44,7 +45,9 @@ public:
 
     /// Plant a software breakpoint at `addr` (e.g. from the disassembler's
     /// "set breakpoint" action). No-op if not attached.
-    void addBreakpointAt(uintptr_t addr, const QString& condition = QString());
+    /// Set a breakpoint, or arm again one that is switched off. Without a
+    /// condition an existing breakpoint keeps its own. False on failure.
+    bool addBreakpointAt(uintptr_t addr, const std::optional<QString>& condition = std::nullopt);
     /// Remove the software breakpoint at `addr`; false if none or cleanup failed.
     bool removeBreakpointAt(uintptr_t addr);
     /// Addresses of the armed software breakpoints (the Memory Viewer's markers).
@@ -53,6 +56,7 @@ public:
     // Accessors for automation/smoke tests.
     bool debugAttached() const { return session_ && session_->isAttached(); }
     bool debugStopped() const { return paused(); }
+    bool attached() const { return session_ && session_->isAttached(); }
     uintptr_t currentStopRip() const { return lastStopRip_; }
     /// Continue until execution reaches `addr` (a one-shot breakpoint), then stop.
     /// Public so the Memory Viewer's "Run to cursor" can target its own selected line.
@@ -128,6 +132,7 @@ private slots:
     void onStepOut();
     void onRunToCursor();
     void onDetach();
+    void disarmAllRows();
     void onAddBreakpoint();
     void onAddDataBreakpoint();   // hardware watchpoint (break on write/access)
     void onRemoveBreakpoint();

@@ -1,8 +1,13 @@
 #include "gui/theme.hpp"
+#include "gui/icons.hpp"
 
 #include <QApplication>
 #include <QCoreApplication>
 #include <QPalette>
+#include <QDialogButtonBox>
+#include <QProxyStyle>
+#include <QPushButton>
+#include <QStyleOption>
 #include <QFontInfo>
 #include <QStyleHints>
 #include <QSettings>
@@ -123,6 +128,93 @@ void onApplicationPaletteChange(QObject* context, std::function<void()> onChange
     PaletteChangeHub::instance().add(context, std::move(onChange));
 }
 
+
+namespace {
+// What a stylesheet can't do well, on top of the desktop's own style:
+//  - our icons in message boxes and in Qt's file dialog;
+//  - cell text that lines up with its column header, and check marks in lists
+//    (as sheet rules, `::item` and `::indicator` drew a second, native box
+//    beside ours and sent every cell through the slower sheet painter);
+//  - the confirming button of every dialog in the accent colour.
+class AppStyle final : public QProxyStyle {
+public:
+    int pixelMetric(PixelMetric metric, const QStyleOption* option, const QWidget* widget) const override {
+        switch (metric) {
+            case PM_FocusFrameHMargin:
+                if (qobject_cast<const QAbstractItemView*>(widget)) return 5;   // 6 px with Qt's own pixel
+                break;
+            case PM_IndicatorWidth:
+            case PM_IndicatorHeight:
+                if (qobject_cast<const QAbstractItemView*>(widget)) return 15;
+                break;
+            case PM_MessageBoxIconSize: return 40;
+            default: break;
+        }
+        return QProxyStyle::pixelMetric(metric, option, widget);
+    }
+
+    int styleHint(StyleHint hint, const QStyleOption* option, const QWidget* widget,
+                  QStyleHintReturn* data) const override {
+        if (hint == SH_DialogButtonBox_ButtonsHaveIcons) return 0;   // the same on every desktop
+        return QProxyStyle::styleHint(hint, option, widget, data);
+    }
+
+    QIcon standardIcon(StandardPixmap which, const QStyleOption* option, const QWidget* widget) const override {
+        switch (which) {
+            case SP_MessageBoxInformation: return icon(IconId::Info);
+            case SP_MessageBoxQuestion:    return icon(IconId::Help);
+            case SP_MessageBoxWarning:     return icon(IconId::Warning);
+            case SP_MessageBoxCritical:    return icon(IconId::Error);
+            case SP_FileDialogBack:
+            case SP_ArrowBack:             return icon(IconId::Back);
+            case SP_ArrowForward:          return icon(IconId::Forward);
+            case SP_FileDialogToParent:    return icon(IconId::StepOut);
+            case SP_FileDialogNewFolder:   return icon(IconId::Group);
+            case SP_DirIcon:
+            case SP_DirOpenIcon:
+            case SP_DirClosedIcon:         return icon(IconId::Group);
+            default: return QProxyStyle::standardIcon(which, option, widget);
+        }
+    }
+
+    void drawPrimitive(PrimitiveElement element, const QStyleOption* option, QPainter* p,
+                       const QWidget* widget) const override {
+        if (element != PE_IndicatorItemViewItemCheck) {
+            QProxyStyle::drawPrimitive(element, option, p, widget);
+            return;
+        }
+        const bool dark = isDarkTheme(), enabled = option->state & State_Enabled;
+        const bool on = option->state & State_On, partial = option->state & State_NoChange;
+        const QColor accent = enabled ? QColor(dark ? 0x89b4fa : 0x2f6fed) : QColor(dark ? 0x585b70 : 0xb5bac4);
+        const QColor edge = enabled ? QColor(dark ? 0x9399b2 : 0x737985) : accent;
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing);
+        const QRectF box = QRectF(option->rect).adjusted(0.5, 0.5, -0.5, -0.5);
+        p->setPen(on || partial ? accent : edge);
+        p->setBrush(on || partial ? accent : QColor(dark ? 0x181825 : 0xffffff));
+        p->drawRoundedRect(box, 2.5, 2.5);
+        if (on || partial) {
+            p->setPen(QPen(QColor(dark ? 0x1e1e2e : 0xffffff), box.width() / 7, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            auto at = [&](qreal x, qreal y) { return QPointF(box.x() + x * box.width(), box.y() + y * box.height()); };
+            if (partial) p->drawLine(at(0.25, 0.5), at(0.75, 0.5));
+            else p->drawPolyline(QPolygonF{at(0.22, 0.52), at(0.42, 0.72), at(0.78, 0.3)});
+        }
+        p->restore();
+    }
+
+    void polish(QWidget* widget) override {
+        QProxyStyle::polish(widget);
+        // The stylesheet reads the property right after this, so no re-polish.
+        if (auto* button = qobject_cast<QPushButton*>(widget))
+            if (auto* box = qobject_cast<QDialogButtonBox*>(button->parentWidget())) {
+                const auto role = box->buttonRole(button);
+                if (role == QDialogButtonBox::AcceptRole || role == QDialogButtonBox::YesRole)
+                    button->setProperty("primary", true);
+            }
+    }
+    using QProxyStyle::polish;
+};
+} // namespace
 
 static const char* kDarkStyleSheet = R"(
     QWidget { background-color: #1e1e2e; color: #cdd6f4; }
@@ -314,13 +406,13 @@ void applyTheme(bool dark) {
     qss.replace("%SECONDARY%", dark ? "#a6adc8" : "#606777");
     qss.replace("%DISABLED%", dark ? "#9399b2" : "#737985");
     qss += QString(R"(
-        QCheckBox::indicator, QAbstractItemView::indicator { width: 13px; height: 13px;
+        QCheckBox::indicator { width: 13px; height: 13px;
             border: 1px solid %1; border-radius: 2px; background: %2; }
-        QCheckBox::indicator:checked, QAbstractItemView::indicator:checked {
+        QCheckBox::indicator:checked {
             background: %3; border-color: %3; image: url("%4"); }
-        QCheckBox::indicator:indeterminate, QAbstractItemView::indicator:indeterminate {
+        QCheckBox::indicator:indeterminate {
             background: %3; border-color: %3; image: url("%5"); }
-        QCheckBox::indicator:disabled, QAbstractItemView::indicator:disabled { border-color: %6; }
+        QCheckBox::indicator:disabled { border-color: %6; }
     )").arg(dark ? "#9399b2" : "#737985", dark ? "#181825" : "#ffffff",
             dark ? "#89b4fa" : "#2f6fed",
             checkFile(dark ? QColor("#1e1e2e") : QColor("#ffffff"), false),
@@ -328,27 +420,33 @@ void applyTheme(bool dark) {
             dark ? "#585b70" : "#b5bac4");
     // Rules shared by both themes. Item views show the current row through the
     // selection colour, so the style's dotted focus frame around one cell is noise.
+    // Qt ignores a list row's padding unless the rule has a border or background.
     // A drop-down tool button gets the same chevron as a combo box, drawn inside
     // padding reserved for it (the default indicator overlapped the frame).
     qss += QString(R"(
         QAbstractItemView { outline: 0; }
-        QTableView::item { padding: 0px 5px; }
-        QListView::item { padding: 3px 6px; }
+        QListView::item { padding: 3px 6px; border: 0px solid transparent; }
         QListView::item:selected { background: palette(highlight); color: palette(highlighted-text); }
         QListView::item:hover:!selected { background: palette(alternate-base); }
         QAbstractScrollArea::corner { background: transparent; border: none; }
         QHeaderView::section:vertical { padding: 0 6px; }
-        QToolBar { padding: 4px; spacing: 6px; }
-        QToolBar::separator { background: %2; width: 1px; margin: 4px 4px; }
-        QToolButton[popupMode="2"] { padding-right: 24px; }
+        QToolBar { padding: 4px 6px; spacing: 2px; }
+        QToolBar::separator { background: %2; width: 1px; margin: 5px 5px; }
+        QToolBar QToolButton { background: transparent; border-color: transparent; padding: 5px 7px; }
+        QToolBar QToolButton:hover { background: %4; }
+        QToolBar QToolButton:pressed, QToolBar QToolButton:open { background: %5; }
+        QToolBar QToolButton:disabled { background: transparent; border-color: transparent; }
+        QFileDialog QToolButton { padding: 2px; }
+        QToolButton[popupMode="2"], QToolBar QToolButton[popupMode="2"] { padding-right: 24px; }
         QToolButton::menu-indicator { image: url("%1"); subcontrol-origin: padding;
             subcontrol-position: center right; right: 8px; width: 10px; height: 7px; }
         QToolButton::menu-indicator:pressed, QToolButton::menu-indicator:open { top: 0; left: 0; }
         QLabel#pageTitle { font-size: %3pt; font-weight: 600; background: transparent; }
         QFrame#hairline { background: %2; border: none; max-height: 1px; min-height: 1px; }
-    )").arg(arrowFile(arrow, /*up=*/false), dark ? "#313244" : "#e0e2e7")
+    )").arg(arrowFile(arrow, /*up=*/false), dark ? "#313244" : "#d4d7dd")
        // Titles follow the interface font (which honours the desktop's text scaling).
-       .arg(QString::number(std::max(10.0, QApplication::font().pointSizeF() * 1.2), 'f', 1));
+       .arg(QString::number(std::max(10.0, QApplication::font().pointSizeF() * 1.2), 'f', 1))
+       .arg(dark ? "#313244" : "#e6eaf1", dark ? "#45475a" : "#d6dde9");
     // Data tables take the Settings > Display monospace font through the sheet:
     // a font set with setFont() is dropped when Qt's stylesheet engine re-polishes
     // a reparented widget, a stylesheet font is not.
@@ -358,6 +456,10 @@ void applyTheme(bool dark) {
                    .arg(mono.family()).arg(mono.pointSize());
     }
     app->setProperty("ceDarkTheme", dark);
+    if (!app->property("ceAppStyle").toBool()) {   // once: it wraps the desktop's style
+        app->setProperty("ceAppStyle", true);
+        app->setStyle(new AppStyle);
+    }
     QPalette palette;
     const QColor text = dark ? QColor("#cdd6f4") : QColor("#1b1f24");
     palette.setColor(QPalette::Window, dark ? QColor("#1e1e2e") : QColor("#f4f5f7"));

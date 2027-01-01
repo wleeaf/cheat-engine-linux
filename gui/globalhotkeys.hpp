@@ -35,6 +35,10 @@ public:
 signals:
     /// `autoRepeat`: the key is held and this is a repeat of the press.
     void activated(int id, bool autoRepeat);
+    /// The desktop refused the shortcuts after registerHotkey() accepted them
+    /// (Wayland answers later). registerHotkey() returns false from now on:
+    /// register again to fall back.
+    void unavailable();
 
 private:
     struct Grab { quint32 keycode = 0; quint32 modmask = 0; };

@@ -111,8 +111,4 @@ std::expected<void,std::error_code> CodeWriteRecovery::restore() {
     if (matches) attempted_=0;
     return matches;
 }
-bool CodeWriteRecovery::overlaps(uintptr_t address,size_t size) const {
-    if (!size || !attempted_) return false;
-    return address>=address_ ? address-address_<attempted_ : address_-address<size;
-}
 }

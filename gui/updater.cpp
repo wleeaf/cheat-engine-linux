@@ -168,13 +168,13 @@ void UpdateChecker::start(bool userAsked) {
 UpdateDialog::UpdateDialog(const ReleaseInfo& release, QWidget* parent)
     : QDialog(parent), release_(release), network_(new QNetworkAccessManager(this)) {
     setWindowTitle(tr("Update available"));
-    setWindowIcon(icon(IconId::Update, IconTone::Accent));
+    setWindowIcon(icon(IconId::Update));
     resize(560, 460);
     auto* layout = new QVBoxLayout(this);
 
     auto* head = new QHBoxLayout;
     auto* badge = new QLabel;
-    badge->setPixmap(icon(IconId::Update, IconTone::Accent).pixmap(40, 40));
+    badge->setPixmap(icon(IconId::Update).pixmap(40, 40));
     head->addWidget(badge, 0, Qt::AlignTop);
     auto* title = new QLabel(tr("<b>Cheat Engine for Linux %1 is available.</b><br>You have %2.")
                                  .arg(release.version.toHtmlEscaped(), currentVersion()));

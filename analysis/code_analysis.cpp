@@ -226,14 +226,11 @@ std::vector<FunctionInfo> CodeAnalyzer::enumerateFunctions(ProcessHandle& proc, 
 
 std::vector<CallGraphEdge> CodeAnalyzer::buildCallGraph(ProcessHandle& proc, const ModuleInfo& module) {
     auto refs = findReferencedFunctions(proc, module);
-    auto functions = enumerateFunctions(proc, module);
 
     std::vector<uintptr_t> starts;
     starts.push_back(module.base);
-    for (const auto& fn : functions) {
-        if (fn.address >= module.base && fn.address < module.base + module.size)
-            starts.push_back(fn.address);
-    }
+    for (const auto& ref : refs)   // every call target starts a function
+        if (ref.target >= module.base && ref.target < module.base + module.size) starts.push_back(ref.target);
     std::sort(starts.begin(), starts.end());
     starts.erase(std::unique(starts.begin(), starts.end()), starts.end());
 

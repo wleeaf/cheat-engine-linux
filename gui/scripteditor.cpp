@@ -7,6 +7,8 @@
 #include "core/injection_gen.hpp"
 #include "core/expression.hpp"
 #include "symbols/elf_symbols.hpp"
+#include <QTextCursor>
+#include <QGuiApplication>
 #include <QVBoxLayout>
 #include <QApplication>
 #include <QHBoxLayout>
@@ -182,7 +184,8 @@ ScriptEditor::ScriptEditor(ProcessHandle* proc, AutoAssembler* autoAsm, QWidget*
         if (!self || path.isEmpty()) return;
         QFile f(path);
         if (f.open(QIODevice::ReadOnly)) {
-            editor_->setPlainText(QTextStream(&f).readAll());
+            replaceScript(QTextStream(&f).readAll());
+            if (!saveToEntry_) editor_->document()->setModified(false);   // the file holds it
         } else QMessageBox::warning(this, tr("Load failed"), f.errorString());
     });
 
@@ -195,6 +198,7 @@ ScriptEditor::ScriptEditor(ProcessHandle* proc, AutoAssembler* autoAsm, QWidget*
         const QByteArray bytes = editor_->toPlainText().toUtf8();
         if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.flush() || !file.commit())
             QMessageBox::warning(this, tr("Save failed"), file.errorString());
+        else if (!saveToEntry_) editor_->document()->setModified(false);
     });
 
     toolbar->setMovable(false);
@@ -203,15 +207,10 @@ ScriptEditor::ScriptEditor(ProcessHandle* proc, AutoAssembler* autoAsm, QWidget*
     toolbar->addSeparator();
     toolbar->addAction(checkBtn);
     toolbar->addAction(addTableBtn);
-    toolbar->addSeparator();
-    toolbar->addAction(loadBtn);
-    toolbar->addAction(saveBtn);
-    toolbar->addSeparator();
 
     toolbar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     // Icons beside the labels; small icons and padding keep the row on screen.
     toolbar->setIconSize(QSize(16, 16));
-    toolbar->setStyleSheet(QStringLiteral("QToolButton { padding: 4px 7px; }"));
     toolbar->widgetForAction(executeBtn_)->setObjectName("primaryButton");
     executeBtn_->setShortcut(QKeySequence("Ctrl+Return"));
     addAction(executeBtn_);
@@ -248,7 +247,7 @@ ScriptEditor::ScriptEditor(ProcessHandle* proc, AutoAssembler* autoAsm, QWidget*
                     QMessageBox::Yes);
                 if (answer == QMessageBox::Cancel) return;
                 if (answer == QMessageBox::Yes) {
-                    editor_->setPlainText(body);
+                    replaceScript(body);
                     return;
                 }
             }
@@ -260,6 +259,16 @@ ScriptEditor::ScriptEditor(ProcessHandle* proc, AutoAssembler* autoAsm, QWidget*
     templateAction->setToolTip(tr("Generate a template for the selected instruction (Ctrl+I)"));
     if (auto* button = qobject_cast<QToolButton*>(toolbar->widgetForAction(templateAction)))
         button->setPopupMode(QToolButton::InstantPopup);
+    // Files last, as icons: in a narrow window these give way, not the templates.
+    toolbar->addSeparator();
+    toolbar->addAction(loadBtn);
+    toolbar->addAction(saveBtn);
+    for (auto* action : {loadBtn, saveBtn}) {
+        action->setToolTip(QStringLiteral("%1 (%2)").arg(action->text(),
+            action->shortcut().toString(QKeySequence::NativeText)));
+        if (auto* button = qobject_cast<QToolButton*>(toolbar->widgetForAction(action)))
+            button->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    }
 
     addToolBar(toolbar);
 
@@ -298,6 +307,17 @@ void ScriptEditor::setScript(const std::string& script) {
     editor_->setPlainText(QString::fromStdString(script));
 }
 
+// Replace the whole script as one edit: Ctrl+Z brings the old one back, and
+// closing knows there is something to save (setPlainText forgets both).
+void ScriptEditor::replaceScript(const QString& text) {
+    QTextCursor cursor(editor_->document());
+    cursor.beginEditBlock();
+    cursor.select(QTextCursor::Document);
+    cursor.insertText(text);
+    cursor.endEditBlock();
+    editor_->moveCursor(QTextCursor::Start);
+}
+
 void ScriptEditor::setTableButtonText(const QString& t) {
     if (addTableBtn_) addTableBtn_->setText(t);
 }
@@ -306,19 +326,34 @@ ScriptEditor::~ScriptEditor() {
     cleanupInjection(false);
 }
 
-void ScriptEditor::closeEvent(QCloseEvent* event) {
-    if (saveToEntry_ && editor_->document()->isModified()) {
-        QPointer<ScriptEditor> self(this);
-        const auto answer = QMessageBox::question(this, tr("Unsaved script"),
-            tr("Save the changes to \"%1\" in the cheat table?").arg(defaultDescription_),
+// Ask about a script that would be lost. False: keep the editor open.
+bool ScriptEditor::confirmClose() {
+    if (!editor_->document()->isModified()) return true;
+    QPointer<ScriptEditor> self(this);
+    const auto ask = [this](const QString& text) {
+        return QMessageBox::question(this, tr("Unsaved script"), text,
             QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Save);
-        if (!self) return;
-        if (answer == QMessageBox::Cancel || (answer == QMessageBox::Save && !saveToEntryNow())) {
-            event->ignore();
-            return;
-        }
+    };
+    if (saveToEntry_) {
+        const auto answer = ask(tr("Save the changes to \"%1\" in the cheat table?").arg(defaultDescription_));
+        if (!self) return true;
+        return answer == QMessageBox::Discard || (answer == QMessageBox::Save && saveToEntryNow());
     }
-    if (!cleanupInjection()) { event->ignore(); return; }
+    // A script that is in no table and no file yet. Headless, nobody can answer.
+    if (!addToTable_ || editor_->toPlainText().trimmed().isEmpty() ||
+        QGuiApplication::platformName() == "offscreen" || QGuiApplication::platformName() == "minimal") return true;
+    const auto answer = ask(tr("Add this script to the cheat table before closing?"));
+    if (!self) return true;
+    if (answer == QMessageBox::Save) onAddToTable();
+    if (!self) return true;
+    return answer == QMessageBox::Discard || (answer == QMessageBox::Save && !editor_->document()->isModified());
+}
+
+void ScriptEditor::closeEvent(QCloseEvent* event) {
+    QPointer<ScriptEditor> self(this);
+    const bool close = confirmClose();
+    if (!self) return;
+    if (!close || !cleanupInjection()) { event->ignore(); return; }
     QMainWindow::closeEvent(event);
 }
 
@@ -523,7 +558,7 @@ void ScriptEditor::onGenerateInjection(ce::InjectionKind kind) {
     }
     injectionAddress_ = *address;
     injectionSize_ = size;
-    editor_->setPlainText(QString::fromStdString(script));
+    replaceScript(QString::fromStdString(script));
     output_->clear();
     output_->setTextColor(ce::gui::editorPalette().success);
     output_->append(tr("Generated injection at 0x%1. Edit the code in newmem.").arg(QString::number(*address, 16)));
@@ -548,6 +583,7 @@ void ScriptEditor::onAddToTable() {
         defaultDescription_, &ok);
     if (!self || !ok) return;
     addToTable_(desc, script);
+    editor_->document()->setModified(false);
     output_->setTextColor(ce::gui::editorPalette().success);
     output_->append(tr("Saved to the cheat table. Toggle its checkbox to enable/disable."));
 }

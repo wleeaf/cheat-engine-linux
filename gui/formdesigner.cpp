@@ -57,6 +57,7 @@ FormDesigner::FormDesigner(QWidget* parent) : QMainWindow(parent) {
     auto* paletteCol = new QVBoxLayout;
     paletteCol->addWidget(new QLabel(tr("<b>Palette</b>")));
     paletteList_ = new QListWidget;
+    paletteList_->ensurePolished();   // rows are measured with the theme's padding
     // The type travels in the item data so the label can be translated.
     auto addPaletteItem = [&](const QString& label, const char* type) {
         auto* item = new QListWidgetItem(label, paletteList_);

@@ -19,8 +19,8 @@ static bool has(const std::string& text,const char* part) {return text.find(part
 // One Cheat Engine record inside a whole table.
 static std::string ceTable(const std::string& records) {return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<CheatTable CheatEngineTableVersion=\"45\">\n<CheatEntries>\n"+records+"</CheatEntries>\n</CheatTable>\n";}
 int main() {
-    // A watchdog for a hang; ThreadSanitizer runs this about ten times slower.
-#if defined(__SANITIZE_THREAD__)
+    // A watchdog for a hang; the sanitizers run this about ten times slower.
+#if defined(__SANITIZE_THREAD__) || defined(__SANITIZE_ADDRESS__)
     alarm(300);
 #else
     alarm(20);

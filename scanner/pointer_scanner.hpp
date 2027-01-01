@@ -117,7 +117,9 @@ public:
 
 private:
     std::vector<Entry>       byTarget_;    // sorted by pointsTo
-    std::vector<uint32_t>    byLocated_;   // indices into byTarget_, sorted by locatedAt
+    // Indices into byTarget_, sorted by locatedAt; built by the first valueAt().
+    mutable std::vector<uint32_t> byLocated_;
+    mutable bool             located_ = false;
     std::vector<ModuleInfo>  modules_;
     bool                     truncated_ = false;
     uintptr_t moduleBase(const std::string& name) const;

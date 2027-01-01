@@ -95,7 +95,7 @@
 <context>
     <name>DebuggerWindow</name>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="444"/>
+        <location filename="../gui/debuggerwindow.cpp" line="479"/>
         <source>if %1</source>
         <translation>如果 %1</translation>
     </message>
@@ -400,17 +400,17 @@ Linux 只允许程序在获准 ptrace 另一个进程时读取其内存。当 ke
         <translation>作弊表格 (*.ct *.CT);;JSON 表格 (*.json *.JSON);;所有文件 (*)</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="907"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="903"/>
         <source>Scan value</source>
         <translation>扫描数值</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="917"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="913"/>
         <source>Enter a value for this scan.</source>
         <translation>请输入用于此扫描的数值。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="918"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="914"/>
         <source>&quot;%1&quot; is not a number (or does not fit in 64 bits).</source>
         <translation>“%1”不是数字（或超出 64 位范围）。</translation>
     </message>
@@ -499,42 +499,42 @@ Linux 只允许程序在获准 ptrace 另一个进程时读取其内存。当 ke
 <context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="108"/>
+        <location filename="../gui/settingsdialog.cpp" line="109"/>
         <source>byte</source>
         <translation>字节</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="109"/>
+        <location filename="../gui/settingsdialog.cpp" line="110"/>
         <source>bytes</source>
         <translation>字节</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="110"/>
+        <location filename="../gui/settingsdialog.cpp" line="111"/>
         <source>%1 %2</source>
         <translation>%1 %2</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="395"/>
+        <location filename="../gui/settingsdialog.cpp" line="397"/>
         <source>Using %1 from the environment.</source>
         <translation>使用环境变量中的 %1。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="405"/>
+        <location filename="../gui/settingsdialog.cpp" line="407"/>
         <source>A key is saved in the system keyring.</source>
         <translation>密钥已保存在系统密钥环中。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="407"/>
+        <location filename="../gui/settingsdialog.cpp" line="409"/>
         <source>A key is set until Cheat Engine closes (no keyring was available).</source>
         <translation>密钥仅在 Cheat Engine 关闭前有效（没有可用的密钥环）。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="410"/>
+        <location filename="../gui/settingsdialog.cpp" line="412"/>
         <source>No key yet. Create one at console.anthropic.com.</source>
         <translation>尚无密钥。请在 console.anthropic.com 创建。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="412"/>
+        <location filename="../gui/settingsdialog.cpp" line="414"/>
         <source>No key set; local servers usually need none.</source>
         <translation>未设置密钥；本地服务器通常不需要。</translation>
     </message>
@@ -589,12 +589,12 @@ Linux 只允许程序在获准 ptrace 另一个进程时读取其内存。当 ke
 <context>
     <name>Theme</name>
     <message>
-        <location filename="../gui/theme.cpp" line="573"/>
+        <location filename="../gui/theme.cpp" line="674"/>
         <source>%1  (main)</source>
         <translation>%1  (主线程)</translation>
     </message>
     <message>
-        <location filename="../gui/theme.cpp" line="574"/>
+        <location filename="../gui/theme.cpp" line="675"/>
         <source>%1  %2 (main)</source>
         <translation>%1  %2 (主线程)</translation>
     </message>
@@ -619,27 +619,27 @@ Linux 只允许程序在获准 ptrace 另一个进程时读取其内存。当 ke
 <context>
     <name>ce::gui::AboutDialog</name>
     <message>
-        <location filename="../gui/aboutdialog.cpp" line="12"/>
+        <location filename="../gui/aboutdialog.cpp" line="15"/>
         <source>About Cheat Engine for Linux</source>
         <translation>关于 Cheat Engine for Linux</translation>
     </message>
     <message>
-        <location filename="../gui/aboutdialog.cpp" line="17"/>
+        <location filename="../gui/aboutdialog.cpp" line="20"/>
         <source>&lt;h2 style=&apos;margin-bottom:2px&apos;&gt;Cheat Engine for Linux&lt;/h2&gt;&lt;p style=&apos;margin-top:0&apos;&gt;Version %1&lt;/p&gt;&lt;p&gt;A memory scanner, debugger and code injection tool for native Linux, Wine and Proton programs.&lt;/p&gt;&lt;p&gt;Free and open source under the MIT license.&lt;/p&gt;&lt;p&gt;&lt;a href=&apos;https://github.com/wleeaf/cheat-engine-linux&apos;&gt;Website&lt;/a&gt; · &lt;a href=&apos;https://github.com/wleeaf/cheat-engine-linux/issues&apos;&gt;Report a problem&lt;/a&gt;&lt;/p&gt;</source>
         <translation>&lt;h2 style=&apos;margin-bottom:2px&apos;&gt;Cheat Engine for Linux&lt;/h2&gt;&lt;p style=&apos;margin-top:0&apos;&gt;版本 %1&lt;/p&gt;&lt;p&gt;用于原生 Linux、Wine 和 Proton 程序的内存扫描器、调试器和代码注入工具。&lt;/p&gt;&lt;p&gt;基于 MIT 许可证的自由开源软件。&lt;/p&gt;&lt;p&gt;&lt;a href=&apos;https://github.com/wleeaf/cheat-engine-linux&apos;&gt;网站&lt;/a&gt; · &lt;a href=&apos;https://github.com/wleeaf/cheat-engine-linux/issues&apos;&gt;报告问题&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../gui/aboutdialog.cpp" line="31"/>
+        <location filename="../gui/aboutdialog.cpp" line="41"/>
         <source>About</source>
         <translation>关于</translation>
     </message>
     <message>
-        <location filename="../gui/aboutdialog.cpp" line="33"/>
+        <location filename="../gui/aboutdialog.cpp" line="43"/>
         <source>&lt;p&gt;Modelled on &lt;a href=&apos;https://github.com/cheat-engine/cheat-engine&apos;&gt;Cheat Engine&lt;/a&gt; by Dark Byte and its contributors: its windows, its Lua API and its cheat table format are the reference. No Cheat Engine code is used.&lt;/p&gt;&lt;p&gt;Built with:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;a href=&apos;https://www.qt.io&apos;&gt;Qt&lt;/a&gt; %1 (LGPL-3.0): the interface&lt;/li&gt;&lt;li&gt;&lt;a href=&apos;https://www.capstone-engine.org&apos;&gt;Capstone&lt;/a&gt; (BSD-3-Clause): the disassembler&lt;/li&gt;&lt;li&gt;&lt;a href=&apos;https://www.keystone-engine.org&apos;&gt;Keystone&lt;/a&gt; (GPL-2.0): the assembler&lt;/li&gt;&lt;li&gt;&lt;a href=&apos;https://www.lua.org&apos;&gt;Lua&lt;/a&gt; 5.3 (MIT): the scripting engine&lt;/li&gt;&lt;li&gt;&lt;a href=&apos;https://github.com/leethomason/tinyxml2&apos;&gt;TinyXML-2&lt;/a&gt; (zlib): cheat table files&lt;/li&gt;&lt;li&gt;&lt;a href=&apos;https://sourceware.org/elfutils/&apos;&gt;elfutils libdw&lt;/a&gt; (LGPL-3.0-or-later or GPL-2.0-or-later): debug information&lt;/li&gt;&lt;li&gt;&lt;a href=&apos;https://zlib.net&apos;&gt;zlib&lt;/a&gt; (zlib): compressed transfers&lt;/li&gt;&lt;li&gt;&lt;a href=&apos;https://www.surina.net/soundtouch/&apos;&gt;SoundTouch&lt;/a&gt; (LGPL-2.1), when present: pitch-corrected audio under the speedhack&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;The license texts of this program, Lua and TinyXML-2 are installed under &lt;code&gt;share/licenses/cheat-engine-linux&lt;/code&gt;.&lt;/p&gt;</source>
         <translation>&lt;p&gt;以 Dark Byte 及其贡献者开发的 &lt;a href=&apos;https://github.com/cheat-engine/cheat-engine&apos;&gt;Cheat Engine&lt;/a&gt; 为蓝本：其窗口、Lua API 和作弊表格式是参照标准。本程序未使用 Cheat Engine 的代码。&lt;/p&gt;&lt;p&gt;使用以下组件构建：&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;a href=&apos;https://www.qt.io&apos;&gt;Qt&lt;/a&gt; %1（LGPL-3.0）：界面&lt;/li&gt;&lt;li&gt;&lt;a href=&apos;https://www.capstone-engine.org&apos;&gt;Capstone&lt;/a&gt;（BSD-3-Clause）：反汇编器&lt;/li&gt;&lt;li&gt;&lt;a href=&apos;https://www.keystone-engine.org&apos;&gt;Keystone&lt;/a&gt;（GPL-2.0）：汇编器&lt;/li&gt;&lt;li&gt;&lt;a href=&apos;https://www.lua.org&apos;&gt;Lua&lt;/a&gt; 5.3（MIT）：脚本引擎&lt;/li&gt;&lt;li&gt;&lt;a href=&apos;https://github.com/leethomason/tinyxml2&apos;&gt;TinyXML-2&lt;/a&gt;（zlib）：作弊表文件&lt;/li&gt;&lt;li&gt;&lt;a href=&apos;https://sourceware.org/elfutils/&apos;&gt;elfutils libdw&lt;/a&gt;（LGPL-3.0-or-later 或 GPL-2.0-or-later）：调试信息&lt;/li&gt;&lt;li&gt;&lt;a href=&apos;https://zlib.net&apos;&gt;zlib&lt;/a&gt;（zlib）：压缩传输&lt;/li&gt;&lt;li&gt;&lt;a href=&apos;https://www.surina.net/soundtouch/&apos;&gt;SoundTouch&lt;/a&gt;（LGPL-2.1，如已安装）：加速齿轮下保持音调的音频&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;本程序、Lua 和 TinyXML-2 的许可证文本安装在 &lt;code&gt;share/licenses/cheat-engine-linux&lt;/code&gt; 下。&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../gui/aboutdialog.cpp" line="55"/>
+        <location filename="../gui/aboutdialog.cpp" line="65"/>
         <source>Credits</source>
         <translation>致谢</translation>
     </message>
@@ -674,11 +674,11 @@ Linux 只允许程序在获准 ptrace 另一个进程时读取其内存。当 ke
     <message>
         <location filename="../gui/addresslist_model.cpp" line="826"/>
         <location filename="../gui/addresslist_model.cpp" line="871"/>
-        <location filename="../gui/addresslist_model.cpp" line="1570"/>
-        <location filename="../gui/addresslist_model.cpp" line="1574"/>
-        <location filename="../gui/addresslist_model.cpp" line="1578"/>
-        <location filename="../gui/addresslist_model.cpp" line="1591"/>
-        <location filename="../gui/addresslist_model.cpp" line="1595"/>
+        <location filename="../gui/addresslist_model.cpp" line="1576"/>
+        <location filename="../gui/addresslist_model.cpp" line="1580"/>
+        <location filename="../gui/addresslist_model.cpp" line="1584"/>
+        <location filename="../gui/addresslist_model.cpp" line="1597"/>
+        <location filename="../gui/addresslist_model.cpp" line="1601"/>
         <source>Value edit failed</source>
         <translation>数值编辑失败</translation>
     </message>
@@ -738,79 +738,79 @@ Linux 只允许程序在获准 ptrace 另一个进程时读取其内存。当 ke
         <translation>数值</translation>
     </message>
     <message>
-        <location filename="../gui/addresslist_model.cpp" line="1432"/>
+        <location filename="../gui/addresslist_model.cpp" line="1438"/>
         <source>Byte</source>
         <translation>字节</translation>
     </message>
     <message>
-        <location filename="../gui/addresslist_model.cpp" line="1433"/>
+        <location filename="../gui/addresslist_model.cpp" line="1439"/>
         <source>2 Bytes</source>
         <translation>2 字节</translation>
     </message>
     <message>
-        <location filename="../gui/addresslist_model.cpp" line="1434"/>
-        <location filename="../gui/addresslist_model.cpp" line="1447"/>
+        <location filename="../gui/addresslist_model.cpp" line="1440"/>
+        <location filename="../gui/addresslist_model.cpp" line="1453"/>
         <source>4 Bytes</source>
         <translation>4 字节</translation>
     </message>
     <message>
-        <location filename="../gui/addresslist_model.cpp" line="1435"/>
+        <location filename="../gui/addresslist_model.cpp" line="1441"/>
         <source>8 Bytes</source>
         <translation>8 字节</translation>
     </message>
     <message>
-        <location filename="../gui/addresslist_model.cpp" line="1436"/>
+        <location filename="../gui/addresslist_model.cpp" line="1442"/>
         <source>Float</source>
         <translation>浮点数</translation>
     </message>
     <message>
-        <location filename="../gui/addresslist_model.cpp" line="1437"/>
+        <location filename="../gui/addresslist_model.cpp" line="1443"/>
         <source>Double</source>
         <translation>双精度浮点数</translation>
     </message>
     <message>
-        <location filename="../gui/addresslist_model.cpp" line="1438"/>
+        <location filename="../gui/addresslist_model.cpp" line="1444"/>
         <source>String</source>
         <translation>字符串</translation>
     </message>
     <message>
-        <location filename="../gui/addresslist_model.cpp" line="1439"/>
+        <location filename="../gui/addresslist_model.cpp" line="1445"/>
         <source>Unicode String</source>
         <translation>Unicode 字符串</translation>
     </message>
     <message>
-        <location filename="../gui/addresslist_model.cpp" line="1440"/>
+        <location filename="../gui/addresslist_model.cpp" line="1446"/>
         <source>Array of byte</source>
         <translation>字节数组</translation>
     </message>
     <message>
-        <location filename="../gui/addresslist_model.cpp" line="1441"/>
+        <location filename="../gui/addresslist_model.cpp" line="1447"/>
         <source>Binary</source>
         <translation>二进制</translation>
     </message>
     <message>
-        <location filename="../gui/addresslist_model.cpp" line="1442"/>
+        <location filename="../gui/addresslist_model.cpp" line="1448"/>
         <source>All</source>
         <translation>全部</translation>
     </message>
     <message>
-        <location filename="../gui/addresslist_model.cpp" line="1443"/>
+        <location filename="../gui/addresslist_model.cpp" line="1449"/>
         <source>Grouped</source>
         <translation>分组</translation>
     </message>
     <message>
-        <location filename="../gui/addresslist_model.cpp" line="1444"/>
+        <location filename="../gui/addresslist_model.cpp" line="1450"/>
         <source>Custom</source>
         <translation>自定义</translation>
     </message>
     <message>
-        <location filename="../gui/addresslist_model.cpp" line="1445"/>
+        <location filename="../gui/addresslist_model.cpp" line="1451"/>
         <source>Pointer</source>
         <translation>指针</translation>
     </message>
     <message>
-        <location filename="../gui/addresslist_model.cpp" line="1570"/>
-        <location filename="../gui/addresslist_model.cpp" line="1591"/>
+        <location filename="../gui/addresslist_model.cpp" line="1576"/>
+        <location filename="../gui/addresslist_model.cpp" line="1597"/>
         <source>The pointer path does not resolve right now.</source>
         <translation>指针路径当前无法解析。</translation>
     </message>
@@ -1349,7 +1349,7 @@ My health shows 100. Find it and keep it at 100.</source>
     </message>
     <message>
         <location filename="../gui/changeaddressdialog.cpp" line="34"/>
-        <location filename="../gui/changeaddressdialog.cpp" line="84"/>
+        <location filename="../gui/changeaddressdialog.cpp" line="89"/>
         <source>Pointer</source>
         <translation>指针</translation>
     </message>
@@ -1364,72 +1364,72 @@ My health shows 100. Find it and keep it at 100.</source>
         <translation>地址：</translation>
     </message>
     <message>
-        <location filename="../gui/changeaddressdialog.cpp" line="75"/>
+        <location filename="../gui/changeaddressdialog.cpp" line="80"/>
         <source>Type:</source>
         <translation>类型：</translation>
     </message>
     <message>
-        <location filename="../gui/changeaddressdialog.cpp" line="78"/>
+        <location filename="../gui/changeaddressdialog.cpp" line="83"/>
         <source>Length:</source>
         <translation>长度：</translation>
     </message>
     <message>
-        <location filename="../gui/changeaddressdialog.cpp" line="85"/>
+        <location filename="../gui/changeaddressdialog.cpp" line="90"/>
         <source>Hexadecimal</source>
         <translation>十六进制</translation>
     </message>
     <message>
-        <location filename="../gui/changeaddressdialog.cpp" line="87"/>
+        <location filename="../gui/changeaddressdialog.cpp" line="92"/>
         <source>Signed</source>
         <translation>有符号</translation>
     </message>
     <message>
-        <location filename="../gui/changeaddressdialog.cpp" line="89"/>
+        <location filename="../gui/changeaddressdialog.cpp" line="94"/>
         <source>Unicode</source>
         <translation>Unicode</translation>
     </message>
     <message>
-        <location filename="../gui/changeaddressdialog.cpp" line="113"/>
+        <location filename="../gui/changeaddressdialog.cpp" line="118"/>
         <source>Base:</source>
         <translation>基址：</translation>
     </message>
     <message>
-        <location filename="../gui/changeaddressdialog.cpp" line="119"/>
+        <location filename="../gui/changeaddressdialog.cpp" line="124"/>
         <source>Add offset</source>
         <translation>添加偏移</translation>
     </message>
     <message>
-        <location filename="../gui/changeaddressdialog.cpp" line="189"/>
+        <location filename="../gui/changeaddressdialog.cpp" line="194"/>
         <source>Enter an address.</source>
         <translation>请输入地址。</translation>
     </message>
     <message>
-        <location filename="../gui/changeaddressdialog.cpp" line="198"/>
+        <location filename="../gui/changeaddressdialog.cpp" line="203"/>
         <source>&quot;%1&quot; is not a hexadecimal offset.</source>
         <translation>“%1”不是十六进制偏移量。</translation>
     </message>
     <message>
-        <location filename="../gui/changeaddressdialog.cpp" line="202"/>
+        <location filename="../gui/changeaddressdialog.cpp" line="207"/>
         <source>The length must be between 1 and 65536.</source>
         <translation>长度必须在 1 到 65536 之间。</translation>
     </message>
     <message>
-        <location filename="../gui/changeaddressdialog.cpp" line="209"/>
+        <location filename="../gui/changeaddressdialog.cpp" line="214"/>
         <source>&quot;%1&quot; does not resolve to an address.</source>
         <translation>无法将“%1”解析为地址。</translation>
     </message>
     <message>
-        <location filename="../gui/changeaddressdialog.cpp" line="262"/>
+        <location filename="../gui/changeaddressdialog.cpp" line="267"/>
         <source>→ ?? (does not resolve)</source>
         <translation>→ ??（无法解析）</translation>
     </message>
     <message>
-        <location filename="../gui/changeaddressdialog.cpp" line="313"/>
+        <location filename="../gui/changeaddressdialog.cpp" line="318"/>
         <source>Offset:</source>
         <translation>偏移：</translation>
     </message>
     <message>
-        <location filename="../gui/changeaddressdialog.cpp" line="320"/>
+        <location filename="../gui/changeaddressdialog.cpp" line="325"/>
         <source>Remove this offset</source>
         <translation>移除此偏移</translation>
     </message>
@@ -1731,8 +1731,8 @@ My health shows 100. Find it and keep it at 100.</source>
     </message>
     <message>
         <location filename="../gui/codefilter.cpp" line="58"/>
-        <source>Filter out</source>
-        <translation>筛选</translation>
+        <source>Keep only</source>
+        <translation>只保留</translation>
     </message>
     <message>
         <location filename="../gui/codefilter.cpp" line="60"/>
@@ -1822,12 +1822,12 @@ My health shows 100. Find it and keep it at 100.</source>
         <translation>已设置 %1 个断点。在游戏中进行操作，然后点击停止。</translation>
     </message>
     <message>
-        <location filename="../gui/codefilter.cpp" line="217"/>
+        <location filename="../gui/codefilter.cpp" line="218"/>
         <source>Addresses executed since last filter operation: %1</source>
         <translation>自上次过滤以来执行过的地址：%1</translation>
     </message>
     <message>
-        <location filename="../gui/codefilter.cpp" line="218"/>
+        <location filename="../gui/codefilter.cpp" line="219"/>
         <source>%1 addresses in the list</source>
         <translation>列表中有 %1 个地址</translation>
     </message>
@@ -2298,178 +2298,178 @@ My health shows 100. Find it and keep it at 100.</source>
 <context>
     <name>ce::gui::DebuggerWindow</name>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="64"/>
+        <location filename="../gui/debuggerwindow.cpp" line="65"/>
         <source>Debugger</source>
         <translation>调试器</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="72"/>
+        <location filename="../gui/debuggerwindow.cpp" line="73"/>
         <source>Continue</source>
         <translation>继续</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="73"/>
+        <location filename="../gui/debuggerwindow.cpp" line="74"/>
         <source>Step Into</source>
         <translation>单步进入</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="74"/>
+        <location filename="../gui/debuggerwindow.cpp" line="75"/>
         <source>Step Over</source>
         <translation>单步跳过</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="75"/>
+        <location filename="../gui/debuggerwindow.cpp" line="76"/>
         <source>Step Out</source>
         <translation>单步跳出</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="76"/>
+        <location filename="../gui/debuggerwindow.cpp" line="77"/>
         <source>Run to Cursor</source>
         <translation>运行到光标</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="77"/>
+        <location filename="../gui/debuggerwindow.cpp" line="78"/>
         <source>Detach</source>
         <translation>分离</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="84"/>
+        <location filename="../gui/debuggerwindow.cpp" line="91"/>
         <source>Break on exceptions</source>
         <translation>异常时中断</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="89"/>
+        <location filename="../gui/debuggerwindow.cpp" line="98"/>
         <source>SIGSEGV (segfault)</source>
         <translation>SIGSEGV（段错误）</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="90"/>
+        <location filename="../gui/debuggerwindow.cpp" line="99"/>
         <source>SIGILL (illegal instruction)</source>
         <translation>SIGILL（非法指令）</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="91"/>
+        <location filename="../gui/debuggerwindow.cpp" line="100"/>
         <source>SIGFPE (FP / divide-by-zero)</source>
         <translation>SIGFPE（浮点 / 除零）</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="92"/>
+        <location filename="../gui/debuggerwindow.cpp" line="101"/>
         <source>SIGBUS (bus error)</source>
         <translation>SIGBUS（总线错误）</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="93"/>
+        <location filename="../gui/debuggerwindow.cpp" line="102"/>
         <source>SIGABRT (abort)</source>
         <translation>SIGABRT（中止）</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="110"/>
+        <location filename="../gui/debuggerwindow.cpp" line="119"/>
         <source>Break on all signals (except the ignore list)</source>
         <translation>在所有信号上中断（忽略列表除外）</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="116"/>
+        <location filename="../gui/debuggerwindow.cpp" line="125"/>
         <source>Exception ignore list...</source>
         <translation>异常忽略列表...</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="122"/>
+        <location filename="../gui/debuggerwindow.cpp" line="131"/>
         <source>Exception region list...</source>
         <translation>异常区域列表...</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="132"/>
+        <location filename="../gui/debuggerwindow.cpp" line="141"/>
         <source>Not attached</source>
         <translation>未附加</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="145"/>
+        <location filename="../gui/debuggerwindow.cpp" line="154"/>
         <source>The disassembly around the stopped thread&apos;s instruction pointer appears here.</source>
         <translation>停止线程指令指针附近的反汇编将显示在这里。</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="154"/>
+        <location filename="../gui/debuggerwindow.cpp" line="163"/>
         <source>Stack of the stopped thread</source>
         <translation>已停止线程的栈</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="161"/>
+        <location filename="../gui/debuggerwindow.cpp" line="170"/>
         <source>memory address (hex), then Enter</source>
         <translation>内存地址（十六进制），然后按回车</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="169"/>
+        <location filename="../gui/debuggerwindow.cpp" line="178"/>
         <source>&lt;span style=&quot;color:%1&quot;&gt;Type an address above and press Enter to dump memory here.&lt;/span&gt;</source>
         <translation>&lt;span style=&quot;color:%1&quot;&gt;在上方输入地址并按回车，即可在此转储内存。&lt;/span&gt;</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="182"/>
+        <location filename="../gui/debuggerwindow.cpp" line="191"/>
         <source>Thread:</source>
         <translation>线程：</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="195"/>
+        <location filename="../gui/debuggerwindow.cpp" line="204"/>
         <source>Double-click a value to edit the register while the thread is stopped</source>
         <translation>线程停止时双击数值即可编辑寄存器</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="199"/>
+        <location filename="../gui/debuggerwindow.cpp" line="208"/>
         <source>Flags:</source>
         <translation>标志位：</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="201"/>
+        <location filename="../gui/debuggerwindow.cpp" line="210"/>
         <source>Status flags of the currently stopped thread</source>
         <translation>当前停止线程的状态标志位</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="204"/>
+        <location filename="../gui/debuggerwindow.cpp" line="213"/>
         <source>Breakpoints</source>
         <translation>断点</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="208"/>
+        <location filename="../gui/debuggerwindow.cpp" line="217"/>
         <source>address (hex), then Add</source>
         <translation>地址（十六进制），然后点击“添加”</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="209"/>
+        <location filename="../gui/debuggerwindow.cpp" line="218"/>
         <source>Add</source>
         <translation>添加</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="210"/>
+        <location filename="../gui/debuggerwindow.cpp" line="219"/>
         <source>Data BP...</source>
         <translation>数据断点...</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="211"/>
+        <location filename="../gui/debuggerwindow.cpp" line="220"/>
         <source>Hardware watchpoint: break when an address is written or accessed</source>
         <translation>硬件监视点：当地址被写入或访问时中断</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="217"/>
+        <location filename="../gui/debuggerwindow.cpp" line="226"/>
         <source>Check to enable/disable · double-click to set/edit its condition</source>
         <translation>勾选以启用/禁用 · 双击设置/编辑条件</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="230"/>
+        <location filename="../gui/debuggerwindow.cpp" line="240"/>
         <source>Stop the target to enable/disable breakpoints</source>
         <translation>停止目标后才能启用/禁用断点</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="240"/>
+        <location filename="../gui/debuggerwindow.cpp" line="250"/>
         <source>Could not enable breakpoint</source>
         <translation>无法启用断点</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="251"/>
-        <location filename="../gui/debuggerwindow.cpp" line="552"/>
+        <location filename="../gui/debuggerwindow.cpp" line="261"/>
+        <location filename="../gui/debuggerwindow.cpp" line="589"/>
         <source>Breakpoint cleanup pending: %1</source>
         <translation>断点清理未完成：%1</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="259"/>
+        <location filename="../gui/debuggerwindow.cpp" line="269"/>
         <source>No breakpoints yet.
 Add one above, or press F5
 on a line of code.</source>
@@ -2478,301 +2478,303 @@ on a line of code.</source>
 或在代码行上按 F5。</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="263"/>
+        <location filename="../gui/debuggerwindow.cpp" line="273"/>
         <source>Remove</source>
         <translation>移除</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="264"/>
+        <location filename="../gui/debuggerwindow.cpp" line="274"/>
         <source>Remove the selected breakpoint</source>
         <translation>移除选中的断点</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="316"/>
+        <location filename="../gui/debuggerwindow.cpp" line="326"/>
         <source>Attach failed: %1</source>
         <translation>附加失败：%1</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="318"/>
+        <location filename="../gui/debuggerwindow.cpp" line="328"/>
         <source>No process attached</source>
         <translation>未附加进程</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="346"/>
+        <location filename="../gui/debuggerwindow.cpp" line="356"/>
         <source>Running...</source>
         <translation>运行中...</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="352"/>
-        <location filename="../gui/debuggerwindow.cpp" line="687"/>
-        <location filename="../gui/debuggerwindow.cpp" line="700"/>
+        <location filename="../gui/debuggerwindow.cpp" line="362"/>
+        <location filename="../gui/debuggerwindow.cpp" line="725"/>
+        <location filename="../gui/debuggerwindow.cpp" line="738"/>
         <source>Continue failed, still stopped: %1</source>
         <translation>继续失败，仍处于停止状态：%1</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="366"/>
+        <location filename="../gui/debuggerwindow.cpp" line="376"/>
         <source>Stepping... (Detach ends a step that does not return)</source>
         <translation>单步执行中...（分离会结束无法返回的单步）</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="389"/>
-        <location filename="../gui/debuggerwindow.cpp" line="726"/>
+        <location filename="../gui/debuggerwindow.cpp" line="399"/>
+        <location filename="../gui/debuggerwindow.cpp" line="764"/>
         <source>Run-to-cursor cleanup pending: %1</source>
         <translation>运行到光标清理未完成：%1</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="405"/>
+        <location filename="../gui/debuggerwindow.cpp" line="422"/>
         <source>Detached</source>
         <translation>已分离</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="411"/>
+        <location filename="../gui/debuggerwindow.cpp" line="438"/>
         <source>Invalid breakpoint address</source>
         <translation>无效的断点地址</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="418"/>
-        <location filename="../gui/debuggerwindow.cpp" line="498"/>
-        <location filename="../gui/debuggerwindow.cpp" line="581"/>
+        <location filename="../gui/debuggerwindow.cpp" line="445"/>
+        <location filename="../gui/debuggerwindow.cpp" line="535"/>
+        <location filename="../gui/debuggerwindow.cpp" line="618"/>
         <source>Stop the target before setting a breakpoint</source>
         <translation>设置断点前请先停止目标</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="431"/>
+        <location filename="../gui/debuggerwindow.cpp" line="412"/>
+        <location filename="../gui/debuggerwindow.cpp" line="452"/>
+        <location filename="../gui/debuggerwindow.cpp" line="465"/>
         <source>Failed to set breakpoint at %1</source>
         <translation>在 %1 处设置断点失败</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="451"/>
+        <location filename="../gui/debuggerwindow.cpp" line="486"/>
         <source>(hits: %1)</source>
         <translation>（命中：%1）</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="473"/>
+        <location filename="../gui/debuggerwindow.cpp" line="510"/>
         <source>Conditional breakpoint</source>
         <translation>条件断点</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="474"/>
+        <location filename="../gui/debuggerwindow.cpp" line="511"/>
         <source>Break only when this expression is true
 (Lua; register names accept either case, also available in ctx, e.g. &quot;%1&quot;):</source>
         <translation>仅在以下表达式为真时中断
 （Lua；寄存器名不区分大小写，也可用于 ctx，例如“%1”）：</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="523"/>
+        <location filename="../gui/debuggerwindow.cpp" line="560"/>
         <source>Edit breakpoint condition</source>
         <translation>编辑断点条件</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="524"/>
+        <location filename="../gui/debuggerwindow.cpp" line="561"/>
         <source>Break only when this expression is true (empty = unconditional):</source>
         <translation>仅在以下表达式为真时中断（留空表示无条件）：</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="529"/>
+        <location filename="../gui/debuggerwindow.cpp" line="566"/>
         <source>The breakpoint was removed while editing</source>
         <translation>编辑期间该断点已被移除</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="545"/>
+        <location filename="../gui/debuggerwindow.cpp" line="582"/>
         <source>Wait for the step to finish (or Detach) before removing a breakpoint</source>
         <translation>请等待单步结束（或分离）后再移除断点</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="586"/>
+        <location filename="../gui/debuggerwindow.cpp" line="623"/>
         <source>Data breakpoint</source>
         <translation>数据断点</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="589"/>
+        <location filename="../gui/debuggerwindow.cpp" line="626"/>
         <source>address (hex)</source>
         <translation>地址（十六进制）</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="592"/>
+        <location filename="../gui/debuggerwindow.cpp" line="629"/>
         <source>Writes</source>
         <translation>写入</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="593"/>
+        <location filename="../gui/debuggerwindow.cpp" line="630"/>
         <source>Reads or writes</source>
         <translation>读取或写入</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="596"/>
+        <location filename="../gui/debuggerwindow.cpp" line="633"/>
         <source>%1 byte</source>
         <translation>%1 字节</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="596"/>
+        <location filename="../gui/debuggerwindow.cpp" line="633"/>
         <source>%1 bytes</source>
         <translation>%1 字节</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="598"/>
+        <location filename="../gui/debuggerwindow.cpp" line="635"/>
         <source>Address:</source>
         <translation>地址：</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="599"/>
+        <location filename="../gui/debuggerwindow.cpp" line="636"/>
         <source>Break on:</source>
         <translation>中断条件：</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="600"/>
+        <location filename="../gui/debuggerwindow.cpp" line="637"/>
         <source>Size:</source>
         <translation>大小：</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="602"/>
+        <location filename="../gui/debuggerwindow.cpp" line="639"/>
         <source>Set</source>
         <translation>设置</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="609"/>
+        <location filename="../gui/debuggerwindow.cpp" line="646"/>
         <source>Invalid address</source>
         <translation>无效地址</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="616"/>
+        <location filename="../gui/debuggerwindow.cpp" line="653"/>
         <source>No free debug register (max 4 hardware breakpoints)</source>
         <translation>没有空闲调试寄存器（最多 4 个硬件断点）</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="638"/>
+        <location filename="../gui/debuggerwindow.cpp" line="675"/>
         <source>Thread is exiting; stopped on tid %1</source>
         <translation>线程正在退出；停止在 tid %1</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="648"/>
+        <location filename="../gui/debuggerwindow.cpp" line="685"/>
         <source>Process executed a new program; previous breakpoints cleared</source>
         <translation>进程已执行新程序；之前的断点已清除</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="652"/>
+        <location filename="../gui/debuggerwindow.cpp" line="690"/>
         <source>Process exited</source>
         <translation>进程已退出</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="714"/>
+        <location filename="../gui/debuggerwindow.cpp" line="752"/>
         <source>Could not change the registers at %1: %2</source>
         <translation>无法修改 %1 处的寄存器：%2</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="751"/>
+        <location filename="../gui/debuggerwindow.cpp" line="789"/>
         <source>Stopped at %1 (tid %2)</source>
         <translation>停止于 %1（tid %2）</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="809"/>
+        <location filename="../gui/debuggerwindow.cpp" line="847"/>
         <source>&lt;unreadable at %1&gt;</source>
         <translation>&lt;无法读取 %1&gt;</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="861"/>
+        <location filename="../gui/debuggerwindow.cpp" line="899"/>
         <source>Invalid address: %1</source>
         <translation>无效地址：%1</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="951"/>
+        <location filename="../gui/debuggerwindow.cpp" line="989"/>
         <source>Flags: %1</source>
         <translation>标志位：%1</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="952"/>
-        <location filename="../gui/debuggerwindow.cpp" line="963"/>
-        <location filename="../gui/debuggerwindow.cpp" line="972"/>
+        <location filename="../gui/debuggerwindow.cpp" line="990"/>
+        <location filename="../gui/debuggerwindow.cpp" line="1001"/>
+        <location filename="../gui/debuggerwindow.cpp" line="1010"/>
         <source>Unavailable</source>
         <translation>不可用</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="1007"/>
+        <location filename="../gui/debuggerwindow.cpp" line="1045"/>
         <source>%1 needs a %2-bit hexadecimal value</source>
         <translation>%1 需要 %2 位的十六进制数值</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="1013"/>
+        <location filename="../gui/debuggerwindow.cpp" line="1051"/>
         <source>Register edit failed: %1</source>
         <translation>寄存器编辑失败：%1</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="1016"/>
+        <location filename="../gui/debuggerwindow.cpp" line="1054"/>
         <source>Invalid hexadecimal register value</source>
         <translation>无效的十六进制寄存器数值</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="1051"/>
+        <location filename="../gui/debuggerwindow.cpp" line="1089"/>
         <source>&lt;instruction architecture unavailable&gt;</source>
         <translation>&lt;指令架构不可用&gt;</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="1056"/>
+        <location filename="../gui/debuggerwindow.cpp" line="1094"/>
         <source>&lt;no process&gt;</source>
         <translation>&lt;无进程&gt;</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="1157"/>
+        <location filename="../gui/debuggerwindow.cpp" line="1195"/>
         <source>(will jump)</source>
         <translation>（将跳转）</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="1157"/>
+        <location filename="../gui/debuggerwindow.cpp" line="1195"/>
         <source>(no jump)</source>
         <translation>（不跳转）</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="1170"/>
+        <location filename="../gui/debuggerwindow.cpp" line="1208"/>
         <source>&lt;unable to read code at %1&gt;</source>
         <translation>&lt;无法读取 %1 处的代码&gt;</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="1211"/>
+        <location filename="../gui/debuggerwindow.cpp" line="1249"/>
         <source>&lt;stack register format unavailable&gt;</source>
         <translation>&lt;栈寄存器格式不可用&gt;</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="1303"/>
+        <location filename="../gui/debuggerwindow.cpp" line="1341"/>
         <source>Cannot read the instruction at %1</source>
         <translation>无法读取 %1 处的指令</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="1310"/>
+        <location filename="../gui/debuggerwindow.cpp" line="1348"/>
         <source>No instruction at %1</source>
         <translation>在 %1 处没有指令</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="1313"/>
+        <location filename="../gui/debuggerwindow.cpp" line="1351"/>
         <source>Remove the breakpoint on this instruction before replacing it with NOPs</source>
         <translation>替换为 NOP 前请先移除此指令上的断点</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="1317"/>
+        <location filename="../gui/debuggerwindow.cpp" line="1355"/>
         <source>Could not replace the instruction at %1 with NOPs</source>
         <translation>无法将 %1 处的指令替换为 NOP</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="1329"/>
+        <location filename="../gui/debuggerwindow.cpp" line="1367"/>
         <source>Set breakpoint here</source>
         <translation>在此处设置断点</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="1330"/>
+        <location filename="../gui/debuggerwindow.cpp" line="1368"/>
         <source>Set conditional breakpoint...</source>
         <translation>设置条件断点...</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="1331"/>
+        <location filename="../gui/debuggerwindow.cpp" line="1369"/>
         <source>Change register at this location...</source>
         <translation>在此位置修改寄存器...</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="1332"/>
+        <location filename="../gui/debuggerwindow.cpp" line="1370"/>
         <source>Replace with NOPs</source>
         <translation>替换为 NOP</translation>
     </message>
     <message>
-        <location filename="../gui/debuggerwindow.cpp" line="1336"/>
+        <location filename="../gui/debuggerwindow.cpp" line="1374"/>
         <source>Run to cursor</source>
         <translation>运行到光标处</translation>
     </message>
@@ -2780,154 +2782,154 @@ on a line of code.</source>
 <context>
     <name>ce::gui::DisasmView</name>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1125"/>
+        <location filename="../gui/memorybrowser.cpp" line="1128"/>
         <source>Address: 0x%1</source>
         <translation>地址：0x%1</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1128"/>
+        <location filename="../gui/memorybrowser.cpp" line="1131"/>
         <source>Copy address</source>
         <translation>复制地址</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1129"/>
+        <location filename="../gui/memorybrowser.cpp" line="1132"/>
         <source>Copy bytes (%1 instructions)</source>
         <translation>复制字节（%1 条指令）</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1130"/>
+        <location filename="../gui/memorybrowser.cpp" line="1133"/>
         <source>Copy bytes</source>
         <translation>复制字节</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1131"/>
+        <location filename="../gui/memorybrowser.cpp" line="1134"/>
         <source>Copy lines (%1)</source>
         <translation>复制行（%1）</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1132"/>
+        <location filename="../gui/memorybrowser.cpp" line="1135"/>
         <source>Copy line</source>
         <translation>复制行</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1139"/>
+        <location filename="../gui/memorybrowser.cpp" line="1142"/>
         <source>Follow operand</source>
         <translation>跟随操作数</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1146"/>
+        <location filename="../gui/memorybrowser.cpp" line="1149"/>
         <source>Remove breakpoint</source>
         <translation>移除断点</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1148"/>
+        <location filename="../gui/memorybrowser.cpp" line="1151"/>
         <source>Set software breakpoint</source>
         <translation>设置软件断点</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1149"/>
+        <location filename="../gui/memorybrowser.cpp" line="1152"/>
         <source>Set hardware exec breakpoint</source>
         <translation>设置硬件执行断点</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1153"/>
+        <location filename="../gui/memorybrowser.cpp" line="1156"/>
         <source>Label this address…</source>
         <translation>为此地址添加标签…</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1154"/>
+        <location filename="../gui/memorybrowser.cpp" line="1157"/>
         <source>Set comment…</source>
         <translation>设置注释…</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1155"/>
+        <location filename="../gui/memorybrowser.cpp" line="1158"/>
         <source>Add this address to the list</source>
         <translation>将此地址添加到列表</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1156"/>
+        <location filename="../gui/memorybrowser.cpp" line="1159"/>
         <source>Find references to this address</source>
         <translation>查找对此地址的引用</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1157"/>
+        <location filename="../gui/memorybrowser.cpp" line="1160"/>
         <source>Find out what addresses this instruction accesses</source>
         <translation>查找此指令访问的地址</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1158"/>
+        <location filename="../gui/memorybrowser.cpp" line="1161"/>
         <source>Change register at this location...</source>
         <translation>在此位置修改寄存器...</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1159"/>
+        <location filename="../gui/memorybrowser.cpp" line="1162"/>
         <source>Assemble instruction…</source>
         <translation>汇编指令…</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1161"/>
+        <location filename="../gui/memorybrowser.cpp" line="1164"/>
         <source>NOP %1 instructions (%2 bytes)</source>
         <translation>NOP %1 条指令（%2 字节）</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1162"/>
+        <location filename="../gui/memorybrowser.cpp" line="1165"/>
         <source>NOP this instruction (%1 byte)</source>
         <translation>NOP 此指令（%1 字节）</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1163"/>
+        <location filename="../gui/memorybrowser.cpp" line="1166"/>
         <source>NOP this instruction (%1 bytes)</source>
         <translation>NOP 此指令（%1 字节）</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1165"/>
+        <location filename="../gui/memorybrowser.cpp" line="1168"/>
         <source>Auto Assemble</source>
         <translation>自动汇编</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1166"/>
+        <location filename="../gui/memorybrowser.cpp" line="1169"/>
         <source>Create code injection here</source>
         <translation>在此创建代码注入</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1167"/>
+        <location filename="../gui/memorybrowser.cpp" line="1170"/>
         <source>Create AOB injection here</source>
         <translation>在此创建 AOB 注入</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1168"/>
+        <location filename="../gui/memorybrowser.cpp" line="1171"/>
         <source>Save region to file…</source>
         <translation>将区域保存到文件…</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1169"/>
+        <location filename="../gui/memorybrowser.cpp" line="1172"/>
         <source>Load region from file…</source>
         <translation>从文件加载区域…</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1281"/>
+        <location filename="../gui/memorybrowser.cpp" line="1284"/>
         <source>Cannot read this process&apos;s memory (permission denied).
 Run Cheat Engine with ptrace rights: sudo setcap cap_sys_ptrace+ep &lt;cheatengine&gt;, run as root, or set kernel.yama.ptrace_scope=0.</source>
         <translation>无法读取此进程的内存（权限不足）。
 请以 ptrace 权限运行 Cheat Engine：sudo setcap cap_sys_ptrace+ep &lt;cheatengine&gt;、以 root 身份运行，或设置 kernel.yama.ptrace_scope=0。</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1285"/>
+        <location filename="../gui/memorybrowser.cpp" line="1288"/>
         <source>No readable memory at this address.</source>
         <translation>此地址没有可读内存。</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1463"/>
+        <location filename="../gui/memorybrowser.cpp" line="1466"/>
         <source>No data at this address.</source>
         <translation>此地址没有数据。</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1629"/>
+        <location filename="../gui/memorybrowser.cpp" line="1632"/>
         <source>(will jump)</source>
         <translation>（将跳转）</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1629"/>
+        <location filename="../gui/memorybrowser.cpp" line="1632"/>
         <source>(no jump)</source>
         <translation>（不跳转）</translation>
     </message>
@@ -4180,6 +4182,10 @@ Applying it will grow the file (zero-filling the gap). Continue?</source>
 <context>
     <name>ce::gui::MainWindow</name>
     <message>
+        <source>The desktop did not allow global hotkeys: they work while this window is focused.</source>
+        <translation>桌面环境不允许全局热键：热键仅在本窗口获得焦点时有效。</translation>
+    </message>
+    <message>
         <location filename="../gui/mainwindow.cpp" line="207"/>
         <source>Select file</source>
         <translation>选择文件</translation>
@@ -4207,17 +4213,17 @@ Applying it will grow the file (zero-filling the gap). Continue?</source>
         <translation>请使用“文件 &gt; 连接到 ceserver”重新连接。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="259"/>
+        <location filename="../gui/mainwindow.cpp" line="257"/>
         <source>Process %1 has exited</source>
         <translation>进程 %1 已退出</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="260"/>
+        <location filename="../gui/mainwindow.cpp" line="258"/>
         <source>Open another process with Ctrl+O.</source>
         <translation>使用 Ctrl+O 打开另一个进程。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="261"/>
+        <location filename="../gui/mainwindow.cpp" line="259"/>
         <source>Target process exited</source>
         <translation>目标进程已退出</translation>
     </message>
@@ -4268,11 +4274,6 @@ Applying it will grow the file (zero-filling the gap). Continue?</source>
         <translation>保存扫描结果...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="152"/>
-        <source>Generate Trainer Lua Script...</source>
-        <translation>生成修改器 Lua 脚本...</translation>
-    </message>
-    <message>
         <location filename="../gui/mainwindow_menus.cpp" line="154"/>
         <source>Connect to ceserver...</source>
         <translation>连接到 ceserver...</translation>
@@ -4318,7 +4319,7 @@ Applying it will grow the file (zero-filling the gap). Continue?</source>
         <translation>.Net</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="3061"/>
+        <location filename="../gui/mainwindow.cpp" line="3089"/>
         <location filename="../gui/mainwindow_menus.cpp" line="172"/>
         <source>Mono dissector...</source>
         <translation>Mono 剖析器...</translation>
@@ -4339,21 +4340,21 @@ Applying it will grow the file (zero-filling the gap). Continue?</source>
         <translation>内存查看器...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2729"/>
+        <location filename="../gui/mainwindow.cpp" line="2757"/>
         <location filename="../gui/mainwindow_menus.cpp" line="206"/>
         <source>AI Assistant</source>
         <translation>AI 助手</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="3010"/>
-        <location filename="../gui/mainwindow.cpp" line="3016"/>
+        <location filename="../gui/mainwindow.cpp" line="3038"/>
+        <location filename="../gui/mainwindow.cpp" line="3044"/>
         <location filename="../gui/mainwindow_menus.cpp" line="214"/>
         <location filename="../gui/mainwindow_menus.cpp" line="344"/>
         <source>Auto Assemble...</source>
         <translation>自动汇编...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="548"/>
+        <location filename="../gui/mainwindow.cpp" line="547"/>
         <location filename="../gui/mainwindow_menus.cpp" line="218"/>
         <source>Add Address</source>
         <translation>添加地址</translation>
@@ -4364,7 +4365,7 @@ Applying it will grow the file (zero-filling the gap). Continue?</source>
         <translation>添加地址...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1443"/>
+        <location filename="../gui/mainwindow.cpp" line="1452"/>
         <location filename="../gui/mainwindow_menus.cpp" line="220"/>
         <source>Add Group</source>
         <translation>添加分组</translation>
@@ -4542,17 +4543,17 @@ Applying it will grow the file (zero-filling the gap). Continue?</source>
         <translation>保存内存区域</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2587"/>
-        <location filename="../gui/mainwindow.cpp" line="2628"/>
-        <location filename="../gui/mainwindow.cpp" line="3036"/>
-        <location filename="../gui/mainwindow.cpp" line="3055"/>
-        <location filename="../gui/mainwindow.cpp" line="3074"/>
-        <location filename="../gui/mainwindow.cpp" line="3080"/>
+        <location filename="../gui/mainwindow.cpp" line="2614"/>
+        <location filename="../gui/mainwindow.cpp" line="2656"/>
+        <location filename="../gui/mainwindow.cpp" line="3064"/>
+        <location filename="../gui/mainwindow.cpp" line="3083"/>
+        <location filename="../gui/mainwindow.cpp" line="3102"/>
+        <location filename="../gui/mainwindow.cpp" line="3108"/>
         <location filename="../gui/mainwindow_menus.cpp" line="371"/>
         <location filename="../gui/mainwindow_menus.cpp" line="425"/>
         <location filename="../gui/mainwindow_menus.cpp" line="512"/>
         <location filename="../gui/mainwindow_menus.cpp" line="653"/>
-        <location filename="../gui/mainwindow_menus.cpp" line="871"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="873"/>
         <source>Open a process first.</source>
         <translation>请先打开一个进程。</translation>
     </message>
@@ -4572,13 +4573,13 @@ Applying it will grow the file (zero-filling the gap). Continue?</source>
         <translation>例如 7f3a00001000</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="726"/>
+        <location filename="../gui/mainwindow.cpp" line="725"/>
         <location filename="../gui/mainwindow_menus.cpp" line="390"/>
         <source>From:</source>
         <translation>起始地址：</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="731"/>
+        <location filename="../gui/mainwindow.cpp" line="730"/>
         <location filename="../gui/mainwindow_menus.cpp" line="391"/>
         <source>To:</source>
         <translation>结束地址：</translation>
@@ -4602,7 +4603,7 @@ Applying it will grow the file (zero-filling the gap). Continue?</source>
         <location filename="../gui/mainwindow_menus.cpp" line="410"/>
         <location filename="../gui/mainwindow_menus.cpp" line="531"/>
         <location filename="../gui/mainwindow_menus.cpp" line="665"/>
-        <location filename="../gui/mainwindow_menus.cpp" line="797"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="799"/>
         <source>The process is no longer open.</source>
         <translation>该进程已不再处于打开状态。</translation>
     </message>
@@ -4613,12 +4614,13 @@ Applying it will grow the file (zero-filling the gap). Continue?</source>
     </message>
     <message>
         <location filename="../gui/mainwindow_menus.cpp" line="416"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="683"/>
         <source>Could not write %1.</source>
         <translation>无法写入 %1。</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow_menus.cpp" line="417"/>
-        <location filename="../gui/mainwindow_menus.cpp" line="682"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="684"/>
         <source>Saved</source>
         <translation>已保存</translation>
     </message>
@@ -4672,10 +4674,10 @@ Click Allocate to reserve memory in the target.</source>
         <location filename="../gui/mainwindow_menus.cpp" line="452"/>
         <location filename="../gui/mainwindow_menus.cpp" line="599"/>
         <location filename="../gui/mainwindow_menus.cpp" line="644"/>
-        <location filename="../gui/mainwindow_menus.cpp" line="1035"/>
-        <location filename="../gui/mainwindow_menus.cpp" line="1062"/>
-        <location filename="../gui/mainwindow_menus.cpp" line="1093"/>
-        <location filename="../gui/mainwindow_menus.cpp" line="1146"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1037"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1064"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1095"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1148"/>
         <source>Close</source>
         <translation>关闭</translation>
     </message>
@@ -4761,7 +4763,7 @@ Click Allocate to reserve memory in the target.</source>
     <message>
         <location filename="../gui/mainwindow_menus.cpp" line="581"/>
         <location filename="../gui/mainwindow_process.cpp" line="508"/>
-        <location filename="../gui/mainwindow_scan.cpp" line="811"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="807"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
@@ -4829,7 +4831,7 @@ Click Allocate to reserve memory in the target.</source>
         <translation>分组扫描模式（偏移:数值，4 字节）：</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1480"/>
+        <location filename="../gui/mainwindow.cpp" line="1489"/>
         <location filename="../gui/mainwindow_menus.cpp" line="642"/>
         <source>Copy</source>
         <translation>复制</translation>
@@ -4847,6 +4849,7 @@ Click Allocate to reserve memory in the target.</source>
         <location filename="../gui/mainwindow_menus.cpp" line="665"/>
         <location filename="../gui/mainwindow_menus.cpp" line="668"/>
         <location filename="../gui/mainwindow_menus.cpp" line="671"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="683"/>
         <source>Save Disassembly</source>
         <translation>保存反汇编</translation>
     </message>
@@ -4876,70 +4879,75 @@ Click Allocate to reserve memory in the target.</source>
         <translation>保存反汇编</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="682"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="684"/>
         <source>Wrote %1 instructions to %2.</source>
         <translation>已将 %1 条指令写入 %2。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="686"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="688"/>
         <source>Wait for process...</source>
         <translation>等待进程...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="688"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="690"/>
         <source>Wait for process</source>
         <translation>等待进程</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="689"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="691"/>
         <source>Name (or part of the name) of the program to wait for.
 Cheat Engine opens it as soon as it starts:</source>
         <translation>要等待的程序名称（或名称的一部分）。
 Cheat Engine 会在它启动时立即打开它：</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="695"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="697"/>
         <source>Watching for &apos;%1&apos;…</source>
         <translation>正在监视“%1”…</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="709"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="711"/>
         <source>Snapshot</source>
         <translation>快照</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="713"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="715"/>
         <source>Capture writable regions</source>
         <translation>捕获可写区域</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2587"/>
-        <location filename="../gui/mainwindow.cpp" line="2628"/>
-        <location filename="../gui/mainwindow.cpp" line="3036"/>
-        <location filename="../gui/mainwindow.cpp" line="3055"/>
-        <location filename="../gui/mainwindow.cpp" line="3074"/>
-        <location filename="../gui/mainwindow.cpp" line="3080"/>
-        <location filename="../gui/mainwindow_menus.cpp" line="715"/>
+        <location filename="../gui/mainwindow.cpp" line="2614"/>
+        <location filename="../gui/mainwindow.cpp" line="2656"/>
+        <location filename="../gui/mainwindow.cpp" line="3064"/>
+        <location filename="../gui/mainwindow.cpp" line="3083"/>
+        <location filename="../gui/mainwindow.cpp" line="3102"/>
+        <location filename="../gui/mainwindow.cpp" line="3108"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="717"/>
         <source>No process</source>
         <translation>没有进程</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="715"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="152"/>
+        <source>Generate Trainer Source (C)...</source>
+        <translation>生成修改器源码 (C)...</translation>
+    </message>
+    <message>
+        <location filename="../gui/mainwindow_menus.cpp" line="717"/>
         <source>Open a process before capturing a snapshot.</source>
         <translation>请先打开进程再捕获快照。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="725"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="727"/>
         <source>Snapshot failed</source>
         <translation>快照失败</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="729"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="731"/>
         <source>Captured %1 region(s), %2 total.</source>
         <translation>已捕获 %1 个区域，共 %2。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="732"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="734"/>
         <source>
 
 The snapshot stopped at its %1 limit: writable memory after that point is not included.</source>
@@ -4948,43 +4956,43 @@ The snapshot stopped at its %1 limit: writable memory after that point is not in
 快照在达到 %1 上限时停止：该点之后的可写内存不包含在内。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="734"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="736"/>
         <source>Snapshot captured</source>
         <translation>已捕获快照</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="736"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="738"/>
         <source>Diff against current</source>
         <translation>与当前比较</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="738"/>
-        <location filename="../gui/mainwindow_menus.cpp" line="788"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="740"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="790"/>
         <source>Need both</source>
         <translation>需要两者</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="738"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="740"/>
         <source>Capture a baseline snapshot first, then open a process.</source>
         <translation>请先捕获基线快照，然后打开进程。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="752"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="754"/>
         <source>Diff failed</source>
         <translation>比较失败</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="756"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="758"/>
         <source>Diff</source>
         <translation>比较</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="756"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="758"/>
         <source>No byte-level differences detected.</source>
         <translation>未检测到字节级差异。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="761"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="763"/>
         <source>1 byte changed since the baseline.
 
 </source>
@@ -4993,7 +5001,7 @@ The snapshot stopped at its %1 limit: writable memory after that point is not in
 </translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="762"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="764"/>
         <source>%1 bytes changed since the baseline.
 
 </source>
@@ -5002,54 +5010,54 @@ The snapshot stopped at its %1 limit: writable memory after that point is not in
 </translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="770"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="772"/>
         <source>
 (%1 more not shown.)</source>
         <translation>
 （另有 %1 条未显示。）</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="773"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="775"/>
         <source>Snapshot Diff</source>
         <translation>快照比较</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="786"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="788"/>
         <source>Restore baseline</source>
         <translation>恢复基线</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="788"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="790"/>
         <source>Capture a baseline snapshot first.</source>
         <translation>请先捕获基线快照。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="791"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="793"/>
         <source>Restore?</source>
         <translation>恢复？</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="792"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="794"/>
         <source>Write the baseline back into the process? This overwrites the captured memory that is still mapped writable (%1 regions, %2).</source>
         <translation>要将基线写回进程吗？这会覆盖仍映射为可写的已捕获内存（%1 个区域，%2）。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="797"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="799"/>
         <source>Restore</source>
         <translation>恢复</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="804"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="806"/>
         <source>Restore failed</source>
         <translation>恢复失败</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="807"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="809"/>
         <source>Wrote %1 bytes back into the process.</source>
         <translation>已将 %1 字节写回进程。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="809"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="811"/>
         <source>
 
 %1 bytes were skipped: that memory is no longer mapped, or is now read-only or executable.</source>
@@ -5058,271 +5066,263 @@ The snapshot stopped at its %1 limit: writable memory after that point is not in
 跳过了 %1 字节：该内存已不再映射，或现在为只读或可执行。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="811"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="813"/>
         <source>Restored</source>
         <translation>已恢复</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="813"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="815"/>
         <source>Save to file...</source>
         <translation>保存到文件...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="815"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="817"/>
         <source>No snapshot</source>
         <translation>没有快照</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="815"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="817"/>
         <source>Capture a snapshot first.</source>
         <translation>请先捕获快照。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="818"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="820"/>
         <source>Save snapshot</source>
         <translation>保存快照</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="819"/>
-        <location filename="../gui/mainwindow_menus.cpp" line="827"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="821"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="829"/>
         <source>Snapshot (*.cesnap);;All (*)</source>
         <translation>快照 (*.cesnap);;所有文件 (*)</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="822"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="824"/>
         <source>Save failed</source>
         <translation>保存失败</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="822"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="824"/>
         <source>Could not write %1</source>
         <translation>无法写入 %1</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="825"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="827"/>
         <source>Load from file...</source>
         <translation>从文件加载...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="826"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="828"/>
         <source>Load snapshot</source>
         <translation>加载快照</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="832"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="834"/>
         <source>Load failed</source>
         <translation>加载失败</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="836"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="838"/>
         <source>Snapshot loaded</source>
         <translation>快照已加载</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="837"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="839"/>
         <source>Loaded %1 region(s), %2 bytes.</source>
         <translation>已加载 %1 个区域，%2 字节。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="841"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="843"/>
         <source>Overlay...</source>
         <translation>覆盖层...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="842"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="844"/>
         <source>Speedhack...</source>
         <translation>变速器...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="844"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="846"/>
         <source>Speedhack</source>
         <translation>变速器</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="847"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="849"/>
         <source>Scales the time the game sees. Apply loads the speedhack library into the process the first time.</source>
         <translation>缩放游戏所感受到的时间。首次应用时会把变速库加载到进程中。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="852"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="854"/>
         <source>Speed</source>
         <translation>速度</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="871"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="873"/>
         <source>Not applied yet.</source>
         <translation>尚未应用。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="874"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="876"/>
         <source>Apply</source>
         <translation>应用</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="885"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="887"/>
         <source>The speedhack works on local processes only.</source>
         <translation>变速器仅适用于本地进程。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="900"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="902"/>
         <source>Inject failed: libspeedhack.so is not installed next to Cheat Engine.</source>
         <translation>注入失败：libspeedhack.so 未安装在 Cheat Engine 旁边。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="909"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="911"/>
         <source>Inject failed: %1</source>
         <translation>注入失败：%1</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="914"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="916"/>
         <source>Active: the game runs at %1×.</source>
         <translation>已激活：游戏以 %1× 速度运行。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="952"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="954"/>
         <source>&amp;Help</source>
         <translation>帮助(&amp;H)</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="953"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="955"/>
         <source>Cheat Engine Help</source>
         <translation>Cheat Engine 帮助</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="954"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="956"/>
         <source>Cheat Engine for Linux: Help</source>
         <translation>Cheat Engine for Linux：帮助</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="957"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="959"/>
         <source>Lua documentation</source>
         <translation>Lua 文档</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="958"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="960"/>
         <source>Lua / Scripting documentation</source>
         <translation>Lua / 脚本文档</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="966"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="968"/>
         <source>Tutorial not found</source>
         <translation>未找到教程</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="967"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="969"/>
         <source>Could not start %1. It is installed next to cheatengine.</source>
         <translation>无法启动 %1。它安装在 cheatengine 旁边。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="969"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="971"/>
         <source>Cheat Engine Tutorial...</source>
         <translation>Cheat Engine 教程...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="970"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="972"/>
         <source>Graphical Tutorial...</source>
         <translation>图形教程...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="972"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="974"/>
         <source>Check for Updates...</source>
         <translation>检查更新...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="974"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="976"/>
         <source>About</source>
         <translation>关于</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="1019"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1021"/>
         <source>Back</source>
         <translation>后退</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="1020"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1022"/>
         <source>Forward</source>
         <translation>前进</translation>
     </message>
     <message>
-        <source>About Cheat Engine for Linux</source>
-        <translation type="vanished">关于 Cheat Engine for Linux</translation>
-    </message>
-    <message>
-        <source>&lt;h2 style=&apos;margin-bottom:2px&apos;&gt;Cheat Engine for Linux&lt;/h2&gt;&lt;p style=&apos;margin-top:0&apos;&gt;Version %1&lt;/p&gt;&lt;p&gt;A memory scanner, debugger and code injection tool for native Linux, Wine and Proton programs.&lt;/p&gt;&lt;p&gt;Built with Qt %2, Capstone, Keystone and Lua 5.3.&lt;br&gt;Free and open source under the MIT license.&lt;/p&gt;&lt;p&gt;&lt;a href=&apos;https://github.com/wleeaf/cheat-engine-linux&apos;&gt;github.com/wleeaf/cheat-engine-linux&lt;/a&gt;&lt;/p&gt;</source>
-        <translation type="vanished">&lt;h2 style=&apos;margin-bottom:2px&apos;&gt;Cheat Engine for Linux&lt;/h2&gt;&lt;p style=&apos;margin-top:0&apos;&gt;版本 %1&lt;/p&gt;&lt;p&gt;适用于原生 Linux、Wine 和 Proton 程序的内存扫描、调试与代码注入工具。&lt;/p&gt;&lt;p&gt;基于 Qt %2、Capstone、Keystone 和 Lua 5.3 构建。&lt;br&gt;以 MIT 许可证免费开源。&lt;/p&gt;&lt;p&gt;&lt;a href=&apos;https://github.com/wleeaf/cheat-engine-linux&apos;&gt;github.com/wleeaf/cheat-engine-linux&lt;/a&gt;&lt;/p&gt;</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="1031"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1033"/>
         <source>Open on GitHub</source>
         <translation>在 GitHub 上打开</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="1051"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1053"/>
         <source>Table Comments</source>
         <translation>表格注释</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="1056"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1058"/>
         <source>Notes about this cheat table: how to use it, what each entry does, which game version it was made for. They are saved with the table.</source>
         <translation>关于此作弊表格的备注：如何使用它、每个条目的作用，以及它是为哪个游戏版本制作的。这些备注会随表格一起保存。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="1078"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1080"/>
         <source>Cheat Table Lua Script</source>
         <translation>表格 Lua 脚本</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="1083"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1085"/>
         <source>-- Lua that runs when this table is opened; saved with the table.</source>
         <translation>-- 打开此表格时运行的 Lua；随表格一起保存。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="1087"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1089"/>
         <source>Execute script</source>
         <translation>执行脚本</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="1108"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1110"/>
         <source>Script executed.</source>
         <translation>脚本已执行。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="1109"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1111"/>
         <source>Error: %1</source>
         <translation>错误：%1</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="1133"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1135"/>
         <source>Overlay</source>
         <translation>覆盖层</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="1136"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1138"/>
         <source>A transparent, click-through layer drawn over the whole screen, for use with a game in borderless or windowed mode.</source>
         <translation>绘制在整个屏幕上的透明、可穿透点击的图层，用于无边框或窗口模式下的游戏。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="1141"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1143"/>
         <source>Status text (process, active cheats, frame rate)</source>
         <translation>状态文字（进程、已启用的作弊、帧率）</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="1142"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1144"/>
         <source>Crosshair in the centre of the screen</source>
         <translation>屏幕中央的准星</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="1143"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1145"/>
         <source>Show Overlay</source>
         <translation>显示覆盖层</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="1145"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1147"/>
         <source>Hide Overlay</source>
         <translation>隐藏覆盖层</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_menus.cpp" line="1215"/>
+        <location filename="../gui/mainwindow_menus.cpp" line="1217"/>
         <source>%1 | Records %2/%3 active</source>
         <translation>%1 | 记录 %2/%3 已启用</translation>
     </message>
@@ -5332,19 +5332,19 @@ The snapshot stopped at its %1 limit: writable memory after that point is not in
         <translation>打开进程</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="429"/>
+        <location filename="../gui/mainwindow.cpp" line="427"/>
         <location filename="../gui/mainwindow_process.cpp" line="412"/>
         <source>No process selected</source>
         <translation>未选择进程</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="433"/>
+        <location filename="../gui/mainwindow.cpp" line="431"/>
         <location filename="../gui/mainwindow_process.cpp" line="412"/>
         <source>Press Ctrl+O or click the process button to choose a process.</source>
         <translation>按 Ctrl+O 或点击进程按钮选择进程。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="479"/>
+        <location filename="../gui/mainwindow.cpp" line="478"/>
         <source>No results yet.
 
 Enter a value and press First Scan,
@@ -5355,7 +5355,7 @@ or open a process with Ctrl+O.</source>
 或用 Ctrl+O 打开进程。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="492"/>
+        <location filename="../gui/mainwindow.cpp" line="491"/>
         <source>No results yet.
 
 Enter a value and press First Scan.</source>
@@ -5364,7 +5364,7 @@ Enter a value and press First Scan.</source>
 输入数值后按“首次扫描”。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="493"/>
+        <location filename="../gui/mainwindow.cpp" line="492"/>
         <source>No results yet.
 
 Open a process with Ctrl+O,
@@ -5375,68 +5375,68 @@ then enter a value and press First Scan.</source>
 然后输入数值并按“首次扫描”。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1294"/>
+        <location filename="../gui/mainwindow.cpp" line="1300"/>
         <source>Add %1 selected addresses to the address list</source>
         <translation>将选中的 %1 个地址添加到地址列表</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1295"/>
+        <location filename="../gui/mainwindow.cpp" line="1301"/>
         <source>Add selected address to the address list</source>
         <translation>将选中的地址添加到地址列表</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1296"/>
-        <location filename="../gui/mainwindow.cpp" line="1737"/>
+        <location filename="../gui/mainwindow.cpp" line="1302"/>
+        <location filename="../gui/mainwindow.cpp" line="1746"/>
         <source>Browse this memory region</source>
         <translation>浏览此内存区域</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1297"/>
+        <location filename="../gui/mainwindow.cpp" line="1303"/>
         <source>Disassemble this memory region</source>
         <translation>反汇编此内存区域</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1298"/>
+        <location filename="../gui/mainwindow.cpp" line="1304"/>
         <source>Copy %1 addresses</source>
         <translation>复制 %1 个地址</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1299"/>
+        <location filename="../gui/mainwindow.cpp" line="1305"/>
         <source>Copy address</source>
         <translation>复制地址</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1302"/>
+        <location filename="../gui/mainwindow.cpp" line="1308"/>
         <source>Remove %1 selected addresses from the results</source>
         <translation>从结果中移除选中的 %1 个地址</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1303"/>
+        <location filename="../gui/mainwindow.cpp" line="1309"/>
         <source>Remove selected address from the results</source>
         <translation>从结果中移除选中的地址</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1306"/>
+        <location filename="../gui/mainwindow.cpp" line="1312"/>
         <source>Find out what accesses this address</source>
         <translation>查找访问此地址的内容</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1307"/>
+        <location filename="../gui/mainwindow.cpp" line="1313"/>
         <source>Find out what writes to this address</source>
         <translation>查找写入此地址的内容</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1309"/>
+        <location filename="../gui/mainwindow.cpp" line="1315"/>
         <source>Change Foundlist settings...</source>
         <translation>更改结果列表设置...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="776"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="772"/>
         <source>Remove from results</source>
         <translation>从结果中移除</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="534"/>
+        <location filename="../gui/mainwindow.cpp" line="533"/>
         <location filename="../gui/mainwindow_menus.cpp" line="138"/>
         <location filename="../gui/mainwindow_process.cpp" line="360"/>
         <location filename="../gui/mainwindow_process.cpp" line="393"/>
@@ -5446,626 +5446,618 @@ then enter a value and press First Scan.</source>
         <translation>已找到：0</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="537"/>
-        <location filename="../gui/mainwindow.cpp" line="583"/>
+        <location filename="../gui/mainwindow.cpp" line="536"/>
+        <location filename="../gui/mainwindow.cpp" line="582"/>
         <source>Hex</source>
         <translation>十六进制</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="538"/>
+        <location filename="../gui/mainwindow.cpp" line="537"/>
         <source>Show result values in hexadecimal</source>
         <translation>以十六进制显示结果数值</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="544"/>
+        <location filename="../gui/mainwindow.cpp" line="543"/>
         <source>Memory View</source>
         <translation>内存视图</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="546"/>
+        <location filename="../gui/mainwindow.cpp" line="545"/>
         <source>Browse the selected process&apos;s memory</source>
         <translation>浏览所选进程的内存</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1347"/>
+        <location filename="../gui/mainwindow.cpp" line="1353"/>
         <source>Add address</source>
         <translation>添加地址</translation>
     </message>
     <message>
-        <source>Manual entry</source>
-        <translation type="vanished">手动输入</translation>
-    </message>
-    <message>
-        <source>Could not resolve &quot;%1&quot;.</source>
-        <translation type="vanished">无法解析“%1”。</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.cpp" line="571"/>
+        <location filename="../gui/mainwindow.cpp" line="570"/>
         <source>Value:</source>
         <translation>数值：</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="576"/>
+        <location filename="../gui/mainwindow.cpp" line="575"/>
         <source>and</source>
         <translation>和</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="584"/>
+        <location filename="../gui/mainwindow.cpp" line="583"/>
         <source>Interpret integer scan values as hexadecimal</source>
         <translation>将整数扫描数值按十六进制解释</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="591"/>
+        <location filename="../gui/mainwindow.cpp" line="590"/>
         <source>Exact Value</source>
         <translation>精确数值</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="591"/>
+        <location filename="../gui/mainwindow.cpp" line="590"/>
         <source>Bigger than...</source>
         <translation>大于...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="591"/>
+        <location filename="../gui/mainwindow.cpp" line="590"/>
         <source>Smaller than...</source>
         <translation>小于...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="592"/>
+        <location filename="../gui/mainwindow.cpp" line="591"/>
         <source>Value between...</source>
         <translation>数值介于...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="592"/>
+        <location filename="../gui/mainwindow.cpp" line="591"/>
         <source>Unknown initial value</source>
         <translation>未知初始值</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="592"/>
+        <location filename="../gui/mainwindow.cpp" line="591"/>
         <source>Increased value</source>
         <translation>增加的数值</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="593"/>
+        <location filename="../gui/mainwindow.cpp" line="592"/>
         <source>Decreased value</source>
         <translation>减少的数值</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="593"/>
+        <location filename="../gui/mainwindow.cpp" line="592"/>
         <source>Changed value</source>
         <translation>变化的数值</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="593"/>
+        <location filename="../gui/mainwindow.cpp" line="592"/>
         <source>Unchanged value</source>
         <translation>未变化的数值</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="593"/>
+        <location filename="../gui/mainwindow.cpp" line="592"/>
         <source>Same as first scan</source>
         <translation>与首次扫描相同</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="594"/>
+        <location filename="../gui/mainwindow.cpp" line="593"/>
         <source>Increased value by...</source>
         <translation>数值增加了...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="594"/>
+        <location filename="../gui/mainwindow.cpp" line="593"/>
         <source>Decreased value by...</source>
         <translation>数值减少了...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="630"/>
+        <location filename="../gui/mainwindow.cpp" line="629"/>
         <source>Byte</source>
         <translation>字节</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="630"/>
+        <location filename="../gui/mainwindow.cpp" line="629"/>
         <source>2 Bytes</source>
         <translation>2 字节</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="630"/>
+        <location filename="../gui/mainwindow.cpp" line="629"/>
         <source>4 Bytes</source>
         <translation>4 字节</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="630"/>
+        <location filename="../gui/mainwindow.cpp" line="629"/>
         <source>8 Bytes</source>
         <translation>8 字节</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="630"/>
+        <location filename="../gui/mainwindow.cpp" line="629"/>
         <source>Float</source>
         <translation>浮点数</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="630"/>
+        <location filename="../gui/mainwindow.cpp" line="629"/>
         <source>Double</source>
         <translation>双精度浮点数</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="630"/>
+        <location filename="../gui/mainwindow.cpp" line="629"/>
         <source>String</source>
         <translation>字符串</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="630"/>
+        <location filename="../gui/mainwindow.cpp" line="629"/>
         <source>Unicode String</source>
         <translation>Unicode 字符串</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="630"/>
+        <location filename="../gui/mainwindow.cpp" line="629"/>
         <source>Array of byte</source>
         <translation>字节数组</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="630"/>
+        <location filename="../gui/mainwindow.cpp" line="629"/>
         <source>Binary</source>
         <translation>二进制</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="630"/>
+        <location filename="../gui/mainwindow.cpp" line="629"/>
         <source>All</source>
         <translation>全部</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="630"/>
+        <location filename="../gui/mainwindow.cpp" line="629"/>
         <source>Pointer</source>
         <translation>指针</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="630"/>
+        <location filename="../gui/mainwindow.cpp" line="629"/>
         <source>Grouped</source>
         <translation>分组</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="630"/>
+        <location filename="../gui/mainwindow.cpp" line="629"/>
         <source>Custom</source>
         <translation>自定义</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="637"/>
+        <location filename="../gui/mainwindow.cpp" line="636"/>
         <source>Exact uses stored precision. Rounded uses the precision of your input. Truncated compares integer parts. Extreme uses a tolerance.</source>
         <translation>精确使用存储的精度。取整使用输入值的精度。截断比较整数部分。极值使用容差。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="638"/>
+        <location filename="../gui/mainwindow.cpp" line="637"/>
         <source>Exact</source>
         <translation>精确</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="638"/>
+        <location filename="../gui/mainwindow.cpp" line="637"/>
         <source>Rounded</source>
         <translation>取整</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="638"/>
+        <location filename="../gui/mainwindow.cpp" line="637"/>
         <source>Truncated</source>
         <translation>截断</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="638"/>
+        <location filename="../gui/mainwindow.cpp" line="637"/>
         <source>Extreme</source>
         <translation>极值</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="642"/>
+        <location filename="../gui/mainwindow.cpp" line="641"/>
         <source>Absolute difference allowed in Extreme mode. Leave blank or use 0 for automatic tolerance.</source>
         <translation>极值模式下允许的绝对差值。留空或使用 0 表示自动容差。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="643"/>
+        <location filename="../gui/mainwindow.cpp" line="642"/>
         <source>Tolerance</source>
         <translation>容差</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="659"/>
-        <location filename="../gui/mainwindow.cpp" line="668"/>
+        <location filename="../gui/mainwindow.cpp" line="658"/>
+        <location filename="../gui/mainwindow.cpp" line="667"/>
         <source>e.g. 100</source>
         <translation>例如 100</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="662"/>
+        <location filename="../gui/mainwindow.cpp" line="661"/>
         <source>e.g. 3.14</source>
         <translation>例如 3.14</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="664"/>
+        <location filename="../gui/mainwindow.cpp" line="663"/>
         <source>text to find</source>
         <translation>要查找的文本</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="665"/>
+        <location filename="../gui/mainwindow.cpp" line="664"/>
         <source>e.g. 48 8B ?? 05</source>
         <translation>例如 48 8B ?? 05</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="666"/>
+        <location filename="../gui/mainwindow.cpp" line="665"/>
         <source>e.g. 0110??01</source>
         <translation>例如 0110??01</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="667"/>
+        <location filename="../gui/mainwindow.cpp" line="666"/>
         <source>e.g. 0x7fabc000</source>
         <translation>例如 0x7fabc000</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="680"/>
-        <location filename="../gui/mainwindow_scan.cpp" line="851"/>
+        <location filename="../gui/mainwindow.cpp" line="679"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="847"/>
         <source>First Scan</source>
         <translation>首次扫描</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="683"/>
+        <location filename="../gui/mainwindow.cpp" line="682"/>
         <source>Next Scan</source>
         <translation>再次扫描</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="689"/>
+        <location filename="../gui/mainwindow.cpp" line="688"/>
         <source>Undo Scan: go back to the results before the last scan</source>
         <translation>撤销扫描：回到上次扫描之前的结果</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="690"/>
+        <location filename="../gui/mainwindow.cpp" line="689"/>
         <source>Undo Scan</source>
         <translation>撤销扫描</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="703"/>
+        <location filename="../gui/mainwindow.cpp" line="702"/>
         <source>The last scan found nothing. Undo Scan or start a New Scan.</source>
         <translation>上次扫描没有找到任何结果。请撤销扫描或开始新的扫描。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="724"/>
+        <location filename="../gui/mainwindow.cpp" line="723"/>
         <source>Memory Scan Options</source>
         <translation>内存扫描选项</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="739"/>
+        <location filename="../gui/mainwindow.cpp" line="738"/>
         <source>Writable</source>
         <translation>可写</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="742"/>
+        <location filename="../gui/mainwindow.cpp" line="741"/>
         <source>Checked: only writable regions. Unchecked: only non-writable. Grey: any (don&apos;t care).</source>
         <translation>选中：仅可写区域。未选中：仅不可写区域。灰色：任意（不关心）。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="745"/>
+        <location filename="../gui/mainwindow.cpp" line="744"/>
         <source>Executable</source>
         <translation>可执行</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="748"/>
+        <location filename="../gui/mainwindow.cpp" line="747"/>
         <source>Checked: only executable regions. Unchecked: only non-executable. Grey: any (don&apos;t care).</source>
         <translation>选中：仅可执行区域。未选中：仅不可执行区域。灰色：任意（不关心）。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="751"/>
+        <location filename="../gui/mainwindow.cpp" line="750"/>
         <source>Fast Scan</source>
         <translation>快速扫描</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="784"/>
+        <location filename="../gui/mainwindow.cpp" line="789"/>
         <source>Compare by %</source>
         <translation>按百分比比较</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="792"/>
+        <location filename="../gui/mainwindow.cpp" line="797"/>
         <source>Percent max:</source>
         <translation>最大百分比：</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="800"/>
+        <location filename="../gui/mainwindow.cpp" line="805"/>
         <source>Case sensitive (text)</source>
         <translation>区分大小写（文本）</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="813"/>
+        <location filename="../gui/mainwindow.cpp" line="818"/>
         <source>Private</source>
         <translation>私有</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="814"/>
+        <location filename="../gui/mainwindow.cpp" line="819"/>
         <source>Scan MEM_PRIVATE regions (anonymous heap, stack, private maps)</source>
         <translation>扫描 MEM_PRIVATE 区域（匿名堆、栈、私有映射）</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="816"/>
+        <location filename="../gui/mainwindow.cpp" line="821"/>
         <source>Image</source>
         <translation>映像</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="817"/>
+        <location filename="../gui/mainwindow.cpp" line="822"/>
         <source>Scan MEM_IMAGE regions (loaded executable modules)</source>
         <translation>扫描 MEM_IMAGE 区域（已加载的可执行模块）</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="819"/>
+        <location filename="../gui/mainwindow.cpp" line="824"/>
         <source>Mapped</source>
         <translation>映射</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="820"/>
+        <location filename="../gui/mainwindow.cpp" line="825"/>
         <source>Scan MEM_MAPPED regions (other file-backed maps)</source>
         <translation>扫描 MEM_MAPPED 区域（其他文件映射）</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="838"/>
+        <location filename="../gui/mainwindow.cpp" line="843"/>
         <source>Text encoding:</source>
         <translation>文本编码：</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="844"/>
+        <location filename="../gui/mainwindow.cpp" line="849"/>
         <source>Data order:</source>
         <translation>数据字节序：</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="847"/>
-        <location filename="../gui/mainwindow.cpp" line="857"/>
-        <location filename="../gui/mainwindow.cpp" line="1636"/>
-        <location filename="../gui/mainwindow.cpp" line="1652"/>
+        <location filename="../gui/mainwindow.cpp" line="852"/>
+        <location filename="../gui/mainwindow.cpp" line="862"/>
+        <location filename="../gui/mainwindow.cpp" line="1645"/>
+        <location filename="../gui/mainwindow.cpp" line="1661"/>
         <source>Auto (target)</source>
         <translation>自动（目标）</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="848"/>
-        <location filename="../gui/mainwindow.cpp" line="1637"/>
+        <location filename="../gui/mainwindow.cpp" line="853"/>
+        <location filename="../gui/mainwindow.cpp" line="1646"/>
         <source>Little-endian</source>
         <translation>小端序</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="849"/>
-        <location filename="../gui/mainwindow.cpp" line="1638"/>
+        <location filename="../gui/mainwindow.cpp" line="854"/>
+        <location filename="../gui/mainwindow.cpp" line="1647"/>
         <source>Big-endian</source>
         <translation>大端序</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="850"/>
+        <location filename="../gui/mainwindow.cpp" line="855"/>
         <source>Choose the encoding of the data being scanned. Auto uses the selected target&apos;s data order.</source>
         <translation>选择被扫描数据的字节序。自动使用所选目标的数据字节序。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="854"/>
+        <location filename="../gui/mainwindow.cpp" line="859"/>
         <source>Pointer size:</source>
         <translation>指针大小：</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="858"/>
-        <location filename="../gui/mainwindow.cpp" line="1652"/>
+        <location filename="../gui/mainwindow.cpp" line="863"/>
+        <location filename="../gui/mainwindow.cpp" line="1661"/>
         <source>4 bytes</source>
         <translation>4 字节</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="859"/>
-        <location filename="../gui/mainwindow.cpp" line="1652"/>
+        <location filename="../gui/mainwindow.cpp" line="864"/>
+        <location filename="../gui/mainwindow.cpp" line="1661"/>
         <source>8 bytes</source>
         <translation>8 字节</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="860"/>
+        <location filename="../gui/mainwindow.cpp" line="865"/>
         <source>Size of encoded pointers for Pointer, Grouped and Custom scans. A different saved record size requires a New Scan.</source>
         <translation>指针、分组和自定义扫描所用的指针大小。不同的已保存记录大小需要新扫描。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="939"/>
+        <location filename="../gui/mainwindow.cpp" line="944"/>
         <source>Update available: %1</source>
         <translation>有可用更新：%1</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="941"/>
+        <location filename="../gui/mainwindow.cpp" line="946"/>
         <source>Cheat Engine for Linux %1 is out. Click for what&apos;s new and to update.</source>
         <translation>Cheat Engine for Linux %1 已发布。点击查看更新内容并升级。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="947"/>
-        <location filename="../gui/mainwindow.cpp" line="951"/>
+        <location filename="../gui/mainwindow.cpp" line="952"/>
+        <location filename="../gui/mainwindow.cpp" line="956"/>
         <source>Check for Updates</source>
         <translation>检查更新</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="948"/>
+        <location filename="../gui/mainwindow.cpp" line="953"/>
         <source>You have the latest version (%1).</source>
         <translation>您使用的已是最新版本（%1）。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="952"/>
+        <location filename="../gui/mainwindow.cpp" line="957"/>
         <source>Could not check for updates: %1</source>
         <translation>无法检查更新：%1</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="960"/>
+        <location filename="../gui/mainwindow.cpp" line="965"/>
         <source>No saved addresses.
 Double-click a result or use Add Address.</source>
         <translation>没有已保存的地址。
 双击结果或使用“添加地址”。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="985"/>
+        <location filename="../gui/mainwindow.cpp" line="990"/>
         <source>Value at 0x%1 was reverted (wrote %2, now %3). It looks protected: right-click the entry and choose &quot;Find what writes&quot; to locate the code that overwrites it.</source>
         <translation>0x%1 处的数值已被回退（写入 %2，现在为 %3）。它似乎受到了保护：右键单击该条目并选择“查找什么写入”来定位覆盖它的代码。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1467"/>
+        <location filename="../gui/mainwindow.cpp" line="1476"/>
         <source>Edit script...</source>
         <translation>编辑脚本...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1472"/>
+        <location filename="../gui/mainwindow.cpp" line="1481"/>
         <source>Change address...</source>
         <translation>更改地址...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1479"/>
+        <location filename="../gui/mainwindow.cpp" line="1488"/>
         <source>Cut</source>
         <translation>剪切</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1858"/>
+        <location filename="../gui/mainwindow.cpp" line="1867"/>
         <source>Delete records</source>
         <translation>删除记录</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1859"/>
+        <location filename="../gui/mainwindow.cpp" line="1868"/>
         <source>Delete %1 records from the table?</source>
         <translation>从表格中删除 %1 条记录？</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1983"/>
+        <location filename="../gui/mainwindow.cpp" line="1994"/>
         <source>Update</source>
         <translation>更新</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1984"/>
+        <location filename="../gui/mainwindow.cpp" line="1995"/>
         <source>Cheat Engine could not restart itself. Start it again to use the new version.</source>
         <translation>Cheat Engine 无法自行重启。请重新启动以使用新版本。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1447"/>
-        <location filename="../gui/mainwindow.cpp" line="1482"/>
+        <location filename="../gui/mainwindow.cpp" line="1456"/>
+        <location filename="../gui/mainwindow.cpp" line="1491"/>
         <source>Paste</source>
         <translation>粘贴</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1486"/>
+        <location filename="../gui/mainwindow.cpp" line="1495"/>
         <source>Copy field</source>
         <translation>复制字段</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1487"/>
+        <location filename="../gui/mainwindow.cpp" line="1496"/>
         <source>Description</source>
         <translation>描述</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1491"/>
+        <location filename="../gui/mainwindow.cpp" line="1500"/>
         <source>Address</source>
         <translation>地址</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1496"/>
+        <location filename="../gui/mainwindow.cpp" line="1505"/>
         <source>Value</source>
         <translation>数值</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1501"/>
+        <location filename="../gui/mainwindow.cpp" line="1510"/>
         <source>Script</source>
         <translation>脚本</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1505"/>
+        <location filename="../gui/mainwindow.cpp" line="1514"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1510"/>
+        <location filename="../gui/mainwindow.cpp" line="1519"/>
         <source>Arrange</source>
         <translation>排列</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1511"/>
+        <location filename="../gui/mainwindow.cpp" line="1520"/>
         <source>Indent</source>
         <translation>增加缩进</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1516"/>
+        <location filename="../gui/mainwindow.cpp" line="1525"/>
         <source>Outdent</source>
         <translation>减少缩进</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1523"/>
+        <location filename="../gui/mainwindow.cpp" line="1532"/>
         <source>Add to new group...</source>
         <translation>添加到新分组...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1528"/>
-        <location filename="../gui/mainwindow.cpp" line="1529"/>
-        <location filename="../gui/mainwindow.cpp" line="1531"/>
+        <location filename="../gui/mainwindow.cpp" line="1537"/>
+        <location filename="../gui/mainwindow.cpp" line="1538"/>
+        <location filename="../gui/mainwindow.cpp" line="1540"/>
         <source>New group</source>
         <translation>新建分组</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1529"/>
+        <location filename="../gui/mainwindow.cpp" line="1538"/>
         <source>Group name:</source>
         <translation>分组名称：</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1535"/>
+        <location filename="../gui/mainwindow.cpp" line="1544"/>
         <source>Move Up</source>
         <translation>上移</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1537"/>
+        <location filename="../gui/mainwindow.cpp" line="1546"/>
         <source>Move Down</source>
         <translation>下移</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1546"/>
+        <location filename="../gui/mainwindow.cpp" line="1555"/>
         <source>Set value...</source>
         <translation>设置数值...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1561"/>
+        <location filename="../gui/mainwindow.cpp" line="1570"/>
         <source>New value for 1 selected entry:</source>
         <translation>为 1 个选中条目设置新数值：</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1562"/>
+        <location filename="../gui/mainwindow.cpp" line="1571"/>
         <source>New value for %1 selected entries:</source>
         <translation>为 %1 个选中条目设置新数值：</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1563"/>
+        <location filename="../gui/mainwindow.cpp" line="1572"/>
         <source>Set value</source>
         <translation>设置数值</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1589"/>
+        <location filename="../gui/mainwindow.cpp" line="1598"/>
         <source>Freeze Mode</source>
         <translation>冻结模式</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1590"/>
+        <location filename="../gui/mainwindow.cpp" line="1599"/>
         <source>Normal</source>
         <translation>常规</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1593"/>
+        <location filename="../gui/mainwindow.cpp" line="1602"/>
         <source>Increase Only</source>
         <translation>仅增加</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1596"/>
+        <location filename="../gui/mainwindow.cpp" line="1605"/>
         <source>Decrease Only</source>
         <translation>仅减少</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1599"/>
+        <location filename="../gui/mainwindow.cpp" line="1608"/>
         <source>Never Increase</source>
         <translation>不增加</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1602"/>
+        <location filename="../gui/mainwindow.cpp" line="1611"/>
         <source>Never Decrease</source>
         <translation>不减少</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1609"/>
+        <location filename="../gui/mainwindow.cpp" line="1618"/>
         <source>Display</source>
         <translation>显示</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1610"/>
+        <location filename="../gui/mainwindow.cpp" line="1619"/>
         <source>Set value codec...</source>
         <translation>设置数值编解码器...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1615"/>
+        <location filename="../gui/mainwindow.cpp" line="1624"/>
         <source>Value codec</source>
         <translation>数值编解码器</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1616"/>
+        <location filename="../gui/mainwindow.cpp" line="1625"/>
         <source>How the game obfuscates this value in memory:
 none, xor:0xKEY, add:N, rol:N or ror:N (e.g. xor:0x5A).
 
@@ -6076,92 +6068,92 @@ The list shows the decoded value; edits and freezes are encoded back.</source>
 列表显示解码后的数值；编辑和冻结会重新编码。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1626"/>
+        <location filename="../gui/mainwindow.cpp" line="1635"/>
         <source>Invalid codec</source>
         <translation>编解码器无效</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1627"/>
+        <location filename="../gui/mainwindow.cpp" line="1636"/>
         <source>Use none, xor:0xKEY, add:N, rol:N, or ror:N.</source>
         <translation>请使用 none、xor:0xKEY、add:N、rol:N 或 ror:N。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1635"/>
+        <location filename="../gui/mainwindow.cpp" line="1644"/>
         <source>Data order</source>
         <translation>数据字节序</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1651"/>
+        <location filename="../gui/mainwindow.cpp" line="1660"/>
         <source>Pointer size</source>
         <translation>指针大小</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1665"/>
+        <location filename="../gui/mainwindow.cpp" line="1674"/>
         <source>Change type</source>
         <translation>更改类型</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1696"/>
+        <location filename="../gui/mainwindow.cpp" line="1705"/>
         <source>Show as hexadecimal</source>
         <translation>以十六进制显示</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1708"/>
+        <location filename="../gui/mainwindow.cpp" line="1717"/>
         <source>Convert to module+offset</source>
         <translation>转换为模块+偏移</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1724"/>
+        <location filename="../gui/mainwindow.cpp" line="1733"/>
         <source>(%1 skipped)</source>
         <translation>（跳过 %1 个）</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1726"/>
+        <location filename="../gui/mainwindow.cpp" line="1735"/>
         <source>Converted 1 address to module+offset%1</source>
         <translation>已将 1 个地址转换为模块+偏移%1</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1727"/>
+        <location filename="../gui/mainwindow.cpp" line="1736"/>
         <source>Converted %1 addresses to module+offset%2</source>
         <translation>已将 %1 个地址转换为模块+偏移%2</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1746"/>
+        <location filename="../gui/mainwindow.cpp" line="1755"/>
         <source>Find what accesses this address</source>
         <translation>查找访问此地址的内容</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1750"/>
+        <location filename="../gui/mainwindow.cpp" line="1759"/>
         <source>Find what writes to this address</source>
         <translation>查找写入此地址的内容</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1758"/>
+        <location filename="../gui/mainwindow.cpp" line="1767"/>
         <source>Pointer scan for this address</source>
         <translation>对此地址进行指针扫描</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1780"/>
+        <location filename="../gui/mainwindow.cpp" line="1789"/>
         <source>Change Color...</source>
         <translation>更改颜色...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1793"/>
+        <location filename="../gui/mainwindow.cpp" line="1802"/>
         <source>Change record color</source>
         <translation>更改记录颜色</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1799"/>
+        <location filename="../gui/mainwindow.cpp" line="1808"/>
         <source>Dropdown options...</source>
         <translation>下拉选项...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1804"/>
+        <location filename="../gui/mainwindow.cpp" line="1813"/>
         <source>Dropdown options</source>
         <translation>下拉选项</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1805"/>
+        <location filename="../gui/mainwindow.cpp" line="1814"/>
         <source>The values this entry can be set to from a dropdown, one per line,
 as value:label or just value. For example:
 0:Off
@@ -6172,100 +6164,48 @@ as value:label or just value. For example:
 1:开</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1816"/>
+        <location filename="../gui/mainwindow.cpp" line="1825"/>
         <source>Set/Change hotkeys...</source>
         <translation>设置/更改热键...</translation>
     </message>
     <message>
-        <source>Hotkeys</source>
-        <translation type="vanished">快捷键</translation>
-    </message>
-    <message>
-        <source>Toggle hotkey...</source>
-        <translation type="vanished">切换快捷键...</translation>
-    </message>
-    <message>
-        <source>Configure Hotkey</source>
-        <translation type="vanished">配置快捷键</translation>
-    </message>
-    <message>
-        <source>Clear</source>
-        <translation type="vanished">清除</translation>
-    </message>
-    <message>
-        <source>Press the key combination that turns this entry on and off. It works while the game has focus.</source>
-        <translation type="vanished">按下可开启和关闭此条目的按键组合。它在游戏获得焦点时也有效。</translation>
-    </message>
-    <message>
-        <source>Value hotkeys...</source>
-        <translation type="vanished">数值快捷键...</translation>
-    </message>
-    <message>
-        <source>Configure Value Hotkeys</source>
-        <translation type="vanished">配置数值快捷键</translation>
-    </message>
-    <message>
-        <source>value to set</source>
-        <translation type="vanished">要设置的数值</translation>
-    </message>
-    <message>
-        <source>Increase</source>
-        <translation type="vanished">增加</translation>
-    </message>
-    <message>
-        <source>Decrease</source>
-        <translation type="vanished">减少</translation>
-    </message>
-    <message>
-        <source>Step</source>
-        <translation type="vanished">步长</translation>
-    </message>
-    <message>
-        <source>Set value hotkey</source>
-        <translation type="vanished">设置数值快捷键</translation>
-    </message>
-    <message>
-        <source>Set to value</source>
-        <translation type="vanished">设置为数值</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.cpp" line="1442"/>
+        <location filename="../gui/mainwindow.cpp" line="1451"/>
         <source>Add Address Manually...</source>
         <translation>手动添加地址...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1358"/>
-        <location filename="../gui/mainwindow_scan.cpp" line="722"/>
+        <location filename="../gui/mainwindow.cpp" line="1364"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="718"/>
         <source>No description</source>
         <translation>无描述</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1453"/>
+        <location filename="../gui/mainwindow.cpp" line="1462"/>
         <source>Enable all</source>
         <translation>全部启用</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1454"/>
+        <location filename="../gui/mainwindow.cpp" line="1463"/>
         <source>Disable all</source>
         <translation>全部禁用</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1224"/>
+        <location filename="../gui/mainwindow.cpp" line="1230"/>
         <source>Scan Value</source>
         <translation>扫描数值</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1232"/>
+        <location filename="../gui/mainwindow.cpp" line="1238"/>
         <source>Scan Type</source>
         <translation>扫描类型</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1234"/>
+        <location filename="../gui/mainwindow.cpp" line="1240"/>
         <source>Value Type</source>
         <translation>数值类型</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="1241"/>
+        <location filename="../gui/mainwindow.cpp" line="1247"/>
         <source>Rounding</source>
         <translation>取整方式</translation>
     </message>
@@ -6428,7 +6368,7 @@ Transport: GDB</source>
     </message>
     <message>
         <location filename="../gui/mainwindow_scan.cpp" line="406"/>
-        <location filename="../gui/mainwindow_scan.cpp" line="563"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="561"/>
         <source>No process attached; open one first (Ctrl+O) to scan.</source>
         <translation>未附加进程；请先打开一个进程（Ctrl+O）再扫描。</translation>
     </message>
@@ -6454,48 +6394,24 @@ Transport: GDB</source>
         <translation>起始地址不得大于结束地址。</translation>
     </message>
     <message>
-        <source>Array of byte scan</source>
-        <translation type="vanished">字节数组扫描</translation>
-    </message>
-    <message>
         <location filename="../gui/mainwindow_scan.cpp" line="462"/>
-        <location filename="../gui/mainwindow_scan.cpp" line="592"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="590"/>
         <source>Enter a valid AOB pattern (e.g. &quot;7F 45 ?? 46&quot;).</source>
         <translation>请输入有效的 AOB 模式（例如“7F 45 ?? 46”）。</translation>
     </message>
     <message>
-        <source>Binary scan</source>
-        <translation type="vanished">二进制扫描</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="470"/>
-        <location filename="../gui/mainwindow_scan.cpp" line="600"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="468"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="596"/>
         <source>Enter a valid binary pattern (e.g. &quot;0110??01&quot;).</source>
         <translation>请输入有效的二进制模式（例如“0110??01”）。</translation>
     </message>
     <message>
-        <source>Grouped scan</source>
-        <translation type="vanished">分组扫描</translation>
-    </message>
-    <message>
-        <source>Floating scan</source>
-        <translation type="vanished">浮点扫描</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="487"/>
-        <location filename="../gui/mainwindow_scan.cpp" line="495"/>
-        <location filename="../gui/mainwindow_scan.cpp" line="618"/>
-        <location filename="../gui/mainwindow_scan.cpp" line="626"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="485"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="493"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="614"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="622"/>
         <source>Enter valid numeric values for the selected comparison.</source>
         <translation>请为所选比较输入有效的数值。</translation>
-    </message>
-    <message>
-        <source>All scan</source>
-        <translation type="vanished">全部扫描</translation>
-    </message>
-    <message>
-        <source>Floating tolerance</source>
-        <translation type="vanished">浮点容差</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow_scan.cpp" line="322"/>
@@ -6513,25 +6429,25 @@ Transport: GDB</source>
         <translation>扫描已取消；保留之前的结果。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="515"/>
-        <location filename="../gui/mainwindow_scan.cpp" line="645"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="513"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="641"/>
         <source>Enter a finite nonnegative tolerance.</source>
         <translation>请输入有限的非负容差。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="528"/>
-        <location filename="../gui/mainwindow_scan.cpp" line="535"/>
-        <location filename="../gui/mainwindow_scan.cpp" line="674"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="526"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="533"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="670"/>
         <source>Scan failed</source>
         <translation>扫描失败</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="528"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="526"/>
         <source>The scan could not start: %1</source>
         <translation>扫描无法开始：%1</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="536"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="534"/>
         <source>The scan could not complete: %1
 
 Try narrowing the From/To range, enabling Fast Scan, or choosing a more specific value type.</source>
@@ -6540,147 +6456,143 @@ Try narrowing the From/To range, enabling Fast Scan, or choosing a more specific
 请尝试缩小起始/结束范围、启用快速扫描，或选择更具体的数值类型。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="546"/>
-        <location filename="../gui/mainwindow_scan.cpp" line="683"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="544"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="679"/>
         <source>Scan results truncated</source>
         <translation>扫描结果被截断</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="557"/>
-        <location filename="../gui/mainwindow_scan.cpp" line="694"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="555"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="690"/>
         <source>Scan results are incomplete.</source>
         <translation>扫描结果不完整。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="558"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="556"/>
         <source>First scan complete. %1</source>
         <translation>首次扫描完成。%1</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="567"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="565"/>
         <source>Run a First Scan before a Next Scan.</source>
         <translation>请先运行首次扫描，再运行再次扫描。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="675"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="671"/>
         <source>The next scan could not complete: %1</source>
         <translation>再次扫描无法完成：%1</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="695"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="691"/>
         <source>Next scan complete. %1</source>
         <translation>再次扫描完成。%1</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="736"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="732"/>
         <source>Added 1 address to the table.</source>
         <translation>已将 1 个地址添加到表格。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="737"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="733"/>
         <source>Added %1 addresses to the table.</source>
         <translation>已将 %1 个地址添加到表格。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2000"/>
+        <location filename="../gui/mainwindow.cpp" line="2011"/>
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2001"/>
+        <location filename="../gui/mainwindow.cpp" line="2012"/>
         <source>Cheat Engine could not restart itself. Start it again to apply the language.</source>
         <translation>Cheat Engine 无法自行重启，请手动启动以应用语言。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2017"/>
+        <location filename="../gui/mainwindow.cpp" line="2028"/>
         <source>Unsaved changes</source>
         <translation>未保存的更改</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2018"/>
+        <location filename="../gui/mainwindow.cpp" line="2029"/>
         <source>The cheat table has changes that are not saved. Save them?</source>
         <translation>作弊表格有尚未保存的更改。要保存吗？</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2236"/>
+        <location filename="../gui/mainwindow.cpp" line="2262"/>
         <source>Auto Assembler: %1</source>
         <translation>自动汇编：%1</translation>
     </message>
     <message>
-        <source>Save to Table</source>
-        <translation type="vanished">保存到表格</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.cpp" line="2250"/>
+        <location filename="../gui/mainwindow.cpp" line="2277"/>
         <source>Create Trainer (C source)</source>
         <translation>创建修改器（C 源码）</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2251"/>
+        <location filename="../gui/mainwindow.cpp" line="2278"/>
         <source>C source (*.c);;All Files (*)</source>
         <translation>C 源码 (*.c);;所有文件 (*)</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2259"/>
-        <location filename="../gui/mainwindow.cpp" line="2266"/>
+        <location filename="../gui/mainwindow.cpp" line="2286"/>
+        <location filename="../gui/mainwindow.cpp" line="2293"/>
         <source>Create Trainer</source>
         <translation>创建修改器</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2259"/>
+        <location filename="../gui/mainwindow.cpp" line="2286"/>
         <source>Could not write the trainer source file.</source>
         <translation>无法写入修改器源码文件。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2264"/>
+        <location filename="../gui/mainwindow.cpp" line="2291"/>
         <source>Trainer C source written to %1 (compile with gcc)</source>
         <translation>修改器 C 源码已写入 %1（使用 gcc 编译）</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2267"/>
+        <location filename="../gui/mainwindow.cpp" line="2294"/>
         <source>Trainer generation failed:
 %1</source>
         <translation>修改器生成失败：
 %1</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="795"/>
-        <location filename="../gui/mainwindow_scan.cpp" line="800"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="791"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="796"/>
         <source>No scan results to save.</source>
         <translation>没有可保存的扫描结果。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="796"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="792"/>
         <source>Save all current scan results</source>
         <translation>保存所有当前扫描结果</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="797"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="793"/>
         <source>Text (*.txt);;CSV (*.csv);;All files (*)</source>
         <translation>文本 (*.txt);;CSV (*.csv);;所有文件 (*)</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="811"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="807"/>
         <source>Saving all scan results...</source>
         <translation>正在保存所有扫描结果...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="823"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="819"/>
         <source>Scan results changed; export canceled.</source>
         <translation>扫描结果已变化；导出已取消。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="823"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="819"/>
         <source>Export canceled.</source>
         <translation>导出已取消。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="832"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="828"/>
         <source>Could not save scan results: %1</source>
         <translation>无法保存扫描结果：%1</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="834"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="830"/>
         <source>Saved %1 results to %2</source>
         <translation>已将 %1 条结果保存到 %2</translation>
     </message>
@@ -6815,60 +6727,32 @@ Enter its password:</source>
         <translation>加载表格失败（未知错误）。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2472"/>
+        <location filename="../gui/mainwindow.cpp" line="2499"/>
         <source>Monitoring the instruction at 0x%1…</source>
         <translation>正在监视 0x%1 处的指令…</translation>
     </message>
     <message>
-        <source>What this instruction accesses</source>
-        <translation type="vanished">此指令访问的内容</translation>
-    </message>
-    <message>
-        <source>No data accesses were recorded for the instruction at 0x%1.
-
-It may not have run during the sample window, or it has no memory operand.</source>
-        <translation type="vanished">未记录到 0x%1 处指令的数据访问。
-
-它可能在采样窗口期间未运行，或者没有内存操作数。</translation>
-    </message>
-    <message>
-        <source>Addresses accessed by 0x%1</source>
-        <translation type="vanished">被 0x%1 访问的地址</translation>
-    </message>
-    <message>
-        <source>%1 distinct address(es) accessed (double-click to add to the list):</source>
-        <translation type="vanished">访问了 %1 个不同地址（双击可添加到列表）：</translation>
-    </message>
-    <message>
-        <source>Hits</source>
-        <translation type="vanished">命中次数</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.cpp" line="2469"/>
+        <location filename="../gui/mainwindow.cpp" line="2496"/>
         <source>Accessed address</source>
         <translation>访问的地址</translation>
     </message>
     <message>
-        <source>%1 address(es) accessed by 0x%2</source>
-        <translation type="vanished">%1 个地址被 0x%2 访问</translation>
-    </message>
-    <message>
-        <location filename="../gui/mainwindow.cpp" line="2493"/>
+        <location filename="../gui/mainwindow.cpp" line="2520"/>
         <source>autorun %1: %2</source>
         <translation>自动运行 %1：%2</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2497"/>
+        <location filename="../gui/mainwindow.cpp" line="2524"/>
         <source>Ran %1 autorun script(s).</source>
         <translation>已运行 %1 个自动运行脚本。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2527"/>
+        <location filename="../gui/mainwindow.cpp" line="2554"/>
         <source>Wine / Proton game</source>
         <translation>Wine / Proton 游戏</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2528"/>
+        <location filename="../gui/mainwindow.cpp" line="2555"/>
         <source>This is a Wine/Proton (Windows) game. Cheat Engine will watch the game&apos;s main thread for writes, which is where gameplay values (money, HP, …) are usually changed.
 
 If nothing shows up, the value may be written by a background thread; tell me and it can be widened. Start monitoring?</source>
@@ -6877,183 +6761,183 @@ If nothing shows up, the value may be written by a background thread; tell me an
 如果没有出现任何结果，该数值可能是由后台线程写入的；告诉我即可扩大监视范围。要开始监视吗？</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2546"/>
+        <location filename="../gui/mainwindow.cpp" line="2573"/>
         <source>Code finder unavailable</source>
         <translation>代码查找器不可用</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2555"/>
+        <location filename="../gui/mainwindow.cpp" line="2582"/>
         <source>Find what writes</source>
         <translation>查找写入</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2555"/>
+        <location filename="../gui/mainwindow.cpp" line="2582"/>
         <source>Find what accesses</source>
         <translation>查找访问</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2568"/>
+        <location filename="../gui/mainwindow.cpp" line="2595"/>
         <source>code 0x%1</source>
         <translation>代码 0x%1</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2579"/>
+        <location filename="../gui/mainwindow.cpp" line="2606"/>
         <source>No process attached; open one first (Ctrl+O) to view memory.</source>
         <translation>未附加进程；请先打开一个进程（Ctrl+O）再查看内存。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2639"/>
+        <location filename="../gui/mainwindow.cpp" line="2667"/>
         <source>Add Mono field</source>
         <translation>添加 Mono 字段</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2640"/>
+        <location filename="../gui/mainwindow.cpp" line="2668"/>
         <source>%1 for &apos;%2&apos; (field at +0x%3):</source>
         <translation>%1：%2（字段位于 +0x%3）：</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2641"/>
+        <location filename="../gui/mainwindow.cpp" line="2669"/>
         <source>Static data address of the class</source>
         <translation>类的静态数据地址</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2641"/>
+        <location filename="../gui/mainwindow.cpp" line="2669"/>
         <source>Object base address</source>
         <translation>对象基地址</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2837"/>
+        <location filename="../gui/mainwindow.cpp" line="2865"/>
         <source>The debugger could not attach; no breakpoint was set.</source>
         <translation>调试器无法附加；未设置断点。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2841"/>
+        <location filename="../gui/mainwindow.cpp" line="2869"/>
         <source>Pause the target in the debugger to set a breakpoint.</source>
         <translation>在调试器中暂停目标以设置断点。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2846"/>
+        <location filename="../gui/mainwindow.cpp" line="2874"/>
         <source>Execute breakpoints are software breakpoints in this debugger.</source>
         <translation>在此调试器中，执行断点是软件断点。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2850"/>
+        <location filename="../gui/mainwindow.cpp" line="2878"/>
         <source>Could not remove the breakpoint; see the debugger window.</source>
         <translation>无法移除断点；请查看调试器窗口。</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2867"/>
+        <location filename="../gui/mainwindow.cpp" line="2895"/>
         <source>Added 0x%1 to the cheat table</source>
         <translation>已将 0x%1 添加到作弊表格</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2920"/>
+        <location filename="../gui/mainwindow.cpp" line="2948"/>
         <source>Memory Regions</source>
         <translation>内存区域</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2928"/>
+        <location filename="../gui/mainwindow.cpp" line="2956"/>
         <source>Heap list</source>
         <translation>堆列表</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2936"/>
+        <location filename="../gui/mainwindow.cpp" line="2964"/>
         <source>Module list</source>
         <translation>模块列表</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2944"/>
+        <location filename="../gui/mainwindow.cpp" line="2972"/>
         <source>Referenced strings / functions</source>
         <translation>引用的字符串 / 函数</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2952"/>
+        <location filename="../gui/mainwindow.cpp" line="2980"/>
         <source>Thread list</source>
         <translation>线程列表</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2958"/>
+        <location filename="../gui/mainwindow.cpp" line="2986"/>
         <source>Stacktrace</source>
         <translation>调用栈</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2965"/>
+        <location filename="../gui/mainwindow.cpp" line="2993"/>
         <source>Graphical memory view</source>
         <translation>图形内存视图</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2976"/>
+        <location filename="../gui/mainwindow.cpp" line="3004"/>
         <source>Registers</source>
         <translation>寄存器</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2984"/>
+        <location filename="../gui/mainwindow.cpp" line="3012"/>
         <source>Breakpoint list</source>
         <translation>断点列表</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2985"/>
+        <location filename="../gui/mainwindow.cpp" line="3013"/>
         <source>Full debugger</source>
         <translation>完整调试器</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2986"/>
+        <location filename="../gui/mainwindow.cpp" line="3014"/>
         <source>Break and trace</source>
         <translation>中断并跟踪</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="2994"/>
+        <location filename="../gui/mainwindow.cpp" line="3022"/>
         <source>Branch mapper (LBR)</source>
         <translation>分支映射器（LBR）</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="3010"/>
-        <location filename="../gui/mainwindow.cpp" line="3046"/>
+        <location filename="../gui/mainwindow.cpp" line="3038"/>
+        <location filename="../gui/mainwindow.cpp" line="3074"/>
         <source>Dissect data/structures...</source>
         <translation>剖析数据/结构...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="3024"/>
+        <location filename="../gui/mainwindow.cpp" line="3052"/>
         <source>Pointer scan...</source>
         <translation>指针扫描...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="3035"/>
+        <location filename="../gui/mainwindow.cpp" line="3063"/>
         <source>Emulator guest scan...</source>
         <translation>模拟器客户机扫描...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="3054"/>
+        <location filename="../gui/mainwindow.cpp" line="3082"/>
         <source>Find static addresses...</source>
         <translation>查找静态地址...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="3062"/>
+        <location filename="../gui/mainwindow.cpp" line="3090"/>
         <source>Lua Engine...</source>
         <translation>Lua 引擎...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="3073"/>
+        <location filename="../gui/mainwindow.cpp" line="3101"/>
         <source>Structure Compare...</source>
         <translation>结构比较...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="3079"/>
+        <location filename="../gui/mainwindow.cpp" line="3107"/>
         <source>Code Filter...</source>
         <translation>代码过滤器...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="3091"/>
+        <location filename="../gui/mainwindow.cpp" line="3119"/>
         <source>PE Info...</source>
         <translation>PE 信息...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow.cpp" line="3096"/>
+        <location filename="../gui/mainwindow.cpp" line="3124"/>
         <source>ELF Inspector...</source>
         <translation>ELF 检查器...</translation>
     </message>
     <message>
-        <location filename="../gui/mainwindow_scan.cpp" line="851"/>
+        <location filename="../gui/mainwindow_scan.cpp" line="847"/>
         <source>New Scan</source>
         <translation>新扫描</translation>
     </message>
@@ -7094,151 +6978,151 @@ If nothing shows up, the value may be written by a background thread; tell me an
 <context>
     <name>ce::gui::MemoryBrowser</name>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1833"/>
+        <location filename="../gui/memorybrowser.cpp" line="1840"/>
         <source>&amp;File</source>
         <translation>文件(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1834"/>
+        <location filename="../gui/memorybrowser.cpp" line="1841"/>
         <source>New window</source>
         <translation>新建窗口</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1847"/>
+        <location filename="../gui/memorybrowser.cpp" line="1854"/>
         <source>Save region to file…</source>
         <translation>将区域保存到文件…</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1848"/>
+        <location filename="../gui/memorybrowser.cpp" line="1855"/>
         <source>Load region from file…</source>
         <translation>从文件加载区域…</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1850"/>
+        <location filename="../gui/memorybrowser.cpp" line="1857"/>
         <source>&amp;Search</source>
         <translation>搜索(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1852"/>
+        <location filename="../gui/memorybrowser.cpp" line="1859"/>
         <source>Find memory...</source>
         <translation>查找内存...</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1854"/>
+        <location filename="../gui/memorybrowser.cpp" line="1861"/>
         <source>Find next</source>
         <translation>查找下一个</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1856"/>
+        <location filename="../gui/memorybrowser.cpp" line="1863"/>
         <source>Find previous</source>
         <translation>查找上一个</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1859"/>
+        <location filename="../gui/memorybrowser.cpp" line="1866"/>
         <source>&amp;View</source>
         <translation>视图(&amp;V)</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1860"/>
+        <location filename="../gui/memorybrowser.cpp" line="1867"/>
         <source>Disassembler preferences...</source>
         <translation>反汇编器首选项...</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1869"/>
+        <location filename="../gui/memorybrowser.cpp" line="1876"/>
         <source>&amp;Debug</source>
         <translation>调试(&amp;D)</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1872"/>
+        <location filename="../gui/memorybrowser.cpp" line="1879"/>
         <source>Toggle breakpoint	F5</source>
         <translation>切换断点	F5</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1877"/>
-        <location filename="../gui/memorybrowser.cpp" line="2025"/>
+        <location filename="../gui/memorybrowser.cpp" line="1884"/>
+        <location filename="../gui/memorybrowser.cpp" line="2022"/>
         <source>Run</source>
         <translation>运行</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1879"/>
+        <location filename="../gui/memorybrowser.cpp" line="1886"/>
         <source>Step into</source>
         <translation>单步进入</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1881"/>
-        <location filename="../gui/memorybrowser.cpp" line="2031"/>
+        <location filename="../gui/memorybrowser.cpp" line="1888"/>
+        <location filename="../gui/memorybrowser.cpp" line="2028"/>
         <source>Step over</source>
         <translation>单步跳过</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1883"/>
-        <location filename="../gui/memorybrowser.cpp" line="2034"/>
+        <location filename="../gui/memorybrowser.cpp" line="1890"/>
+        <location filename="../gui/memorybrowser.cpp" line="2031"/>
         <source>Execute till return</source>
         <translation>执行到返回</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1885"/>
-        <location filename="../gui/memorybrowser.cpp" line="2037"/>
+        <location filename="../gui/memorybrowser.cpp" line="1892"/>
+        <location filename="../gui/memorybrowser.cpp" line="2034"/>
         <source>Run to cursor</source>
         <translation>运行到光标处</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1892"/>
+        <location filename="../gui/memorybrowser.cpp" line="1899"/>
         <source>&amp;Tools</source>
         <translation>工具(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1893"/>
+        <location filename="../gui/memorybrowser.cpp" line="1900"/>
         <source>Auto Assemble...</source>
         <translation>自动汇编...</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1899"/>
+        <location filename="../gui/memorybrowser.cpp" line="1906"/>
         <source>Dissect data/structures...</source>
         <translation>剖析数据/结构...</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1930"/>
+        <location filename="../gui/memorybrowser.cpp" line="1937"/>
         <source>Memory Viewer</source>
         <translation>内存查看器</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1946"/>
+        <location filename="../gui/memorybrowser.cpp" line="1953"/>
         <source>Back</source>
         <translation>后退</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1947"/>
+        <location filename="../gui/memorybrowser.cpp" line="1954"/>
         <source>Back (Alt+Left)</source>
         <translation>后退 (Alt+Left)</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1950"/>
+        <location filename="../gui/memorybrowser.cpp" line="1957"/>
         <source>Forward</source>
         <translation>前进</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1951"/>
+        <location filename="../gui/memorybrowser.cpp" line="1958"/>
         <source>Forward (Alt+Right)</source>
         <translation>前进 (Alt+Right)</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1955"/>
+        <location filename="../gui/memorybrowser.cpp" line="1962"/>
         <source> Address: </source>
         <translation>地址：</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1964"/>
+        <location filename="../gui/memorybrowser.cpp" line="1972"/>
         <source>Go</source>
         <translation>转到</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1969"/>
+        <location filename="../gui/memorybrowser.cpp" line="1973"/>
         <source>Refresh</source>
         <translation>刷新</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1975"/>
+        <location filename="../gui/memorybrowser.cpp" line="1976"/>
         <source>Toggle bookmark at current address (Ctrl+B)</source>
         <translation>在当前地址切换书签 (Ctrl+B)</translation>
     </message>
@@ -7248,417 +7132,417 @@ If nothing shows up, the value may be written by a background thread; tell me an
         <translation>书签</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="1995"/>
+        <location filename="../gui/memorybrowser.cpp" line="1993"/>
         <source>Debug</source>
         <translation>调试</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2004"/>
+        <location filename="../gui/memorybrowser.cpp" line="2001"/>
         <source>Toggle BP</source>
         <translation>切换断点</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2005"/>
+        <location filename="../gui/memorybrowser.cpp" line="2002"/>
         <source>Toggle breakpoint at the selected instruction (F5)</source>
         <translation>切换所选指令处的断点 (F5)</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2026"/>
+        <location filename="../gui/memorybrowser.cpp" line="2023"/>
         <source>Continue the paused target (F9)</source>
         <translation>继续已暂停的目标 (F9)</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2028"/>
+        <location filename="../gui/memorybrowser.cpp" line="2025"/>
         <source>Step</source>
         <translation>单步</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2029"/>
+        <location filename="../gui/memorybrowser.cpp" line="2026"/>
         <source>Step into one instruction (F7)</source>
         <translation>单步进入一条指令 (F7)</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2032"/>
+        <location filename="../gui/memorybrowser.cpp" line="2029"/>
         <source>Step over one instruction (F8)</source>
         <translation>单步跳过一条指令 (F8)</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2035"/>
+        <location filename="../gui/memorybrowser.cpp" line="2032"/>
         <source>Run until the current function returns (Shift+F8)</source>
         <translation>运行到当前函数返回（Shift+F8）</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2038"/>
+        <location filename="../gui/memorybrowser.cpp" line="2035"/>
         <source>Continue until the selected instruction (F4)</source>
         <translation>继续直到所选指令 (F4)</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2047"/>
+        <location filename="../gui/memorybrowser.cpp" line="2044"/>
         <source>Debugger</source>
         <translation>调试器</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2048"/>
+        <location filename="../gui/memorybrowser.cpp" line="2045"/>
         <source>Open the Debugger here to run, step, and set breakpoints</source>
         <translation>在此打开调试器以运行、单步和设置断点</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2056"/>
+        <location filename="../gui/memorybrowser.cpp" line="2053"/>
         <source>Preferences</source>
         <translation>首选项</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2058"/>
+        <location filename="../gui/memorybrowser.cpp" line="2055"/>
         <source>Disassembler Preferences: font and colors</source>
         <translation>反汇编器首选项：字体和颜色</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2129"/>
+        <location filename="../gui/memorybrowser.cpp" line="2126"/>
         <source>Registers (populated at a debug breakpoint)</source>
         <translation>寄存器（在调试断点处填充）</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2148"/>
+        <location filename="../gui/memorybrowser.cpp" line="2145"/>
         <source>Address</source>
         <translation>地址</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2148"/>
+        <location filename="../gui/memorybrowser.cpp" line="2145"/>
         <source>Value</source>
         <translation>数值</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2154"/>
+        <location filename="../gui/memorybrowser.cpp" line="2151"/>
         <source>Call stack (populated at a debug breakpoint)</source>
         <translation>调用栈（在调试断点处填充）</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2190"/>
+        <location filename="../gui/memorybrowser.cpp" line="2187"/>
         <source>CPU registers &amp;&amp; stack panels</source>
         <translation>CPU 寄存器 &amp;&amp; 栈面板</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2210"/>
+        <location filename="../gui/memorybrowser.cpp" line="2207"/>
         <source>Code finder unavailable</source>
         <translation>代码查找器不可用</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2211"/>
+        <location filename="../gui/memorybrowser.cpp" line="2208"/>
         <source>No code-finder launcher is wired to this memory browser instance.</source>
         <translation>此内存查看器实例未连接代码查找启动器。</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2234"/>
+        <location filename="../gui/memorybrowser.cpp" line="2231"/>
         <source>&lt;unreadable&gt;</source>
         <translation>&lt;无法读取&gt;</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2278"/>
+        <location filename="../gui/memorybrowser.cpp" line="2275"/>
         <source>Comment</source>
         <translation>注释</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2279"/>
+        <location filename="../gui/memorybrowser.cpp" line="2276"/>
         <source>Comment for 0x%1 (blank to clear):</source>
         <translation>0x%1 的注释（留空则清除）：</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2292"/>
+        <location filename="../gui/memorybrowser.cpp" line="2289"/>
         <source>Label address</source>
         <translation>标签地址</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2293"/>
+        <location filename="../gui/memorybrowser.cpp" line="2290"/>
         <source>Name for 0x%1 (blank to clear):</source>
         <translation>0x%1 的名称（留空则清除）：</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2315"/>
+        <location filename="../gui/memorybrowser.cpp" line="2312"/>
         <source>Auto Assemble</source>
         <translation>自动汇编</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2316"/>
+        <location filename="../gui/memorybrowser.cpp" line="2313"/>
         <source>Could not generate a template here.</source>
         <translation>无法在此生成模板。</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2347"/>
+        <location filename="../gui/memorybrowser.cpp" line="2344"/>
         <source>Goto Address</source>
         <translation>转到地址</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2348"/>
+        <location filename="../gui/memorybrowser.cpp" line="2345"/>
         <source>Address, symbol, or expression (e.g. worker, target2+0x100):</source>
         <translation>地址、符号或表达式（例如 worker、target2+0x100）：</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2429"/>
+        <location filename="../gui/memorybrowser.cpp" line="2435"/>
         <source>0x%1 is not readable (unmapped or protected page)</source>
         <translation>0x%1 不可读（未映射或受保护的页面）</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2538"/>
+        <location filename="../gui/memorybrowser.cpp" line="2544"/>
         <source>Memory Viewer (target exited)</source>
         <translation>内存查看器（目标已退出）</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2539"/>
+        <location filename="../gui/memorybrowser.cpp" line="2545"/>
         <source>Target process exited; this view is frozen.</source>
         <translation>目标进程已退出；此视图已冻结。</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2566"/>
+        <location filename="../gui/memorybrowser.cpp" line="2572"/>
         <source>(no bookmarks; Ctrl+B to add)</source>
         <translation>（没有书签；按 Ctrl+B 添加）</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2576"/>
+        <location filename="../gui/memorybrowser.cpp" line="2582"/>
         <source>Clear all bookmarks</source>
         <translation>清除所有书签</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2595"/>
+        <location filename="../gui/memorybrowser.cpp" line="2601"/>
         <source>Goto</source>
         <translation>转到</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2595"/>
+        <location filename="../gui/memorybrowser.cpp" line="2601"/>
         <source>Could not resolve &quot;%1&quot;.</source>
         <translation>无法解析“%1”。</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2616"/>
+        <location filename="../gui/memorybrowser.cpp" line="2622"/>
         <source>A breakpoint is set at 0x%1: remove it before changing these bytes</source>
         <translation>0x%1 处设置了断点：更改这些字节前请先移除该断点</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2637"/>
+        <location filename="../gui/memorybrowser.cpp" line="2643"/>
         <source>NOP failed</source>
         <translation>NOP 失败</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2639"/>
+        <location filename="../gui/memorybrowser.cpp" line="2645"/>
         <source>Could not write %1 NOP byte to 0x%2.
 %3</source>
         <translation>无法将 %1 个 NOP 字节写入 0x%2。
 %3</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2640"/>
+        <location filename="../gui/memorybrowser.cpp" line="2646"/>
         <source>Could not write %1 NOP bytes to 0x%2.
 %3</source>
         <translation>无法将 %1 个 NOP 字节写入 0x%2。
 %3</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2649"/>
+        <location filename="../gui/memorybrowser.cpp" line="2655"/>
         <source>Assemble</source>
         <translation>汇编</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2650"/>
+        <location filename="../gui/memorybrowser.cpp" line="2656"/>
         <source>Instruction to assemble at 0x%1:</source>
         <translation>要在 0x%1 处汇编的指令：</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2657"/>
-        <location filename="../gui/memorybrowser.cpp" line="2662"/>
+        <location filename="../gui/memorybrowser.cpp" line="2663"/>
         <location filename="../gui/memorybrowser.cpp" line="2668"/>
         <location filename="../gui/memorybrowser.cpp" line="2674"/>
-        <location filename="../gui/memorybrowser.cpp" line="2699"/>
-        <location filename="../gui/memorybrowser.cpp" line="2708"/>
+        <location filename="../gui/memorybrowser.cpp" line="2680"/>
+        <location filename="../gui/memorybrowser.cpp" line="2705"/>
+        <location filename="../gui/memorybrowser.cpp" line="2714"/>
         <source>Assemble failed</source>
         <translation>汇编失败</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2669"/>
+        <location filename="../gui/memorybrowser.cpp" line="2675"/>
         <source>Could not assemble &quot;%1&quot;:
 %2</source>
         <translation>无法汇编“%1”：
 %2</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2675"/>
+        <location filename="../gui/memorybrowser.cpp" line="2681"/>
         <source>&quot;%1&quot; assembled to no bytes; not writing.</source>
         <translation>“%1”汇编结果为空，未写入。</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2679"/>
+        <location filename="../gui/memorybrowser.cpp" line="2685"/>
         <source>Longer instruction</source>
         <translation>指令更长</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2680"/>
+        <location filename="../gui/memorybrowser.cpp" line="2686"/>
         <source>The new instruction is %1 bytes but the original was %2. Writing it will overwrite the following instruction(s). Continue?</source>
         <translation>新指令为 %1 字节，而原指令为 %2 字节。写入将覆盖后续指令。是否继续？</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2715"/>
-        <location filename="../gui/memorybrowser.cpp" line="2957"/>
+        <location filename="../gui/memorybrowser.cpp" line="2721"/>
+        <location filename="../gui/memorybrowser.cpp" line="2963"/>
         <source>Write failed</source>
         <translation>写入失败</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2716"/>
+        <location filename="../gui/memorybrowser.cpp" line="2722"/>
         <source>Assembled %1 bytes but could not write to 0x%2.
 %3</source>
         <translation>已汇编 %1 字节，但无法写入 0x%2。
 %3</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2782"/>
+        <location filename="../gui/memorybrowser.cpp" line="2788"/>
         <source>Find in memory</source>
         <translation>在内存中查找</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2783"/>
+        <location filename="../gui/memorybrowser.cpp" line="2789"/>
         <source>Bytes (e.g. 48 8B ?? 05) or &quot;text&quot;:</source>
         <translation>字节（例如 48 8B ?? 05）或“文本”：</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2793"/>
+        <location filename="../gui/memorybrowser.cpp" line="2799"/>
         <source>Find</source>
         <translation>查找</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2794"/>
+        <location filename="../gui/memorybrowser.cpp" line="2800"/>
         <source>Enter hex bytes (48 8B 05), a wildcard AOB (48 8B ?? 05), or a quoted &quot;string&quot;.</source>
         <translation>输入十六进制字节（48 8B 05）、带通配符的 AOB（48 8B ?? 05），或用引号括起的“字符串”。</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2813"/>
+        <location filename="../gui/memorybrowser.cpp" line="2819"/>
         <source>Not found searching backward from the current address.</source>
         <translation>从当前地址向后查找未找到。</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2814"/>
+        <location filename="../gui/memorybrowser.cpp" line="2820"/>
         <source>Not found searching forward from the current address.</source>
         <translation>从当前地址向前查找未找到。</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2827"/>
-        <location filename="../gui/memorybrowser.cpp" line="2834"/>
+        <location filename="../gui/memorybrowser.cpp" line="2833"/>
+        <location filename="../gui/memorybrowser.cpp" line="2840"/>
         <source>References</source>
         <translation>引用</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2828"/>
+        <location filename="../gui/memorybrowser.cpp" line="2834"/>
         <source>This address is not inside a known module, so its references can&apos;t be scanned.</source>
         <translation>此地址不在已知模块内，因此无法扫描其引用。</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2844"/>
+        <location filename="../gui/memorybrowser.cpp" line="2850"/>
         <source>References to 0x%1: %2 found</source>
         <translation>对 0x%1 的引用：找到 %2 处</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2849"/>
+        <location filename="../gui/memorybrowser.cpp" line="2855"/>
         <source>From</source>
         <translation>来源</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2849"/>
+        <location filename="../gui/memorybrowser.cpp" line="2855"/>
         <source>Type</source>
         <translation>类型</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2849"/>
+        <location filename="../gui/memorybrowser.cpp" line="2855"/>
         <source>Instruction</source>
         <translation>指令</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2856"/>
+        <location filename="../gui/memorybrowser.cpp" line="2862"/>
         <source>call</source>
         <translation>调用</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2857"/>
+        <location filename="../gui/memorybrowser.cpp" line="2863"/>
         <source>jump</source>
         <translation>跳转</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2858"/>
+        <location filename="../gui/memorybrowser.cpp" line="2864"/>
         <source>string</source>
         <translation>字符串</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2859"/>
+        <location filename="../gui/memorybrowser.cpp" line="2865"/>
         <source>data</source>
         <translation>数据</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2860"/>
+        <location filename="../gui/memorybrowser.cpp" line="2866"/>
         <source>ref</source>
         <translation>引用</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2888"/>
-        <location filename="../gui/memorybrowser.cpp" line="2890"/>
-        <location filename="../gui/memorybrowser.cpp" line="2915"/>
+        <location filename="../gui/memorybrowser.cpp" line="2894"/>
+        <location filename="../gui/memorybrowser.cpp" line="2896"/>
+        <location filename="../gui/memorybrowser.cpp" line="2921"/>
         <source>Save region</source>
         <translation>保存区域</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2888"/>
+        <location filename="../gui/memorybrowser.cpp" line="2894"/>
         <source>Bytes to save:</source>
         <translation>要保存的字节数：</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2891"/>
-        <location filename="../gui/memorybrowser.cpp" line="2923"/>
+        <location filename="../gui/memorybrowser.cpp" line="2897"/>
+        <location filename="../gui/memorybrowser.cpp" line="2929"/>
         <source>Binary (*.bin);;All (*)</source>
         <translation>二进制文件 (*.bin);;所有文件 (*)</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2898"/>
+        <location filename="../gui/memorybrowser.cpp" line="2904"/>
         <source>Read failed</source>
         <translation>读取失败</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2899"/>
+        <location filename="../gui/memorybrowser.cpp" line="2905"/>
         <source>Could not read %1 bytes at 0x%2.</source>
         <translation>无法读取 0x%2 处的 %1 字节。</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2905"/>
-        <location filename="../gui/memorybrowser.cpp" line="2909"/>
+        <location filename="../gui/memorybrowser.cpp" line="2911"/>
+        <location filename="../gui/memorybrowser.cpp" line="2915"/>
         <source>Save failed</source>
         <translation>保存失败</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2916"/>
+        <location filename="../gui/memorybrowser.cpp" line="2922"/>
         <source>Only %1 of %2 bytes at 0x%3 were readable; the file holds those %1 bytes.</source>
         <translation>0x%3 处的 %2 字节中只有 %1 字节可读；文件仅包含这 %1 字节。</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2922"/>
+        <location filename="../gui/memorybrowser.cpp" line="2928"/>
         <source>Load region into memory</source>
         <translation>将区域加载到内存</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2927"/>
+        <location filename="../gui/memorybrowser.cpp" line="2933"/>
         <source>Load failed</source>
         <translation>加载失败</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2934"/>
+        <location filename="../gui/memorybrowser.cpp" line="2940"/>
         <source>File too large</source>
         <translation>文件过大</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2935"/>
+        <location filename="../gui/memorybrowser.cpp" line="2941"/>
         <source>The file is %1 bytes; the maximum region load is %2 bytes.</source>
         <translation>文件为 %1 字节；区域加载上限为 %2 字节。</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2944"/>
-        <location filename="../gui/memorybrowser.cpp" line="2951"/>
+        <location filename="../gui/memorybrowser.cpp" line="2950"/>
+        <location filename="../gui/memorybrowser.cpp" line="2957"/>
         <source>Load region</source>
         <translation>加载区域</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2945"/>
+        <location filename="../gui/memorybrowser.cpp" line="2951"/>
         <source>Write %1 bytes from
 %2
 to 0x%3?</source>
@@ -7667,7 +7551,7 @@ to 0x%3?</source>
 写入 0x%3？</translation>
     </message>
     <message>
-        <location filename="../gui/memorybrowser.cpp" line="2958"/>
+        <location filename="../gui/memorybrowser.cpp" line="2964"/>
         <source>Wrote %1 of %2 bytes at 0x%3 (memory may be protected).</source>
         <translation>已在 0x%3 处写入 %2 字节中的 %1 字节（内存可能受保护）。</translation>
     </message>
@@ -7728,10 +7612,6 @@ to 0x%3?</source>
         <location filename="../gui/memoryfill.cpp" line="64"/>
         <source>Enter a hexadecimal byte from 00 to FF.</source>
         <translation>请输入 00 到 FF 之间的十六进制字节。</translation>
-    </message>
-    <message>
-        <source>Filled %1 bytes at 0x%2 with 0x%3</source>
-        <translation type="vanished">已在 0x%2 处用 0x%3 填充 %1 字节</translation>
     </message>
     <message>
         <location filename="../gui/memoryfill.cpp" line="75"/>
@@ -8673,97 +8553,97 @@ to 0x%3?</source>
 <context>
     <name>ce::gui::ProcessListDialog</name>
     <message>
-        <location filename="../gui/processlistdialog.cpp" line="45"/>
+        <location filename="../gui/processlistdialog.cpp" line="48"/>
         <source>Open Process</source>
         <translation>打开进程</translation>
     </message>
     <message>
-        <location filename="../gui/processlistdialog.cpp" line="59"/>
+        <location filename="../gui/processlistdialog.cpp" line="62"/>
         <source>Filter by process name, PID, or command</source>
         <translation>按进程名、PID 或命令行筛选</translation>
     </message>
     <message>
-        <location filename="../gui/processlistdialog.cpp" line="60"/>
+        <location filename="../gui/processlistdialog.cpp" line="63"/>
         <source>Filter processes</source>
         <translation>筛选进程</translation>
     </message>
     <message>
-        <location filename="../gui/processlistdialog.cpp" line="64"/>
+        <location filename="../gui/processlistdialog.cpp" line="67"/>
         <source>Only my processes</source>
         <translation>仅显示我的进程</translation>
     </message>
     <message>
-        <location filename="../gui/processlistdialog.cpp" line="65"/>
+        <location filename="../gui/processlistdialog.cpp" line="68"/>
         <source>Hide kernel threads and processes owned by other users</source>
         <translation>隐藏内核线程和其他用户的进程</translation>
     </message>
     <message>
-        <location filename="../gui/processlistdialog.cpp" line="76"/>
+        <location filename="../gui/processlistdialog.cpp" line="79"/>
         <source>Name</source>
         <translation>名称</translation>
     </message>
     <message>
-        <location filename="../gui/processlistdialog.cpp" line="76"/>
+        <location filename="../gui/processlistdialog.cpp" line="79"/>
         <source>PID</source>
         <translation>PID</translation>
     </message>
     <message>
-        <location filename="../gui/processlistdialog.cpp" line="76"/>
+        <location filename="../gui/processlistdialog.cpp" line="79"/>
         <source>Memory</source>
         <translation>内存</translation>
     </message>
     <message>
-        <location filename="../gui/processlistdialog.cpp" line="76"/>
+        <location filename="../gui/processlistdialog.cpp" line="79"/>
         <source>Command</source>
         <translation>命令行</translation>
     </message>
     <message>
-        <location filename="../gui/processlistdialog.cpp" line="100"/>
+        <location filename="../gui/processlistdialog.cpp" line="104"/>
         <source>Open</source>
         <translation>打开</translation>
     </message>
     <message>
-        <location filename="../gui/processlistdialog.cpp" line="104"/>
+        <location filename="../gui/processlistdialog.cpp" line="108"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../gui/processlistdialog.cpp" line="105"/>
+        <location filename="../gui/processlistdialog.cpp" line="109"/>
         <source>Refresh</source>
         <translation>刷新</translation>
     </message>
     <message>
-        <location filename="../gui/processlistdialog.cpp" line="165"/>
+        <location filename="../gui/processlistdialog.cpp" line="186"/>
         <source>[sandboxed]</source>
         <translation>[沙箱]</translation>
     </message>
     <message>
-        <location filename="../gui/processlistdialog.cpp" line="182"/>
+        <location filename="../gui/processlistdialog.cpp" line="203"/>
         <source>Sandboxed (Flatpak/Snap/container): attaching reaches into its namespace; scan, edit and symbols work.</source>
         <translation>沙箱（Flatpak/Snap/容器）：附加操作会进入其命名空间；扫描、编辑和符号均可正常工作。</translation>
     </message>
     <message>
-        <location filename="../gui/processlistdialog.cpp" line="204"/>
+        <location filename="../gui/processlistdialog.cpp" line="225"/>
         <source>That process has exited; the list was refreshed.</source>
         <translation>该进程已退出；列表已刷新。</translation>
     </message>
     <message>
-        <location filename="../gui/processlistdialog.cpp" line="248"/>
+        <location filename="../gui/processlistdialog.cpp" line="269"/>
         <source>%1 %2</source>
         <translation>%1 %2</translation>
     </message>
     <message>
-        <location filename="../gui/processlistdialog.cpp" line="248"/>
+        <location filename="../gui/processlistdialog.cpp" line="269"/>
         <source>process</source>
         <translation>个进程</translation>
     </message>
     <message>
-        <location filename="../gui/processlistdialog.cpp" line="248"/>
+        <location filename="../gui/processlistdialog.cpp" line="269"/>
         <source>processes</source>
         <translation>个进程</translation>
     </message>
     <message>
-        <location filename="../gui/processlistdialog.cpp" line="249"/>
+        <location filename="../gui/processlistdialog.cpp" line="270"/>
         <source>No processes match this filter.</source>
         <translation>没有进程匹配此筛选条件。</translation>
     </message>
@@ -8959,282 +8839,288 @@ to 0x%3?</source>
 <context>
     <name>ce::gui::ScriptEditor</name>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="150"/>
+        <location filename="../gui/scripteditor.cpp" line="152"/>
         <source>Auto Assembler script</source>
         <translation>自动汇编脚本</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="152"/>
+        <location filename="../gui/scripteditor.cpp" line="154"/>
         <source>Auto Assembler</source>
         <translation>自动汇编器</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="158"/>
+        <location filename="../gui/scripteditor.cpp" line="160"/>
         <source>Execute</source>
         <translation>执行</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="161"/>
+        <location filename="../gui/scripteditor.cpp" line="163"/>
         <source>Enable the script in the selected process</source>
         <translation>在选中的进程中启用该脚本</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="164"/>
+        <location filename="../gui/scripteditor.cpp" line="166"/>
         <source>Disable</source>
         <translation>禁用</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="168"/>
+        <location filename="../gui/scripteditor.cpp" line="170"/>
         <source>Syntax Check</source>
         <translation>语法检查</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="171"/>
-        <location filename="../gui/scripteditor.cpp" line="537"/>
-        <location filename="../gui/scripteditor.cpp" line="541"/>
-        <location filename="../gui/scripteditor.cpp" line="546"/>
+        <location filename="../gui/scripteditor.cpp" line="173"/>
+        <location filename="../gui/scripteditor.cpp" line="572"/>
+        <location filename="../gui/scripteditor.cpp" line="576"/>
+        <location filename="../gui/scripteditor.cpp" line="581"/>
         <source>Add to Cheat Table</source>
         <translation>添加到作弊表</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="174"/>
+        <location filename="../gui/scripteditor.cpp" line="176"/>
         <source>Save this script as a cheat-table entry whose checkbox enables/disables it.</source>
         <translation>将此脚本保存为作弊表条目，其复选框用于启用/禁用该脚本。</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="178"/>
+        <location filename="../gui/scripteditor.cpp" line="180"/>
         <source>Load</source>
         <translation>加载</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="181"/>
+        <location filename="../gui/scripteditor.cpp" line="183"/>
         <source>Load Script</source>
         <translation>加载脚本</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="181"/>
+        <location filename="../gui/scripteditor.cpp" line="183"/>
         <source>CE Scripts (*.cea *.CEA *.asm);;All Files (*)</source>
         <translation>CE 脚本 (*.cea *.CEA *.asm);;所有文件 (*)</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="186"/>
+        <location filename="../gui/scripteditor.cpp" line="189"/>
         <source>Load failed</source>
         <translation>加载失败</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="189"/>
+        <location filename="../gui/scripteditor.cpp" line="192"/>
         <source>Save</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="192"/>
+        <location filename="../gui/scripteditor.cpp" line="195"/>
         <source>Save Script</source>
         <translation>保存脚本</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="192"/>
+        <location filename="../gui/scripteditor.cpp" line="195"/>
         <source>CE Scripts (*.cea *.CEA);;All Files (*)</source>
         <translation>CE 脚本 (*.cea *.CEA);;所有文件 (*)</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="197"/>
+        <location filename="../gui/scripteditor.cpp" line="200"/>
         <source>Save failed</source>
         <translation>保存失败</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="244"/>
+        <location filename="../gui/scripteditor.cpp" line="243"/>
         <source>Insert template?</source>
         <translation>插入模板？</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="245"/>
+        <location filename="../gui/scripteditor.cpp" line="244"/>
         <source>Replace the current script with the &apos;%1&apos; template?
 Click No to insert at the cursor instead.</source>
         <translation>是否用“%1”模板替换当前脚本？
 点击“否”将在光标处插入。</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="258"/>
+        <location filename="../gui/scripteditor.cpp" line="257"/>
         <source>Templates</source>
         <translation>模板</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="260"/>
+        <location filename="../gui/scripteditor.cpp" line="259"/>
         <source>Generate a template for the selected instruction (Ctrl+I)</source>
         <translation>为选中的指令生成模板 (Ctrl+I)</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="272"/>
+        <location filename="../gui/scripteditor.cpp" line="281"/>
         <source>Choose Templates to generate an injection at the selected instruction,
 or write an Auto Assembler script here.</source>
         <translation>选择“模板”以在选中的指令处生成注入，
 或在此编写自动汇编脚本。</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="280"/>
+        <location filename="../gui/scripteditor.cpp" line="289"/>
         <source>Messages from Execute and Syntax Check appear here.</source>
         <translation>执行和语法检查的消息会显示在这里。</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="312"/>
+        <location filename="../gui/scripteditor.cpp" line="332"/>
+        <location filename="../gui/scripteditor.cpp" line="345"/>
         <source>Unsaved script</source>
         <translation>脚本未保存</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="313"/>
+        <location filename="../gui/scripteditor.cpp" line="333"/>
         <source>Save the changes to &quot;%1&quot; in the cheat table?</source>
         <translation>将对“%1”的更改保存到作弊表中？</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="327"/>
+        <location filename="../gui/scripteditor.cpp" line="346"/>
+        <source>Add this script to the cheat table before closing?</source>
+        <translation>关闭前将此脚本添加到作弊表吗？</translation>
+    </message>
+    <message>
+        <location filename="../gui/scripteditor.cpp" line="362"/>
         <source>Save to Table</source>
         <translation>保存到表格</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="343"/>
+        <location filename="../gui/scripteditor.cpp" line="378"/>
         <source>The script is empty; nothing was saved.</source>
         <translation>脚本为空；未保存任何内容。</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="348"/>
+        <location filename="../gui/scripteditor.cpp" line="383"/>
         <source>Not saved: the record is gone, or a script is running in the table. Try again.</source>
         <translation>未保存：该记录已不存在，或表格中有脚本正在运行。请重试。</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="366"/>
+        <location filename="../gui/scripteditor.cpp" line="401"/>
         <source>No process selected!</source>
         <translation>未选择进程！</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="384"/>
+        <location filename="../gui/scripteditor.cpp" line="419"/>
         <source>Executing...</source>
         <translation>正在执行...</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="399"/>
+        <location filename="../gui/scripteditor.cpp" line="434"/>
         <source>Script executed successfully.</source>
         <translation>脚本执行成功。</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="406"/>
+        <location filename="../gui/scripteditor.cpp" line="441"/>
         <source>FAILED: %1</source>
         <translation>失败：%1</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="413"/>
+        <location filename="../gui/scripteditor.cpp" line="448"/>
         <source>Cleanup is still pending. Use Disable to retry restoration.</source>
         <translation>清理仍未完成。请使用“禁用”重试恢复。</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="442"/>
+        <location filename="../gui/scripteditor.cpp" line="477"/>
         <source>Disabling...</source>
         <translation>正在禁用...</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="454"/>
+        <location filename="../gui/scripteditor.cpp" line="489"/>
         <source>Script disabled.</source>
         <translation>脚本已禁用。</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="462"/>
+        <location filename="../gui/scripteditor.cpp" line="497"/>
         <source>Cleanup incomplete: %1</source>
         <translation>清理未完成：%1</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="463"/>
+        <location filename="../gui/scripteditor.cpp" line="498"/>
         <source>Recovery state retained. Use Disable to retry.</source>
         <translation>已保留恢复状态。请使用“禁用”重试。</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="476"/>
+        <location filename="../gui/scripteditor.cpp" line="511"/>
         <source>No process</source>
         <translation>没有进程</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="476"/>
+        <location filename="../gui/scripteditor.cpp" line="511"/>
         <source>Attach to a process first.</source>
         <translation>请先附加到一个进程。</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="480"/>
-        <location filename="../gui/scripteditor.cpp" line="494"/>
         <location filename="../gui/scripteditor.cpp" line="515"/>
+        <location filename="../gui/scripteditor.cpp" line="529"/>
+        <location filename="../gui/scripteditor.cpp" line="550"/>
         <source>Injection template</source>
         <translation>注入模板</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="480"/>
+        <location filename="../gui/scripteditor.cpp" line="515"/>
         <source>Disable the current script before generating another injection.</source>
         <translation>生成另一个注入前请先禁用当前脚本。</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="495"/>
+        <location filename="../gui/scripteditor.cpp" line="530"/>
         <source>Address or expression to inject at:</source>
         <translation>注入地址或表达式：</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="501"/>
+        <location filename="../gui/scripteditor.cpp" line="536"/>
         <source>Bad address</source>
         <translation>地址无效</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="501"/>
+        <location filename="../gui/scripteditor.cpp" line="536"/>
         <source>Enter a valid address, module offset, or symbol expression.</source>
         <translation>请输入有效的地址、模块偏移或符号表达式。</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="506"/>
+        <location filename="../gui/scripteditor.cpp" line="541"/>
         <source>Pointer injection</source>
         <translation>指针注入</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="506"/>
+        <location filename="../gui/scripteditor.cpp" line="541"/>
         <source>Register holding the pointer:</source>
         <translation>保存指针的寄存器：</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="519"/>
+        <location filename="../gui/scripteditor.cpp" line="554"/>
         <source>Replace script?</source>
         <translation>替换脚本？</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="520"/>
+        <location filename="../gui/scripteditor.cpp" line="555"/>
         <source>Replace the current script with the generated injection?</source>
         <translation>是否用生成的注入替换当前脚本？</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="529"/>
+        <location filename="../gui/scripteditor.cpp" line="564"/>
         <source>Generated injection at 0x%1. Edit the code in newmem.</source>
         <translation>已在 0x%1 生成注入。请在 newmem 中编辑代码。</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="537"/>
+        <location filename="../gui/scripteditor.cpp" line="572"/>
         <source>The script is empty.</source>
         <translation>脚本为空。</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="542"/>
+        <location filename="../gui/scripteditor.cpp" line="577"/>
         <source>This editor isn&apos;t connected to a cheat table.</source>
         <translation>此编辑器未连接到作弊表。</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="547"/>
+        <location filename="../gui/scripteditor.cpp" line="582"/>
         <source>Description for the table entry:</source>
         <translation>表格条目的描述：</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="353"/>
-        <location filename="../gui/scripteditor.cpp" line="552"/>
+        <location filename="../gui/scripteditor.cpp" line="388"/>
+        <location filename="../gui/scripteditor.cpp" line="588"/>
         <source>Saved to the cheat table. Toggle its checkbox to enable/disable.</source>
         <translation>已保存到作弊表。切换其复选框即可启用/禁用。</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="572"/>
+        <location filename="../gui/scripteditor.cpp" line="608"/>
         <source>Syntax check passed.</source>
         <translation>语法检查通过。</translation>
     </message>
     <message>
-        <location filename="../gui/scripteditor.cpp" line="575"/>
+        <location filename="../gui/scripteditor.cpp" line="611"/>
         <source>Syntax check failed: %1</source>
         <translation>语法检查失败：%1</translation>
     </message>
@@ -9242,471 +9128,467 @@ or write an Auto Assembler script here.</source>
 <context>
     <name>ce::gui::SettingsDialog</name>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="121"/>
+        <location filename="../gui/settingsdialog.cpp" line="122"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="131"/>
-        <location filename="../gui/settingsdialog.cpp" line="191"/>
+        <location filename="../gui/settingsdialog.cpp" line="132"/>
+        <location filename="../gui/settingsdialog.cpp" line="193"/>
         <source>Scan</source>
         <translation>扫描</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="131"/>
-        <location filename="../gui/settingsdialog.cpp" line="236"/>
+        <location filename="../gui/settingsdialog.cpp" line="132"/>
+        <location filename="../gui/settingsdialog.cpp" line="238"/>
         <source>Display</source>
         <translation>显示</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="131"/>
-        <location filename="../gui/settingsdialog.cpp" line="271"/>
-        <location filename="../gui/settingsdialog.cpp" line="557"/>
+        <location filename="../gui/settingsdialog.cpp" line="132"/>
+        <location filename="../gui/settingsdialog.cpp" line="273"/>
+        <location filename="../gui/settingsdialog.cpp" line="559"/>
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="131"/>
-        <location filename="../gui/settingsdialog.cpp" line="288"/>
+        <location filename="../gui/settingsdialog.cpp" line="132"/>
+        <location filename="../gui/settingsdialog.cpp" line="290"/>
         <source>Memory View</source>
         <translation>内存查看</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="131"/>
-        <location filename="../gui/settingsdialog.cpp" line="316"/>
+        <location filename="../gui/settingsdialog.cpp" line="132"/>
+        <location filename="../gui/settingsdialog.cpp" line="318"/>
         <source>Debugger</source>
         <translation>调试器</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="132"/>
-        <location filename="../gui/settingsdialog.cpp" line="330"/>
+        <location filename="../gui/settingsdialog.cpp" line="133"/>
+        <location filename="../gui/settingsdialog.cpp" line="332"/>
         <source>Hotkeys</source>
         <translation>快捷键</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="132"/>
-        <location filename="../gui/settingsdialog.cpp" line="343"/>
+        <location filename="../gui/settingsdialog.cpp" line="133"/>
+        <location filename="../gui/settingsdialog.cpp" line="345"/>
         <source>Network</source>
         <translation>网络</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="132"/>
-        <location filename="../gui/settingsdialog.cpp" line="366"/>
+        <location filename="../gui/settingsdialog.cpp" line="133"/>
+        <location filename="../gui/settingsdialog.cpp" line="368"/>
         <source>Lua</source>
         <translation>Lua</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="132"/>
-        <location filename="../gui/settingsdialog.cpp" line="419"/>
+        <location filename="../gui/settingsdialog.cpp" line="133"/>
+        <location filename="../gui/settingsdialog.cpp" line="421"/>
         <source>AI Assistant</source>
         <translation>AI 助手</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="174"/>
+        <location filename="../gui/settingsdialog.cpp" line="176"/>
         <source>OK</source>
         <translation>确定</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="178"/>
+        <location filename="../gui/settingsdialog.cpp" line="180"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="180"/>
+        <location filename="../gui/settingsdialog.cpp" line="182"/>
         <source>Apply</source>
         <translation>应用</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="192"/>
+        <location filename="../gui/settingsdialog.cpp" line="194"/>
         <source>Defaults for a new scan. The main window&apos;s scan options start from these.</source>
         <translation>新扫描的默认设置。主窗口的扫描选项初始值来自这里。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="196"/>
+        <location filename="../gui/settingsdialog.cpp" line="198"/>
         <source>Byte</source>
         <translation>字节</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="196"/>
+        <location filename="../gui/settingsdialog.cpp" line="198"/>
         <source>2 Bytes</source>
         <translation>2 字节</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="196"/>
+        <location filename="../gui/settingsdialog.cpp" line="198"/>
         <source>4 Bytes</source>
         <translation>4 字节</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="196"/>
+        <location filename="../gui/settingsdialog.cpp" line="198"/>
         <source>8 Bytes</source>
         <translation>8 字节</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="197"/>
+        <location filename="../gui/settingsdialog.cpp" line="199"/>
         <source>Float</source>
         <translation>浮点数</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="197"/>
+        <location filename="../gui/settingsdialog.cpp" line="199"/>
         <source>Double</source>
         <translation>双精度浮点数</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="197"/>
+        <location filename="../gui/settingsdialog.cpp" line="199"/>
         <source>String</source>
         <translation>字符串</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="198"/>
+        <location filename="../gui/settingsdialog.cpp" line="200"/>
         <source>Array of byte</source>
         <translation>字节数组</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="198"/>
+        <location filename="../gui/settingsdialog.cpp" line="200"/>
         <source>Pointer</source>
         <translation>指针</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="200"/>
+        <location filename="../gui/settingsdialog.cpp" line="202"/>
         <source>Value type:</source>
         <translation>数值类型：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="204"/>
+        <location filename="../gui/settingsdialog.cpp" line="206"/>
         <source> bytes</source>
         <translation> 字节</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="206"/>
+        <location filename="../gui/settingsdialog.cpp" line="208"/>
         <source>Fast scan alignment:</source>
         <translation>快速扫描对齐：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="208"/>
+        <location filename="../gui/settingsdialog.cpp" line="210"/>
         <source>Fast scan (only aligned addresses)</source>
         <translation>快速扫描（仅对齐地址）</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="211"/>
+        <location filename="../gui/settingsdialog.cpp" line="213"/>
         <source>Only writable memory</source>
         <translation>仅可写内存</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="214"/>
+        <location filename="../gui/settingsdialog.cpp" line="216"/>
         <source>Only executable memory</source>
         <translation>仅可执行内存</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="220"/>
+        <location filename="../gui/settingsdialog.cpp" line="222"/>
         <source>Automatic (one per CPU)</source>
         <translation>自动（每个 CPU 一个）</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="222"/>
+        <location filename="../gui/settingsdialog.cpp" line="224"/>
         <source>Worker threads:</source>
         <translation>工作线程：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="227"/>
+        <location filename="../gui/settingsdialog.cpp" line="229"/>
         <source>Automatic</source>
         <translation>自动</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="229"/>
+        <location filename="../gui/settingsdialog.cpp" line="231"/>
         <source>Float tolerance:</source>
         <translation>浮点数容差：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="230"/>
+        <location filename="../gui/settingsdialog.cpp" line="232"/>
         <source>Used by the &quot;Extreme&quot; float rounding mode.</source>
         <translation>用于“极限”浮点舍入模式。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="237"/>
+        <location filename="../gui/settingsdialog.cpp" line="239"/>
         <source>Theme and the font used by tables, the disassembler and hex views.</source>
         <translation>主题，以及表格、反汇编器和十六进制视图使用的字体。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="242"/>
+        <location filename="../gui/settingsdialog.cpp" line="244"/>
         <source>Light</source>
         <translation>浅色</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="242"/>
+        <location filename="../gui/settingsdialog.cpp" line="244"/>
         <source>Dark</source>
         <translation>深色</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="244"/>
+        <location filename="../gui/settingsdialog.cpp" line="246"/>
         <source>Theme:</source>
         <translation>主题：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="249"/>
+        <location filename="../gui/settingsdialog.cpp" line="251"/>
         <source>Monospace font:</source>
         <translation>等宽字体：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="254"/>
+        <location filename="../gui/settingsdialog.cpp" line="256"/>
         <source> pt</source>
         <translation> pt</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="256"/>
+        <location filename="../gui/settingsdialog.cpp" line="258"/>
         <source>Font size:</source>
         <translation>字号：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="259"/>
+        <location filename="../gui/settingsdialog.cpp" line="261"/>
         <source>32-bit (8 hex digits)</source>
         <translation>32 位（8 位十六进制）</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="259"/>
+        <location filename="../gui/settingsdialog.cpp" line="261"/>
         <source>64-bit (16 hex digits)</source>
         <translation>64 位（16 位十六进制）</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="261"/>
+        <location filename="../gui/settingsdialog.cpp" line="263"/>
         <source>Address width:</source>
         <translation>地址宽度：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="263"/>
+        <location filename="../gui/settingsdialog.cpp" line="265"/>
         <source>Uppercase hexadecimal (0x7F3A, not 0x7f3a)</source>
         <translation>大写十六进制（0x7F3A，而非 0x7f3a）</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="272"/>
+        <location filename="../gui/settingsdialog.cpp" line="274"/>
         <source>Language of the interface. A restart is offered when it changes.</source>
         <translation>界面语言。更改时会提示重启。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="275"/>
+        <location filename="../gui/settingsdialog.cpp" line="277"/>
         <source>Follow system</source>
         <translation>跟随系统</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="281"/>
+        <location filename="../gui/settingsdialog.cpp" line="283"/>
         <source>Interface language:</source>
         <translation>界面语言：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="282"/>
+        <location filename="../gui/settingsdialog.cpp" line="284"/>
         <source>English and Simplified Chinese are available for now.</source>
         <translation>目前提供英文和简体中文。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="289"/>
+        <location filename="../gui/settingsdialog.cpp" line="291"/>
         <source>Layout and refresh of the hex dump in the Memory Viewer.</source>
         <translation>内存查看器中十六进制转储的布局与刷新。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="296"/>
+        <location filename="../gui/settingsdialog.cpp" line="298"/>
         <source>Bytes per row:</source>
         <translation>每行字节数：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="298"/>
+        <location filename="../gui/settingsdialog.cpp" line="300"/>
         <source>Refresh values while the view is open</source>
         <translation>视图打开时刷新数值</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="305"/>
+        <location filename="../gui/settingsdialog.cpp" line="307"/>
         <source> ms</source>
         <translation> ms</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="309"/>
+        <location filename="../gui/settingsdialog.cpp" line="311"/>
         <source>Refresh interval:</source>
         <translation>刷新间隔：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="310"/>
+        <location filename="../gui/settingsdialog.cpp" line="312"/>
         <source>Applies to Memory Viewer windows opened from now on.</source>
         <translation>对之后打开的内存查看器窗口生效。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="316"/>
+        <location filename="../gui/settingsdialog.cpp" line="318"/>
         <source>Defaults for hardware watchpoints.</source>
         <translation>硬件监视点的默认设置。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="320"/>
+        <location filename="../gui/settingsdialog.cpp" line="322"/>
         <source>Data breakpoint size:</source>
         <translation>数据断点大小：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="322"/>
+        <location filename="../gui/settingsdialog.cpp" line="324"/>
         <source>Find-what-writes size:</source>
         <translation>“查找写入”大小：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="323"/>
+        <location filename="../gui/settingsdialog.cpp" line="325"/>
         <source>How many bytes from the address a watchpoint covers. x86 watchpoints must be aligned to their size.</source>
         <translation>监视点覆盖地址起的多少字节。x86 监视点必须按其大小对齐。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="330"/>
+        <location filename="../gui/settingsdialog.cpp" line="332"/>
         <source>Hotkeys belong to cheat table entries: right-click an entry and choose Hotkeys.</source>
         <translation>快捷键属于表格条目：右键单击条目并选择“快捷键”。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="335"/>
+        <location filename="../gui/settingsdialog.cpp" line="337"/>
         <source>Default value step:</source>
         <translation>默认数值步长：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="336"/>
+        <location filename="../gui/settingsdialog.cpp" line="338"/>
         <source>How much an increase or decrease hotkey changes a value, until the entry sets its own step.</source>
         <translation>增加或减少快捷键每次改变多少数值，直到条目设置自己的步长。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="344"/>
+        <location filename="../gui/settingsdialog.cpp" line="346"/>
         <source>The ceserver that File &gt; Connect to ceserver offers by default, and update checks.</source>
         <translation>“文件 &gt; 连接到 ceserver”默认使用的 ceserver，以及更新检查。</translation>
     </message>
     <message>
-        <source>The ceserver that File &gt; Connect to ceserver offers by default.</source>
-        <translation type="vanished">“文件 &gt; 连接到 ceserver”默认提供的 ceserver。</translation>
-    </message>
-    <message>
-        <location filename="../gui/settingsdialog.cpp" line="347"/>
+        <location filename="../gui/settingsdialog.cpp" line="349"/>
         <source>host name or IP address</source>
         <translation>主机名或 IP 地址</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="348"/>
+        <location filename="../gui/settingsdialog.cpp" line="350"/>
         <source>ceserver host:</source>
         <translation>ceserver 主机：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="353"/>
+        <location filename="../gui/settingsdialog.cpp" line="355"/>
         <source>ceserver port:</source>
         <translation>ceserver 端口：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="354"/>
+        <location filename="../gui/settingsdialog.cpp" line="356"/>
         <source>Check for updates automatically</source>
         <translation>自动检查更新</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="357"/>
+        <location filename="../gui/settingsdialog.cpp" line="359"/>
         <source>Updates:</source>
         <translation>更新：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="358"/>
+        <location filename="../gui/settingsdialog.cpp" line="360"/>
         <source>At most once a day, Cheat Engine asks GitHub for the latest release and shows a button when there is a newer one. Help &gt; Check for Updates asks at any time.</source>
         <translation>Cheat Engine 每天最多向 GitHub 查询一次最新版本，有更新版本时会显示一个按钮。也可以随时使用“帮助 &gt; 检查更新”。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="367"/>
+        <location filename="../gui/settingsdialog.cpp" line="369"/>
         <source>Scripts in the autorun folder run once at startup, like Cheat Engine&apos;s autorun.</source>
         <translation>autorun 文件夹中的脚本在启动时运行一次，与 Cheat Engine 的 autorun 相同。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="373"/>
+        <location filename="../gui/settingsdialog.cpp" line="375"/>
         <source>Open folder</source>
         <translation>打开文件夹</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="381"/>
+        <location filename="../gui/settingsdialog.cpp" line="383"/>
         <source>Autorun folder:</source>
         <translation>autorun 文件夹：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="382"/>
+        <location filename="../gui/settingsdialog.cpp" line="384"/>
         <source>Lua cannot run shell commands or write local files unless Cheat Engine was started with CECORE_LUA_ALLOW_UNSAFE=1 in its environment. A cheat table cannot turn this on by itself.</source>
         <translation>除非启动 Cheat Engine 时在环境中设置了 CECORE_LUA_ALLOW_UNSAFE=1，否则 Lua 无法执行 shell 命令或写入本地文件。作弊表本身无法开启此功能。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="420"/>
+        <location filename="../gui/settingsdialog.cpp" line="422"/>
         <source>The model behind Tools &gt; AI Assistant. You bring the API key, or run a model on your own computer.</source>
         <translation>“工具 &gt; AI 助手”使用的模型。你可以自带 API 密钥，也可以在本机运行模型。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="424"/>
+        <location filename="../gui/settingsdialog.cpp" line="426"/>
         <source>Anthropic (Claude)</source>
         <translation>Anthropic (Claude)</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="425"/>
+        <location filename="../gui/settingsdialog.cpp" line="427"/>
         <source>OpenAI-compatible (OpenAI, Ollama, LM Studio)</source>
         <translation>兼容 OpenAI（OpenAI、Ollama、LM Studio）</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="430"/>
+        <location filename="../gui/settingsdialog.cpp" line="432"/>
         <source>Provider:</source>
         <translation>提供商：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="432"/>
+        <location filename="../gui/settingsdialog.cpp" line="434"/>
         <source>Model:</source>
         <translation>模型：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="434"/>
+        <location filename="../gui/settingsdialog.cpp" line="436"/>
         <source>API address:</source>
         <translation>API 地址：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="437"/>
+        <location filename="../gui/settingsdialog.cpp" line="439"/>
         <source>Paste a new key to save it</source>
         <translation>粘贴新密钥以保存</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="438"/>
+        <location filename="../gui/settingsdialog.cpp" line="440"/>
         <source>Forget key</source>
         <translation>忘记密钥</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="443"/>
+        <location filename="../gui/settingsdialog.cpp" line="445"/>
         <source>API key:</source>
         <translation>API 密钥：</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="446"/>
+        <location filename="../gui/settingsdialog.cpp" line="448"/>
         <source>Keys are kept in the system keyring, never in Cheat Engine&apos;s settings file; ANTHROPIC_API_KEY or OPENAI_API_KEY in the environment take precedence. A saved key is only sent to the API address it was entered with. Your messages and what the tools find in the game are sent to this provider, and every change to the game waits for your Allow.</source>
         <translation>密钥保存在系统密钥环中，而不是 Cheat Engine 的设置文件里；环境变量 ANTHROPIC_API_KEY 或 OPENAI_API_KEY 优先。已保存的密钥只会发送到输入它时使用的 API 地址。你的消息以及工具在游戏中发现的内容会发送给该提供商，而对游戏的每次更改都会等待你的允许。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="460"/>
+        <location filename="../gui/settingsdialog.cpp" line="462"/>
         <source>Could not remove the key: %1</source>
         <translation>无法删除密钥：%1</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="476"/>
+        <location filename="../gui/settingsdialog.cpp" line="478"/>
         <source>for example gpt-5 or qwen3</source>
         <translation>例如 gpt-5 或 qwen3</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="480"/>
+        <location filename="../gui/settingsdialog.cpp" line="482"/>
         <source>https://api.openai.com/v1 or http://localhost:11434/v1</source>
         <translation>https://api.openai.com/v1 或 http://localhost:11434/v1</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="548"/>
+        <location filename="../gui/settingsdialog.cpp" line="550"/>
         <source>Kept until Cheat Engine closes: %1</source>
         <translation>仅在 Cheat Engine 关闭前有效：%1</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="558"/>
+        <location filename="../gui/settingsdialog.cpp" line="560"/>
         <source>Restart Cheat Engine to apply the new interface language.</source>
         <translation>重启 Cheat Engine 以应用新的界面语言。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="559"/>
+        <location filename="../gui/settingsdialog.cpp" line="561"/>
         <source>Save the table first if you need the current addresses and scan results.</source>
         <translation>如需保留当前的地址列表和扫描结果，请先保存表格。</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="560"/>
+        <location filename="../gui/settingsdialog.cpp" line="562"/>
         <source>Restart now</source>
         <translation>立即重启</translation>
     </message>
     <message>
-        <location filename="../gui/settingsdialog.cpp" line="561"/>
+        <location filename="../gui/settingsdialog.cpp" line="563"/>
         <source>Later</source>
         <translation>稍后</translation>
     </message>
@@ -9780,7 +9662,7 @@ or write an Auto Assembler script here.</source>
         <translation>未选择线程</translation>
     </message>
     <message>
-        <location filename="../gui/stackview.cpp" line="155"/>
+        <location filename="../gui/stackview.cpp" line="159"/>
         <source>Thread %1    %2 0x%3    %4 0x%5    %6 frames</source>
         <translation>线程 %1    %2 0x%3    %4 0x%5    %6 帧</translation>
     </message>
@@ -9869,10 +9751,6 @@ or write an Auto Assembler script here.</source>
         <location filename="../gui/structurecompare.cpp" line="123"/>
         <source>Invalid address: %1</source>
         <translation>无效地址：%1</translation>
-    </message>
-    <message>
-        <source>Address of a structure (hex):</source>
-        <translation type="vanished">结构地址（十六进制）：</translation>
     </message>
     <message>
         <location filename="../gui/structurecompare.cpp" line="144"/>
@@ -10504,10 +10382,6 @@ or write an Auto Assembler script here.</source>
         <location filename="../gui/tracerwindow.cpp" line="337"/>
         <source>Invalid address</source>
         <translation>无效地址</translation>
-    </message>
-    <message>
-        <source>Invalid hexadecimal address</source>
-        <translation type="vanished">无效的十六进制地址</translation>
     </message>
     <message>
         <location filename="../gui/tracerwindow.cpp" line="349"/>

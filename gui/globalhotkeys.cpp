@@ -314,6 +314,16 @@ void GlobalHotkeyManager::initWayland() {
             });
     connect(wayland_, &ce::gui::WaylandGlobalShortcuts::sessionReady, this,
             [this] { waylandReady_ = true; rebindWayland(); });
+    connect(wayland_, &ce::gui::WaylandGlobalShortcuts::sessionFailed, this, [this] {
+        if (!wayland_) return;
+        wayland_->closeSession();
+        wayland_->deleteLater();
+        wayland_ = nullptr;
+        waylandReady_ = waylandBound_ = false;
+        waylandTriggers_.clear();
+        waylandNames_.clear();
+        emit unavailable();
+    });
     wayland_->createSession();
 }
 

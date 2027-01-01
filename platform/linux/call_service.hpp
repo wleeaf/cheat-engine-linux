@@ -54,6 +54,7 @@ public:
     // After a scan finds no thread to borrow they back off (200 ms up to 5 s).
     void recoverAll(bool paced=false);
     bool pending(pid_t,uint64_t) const;
+    std::vector<std::pair<pid_t,uint64_t>> owners() const;   // processes that have any record here
     bool empty() const;
     bool busy(pid_t,uintptr_t,size_t) const;
     // Process exit can leave fully detached workers running in the target.

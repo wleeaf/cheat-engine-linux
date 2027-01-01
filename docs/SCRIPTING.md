@@ -312,6 +312,15 @@ These follow Cheat Engine's own Lua API:
 - `readString(address, maxLength, widechar)` decodes UTF-16 when `widechar`
   is true. `maxLength` counts bytes in both forms.
 - `AOBScan` and `AOBScanModule` return `nil` when nothing matches.
+- The `AOBScan` functions take Cheat Engine's protection flags (`"+X-C-W"`;
+  `C` is ignored, Linux does not report it), alignment type and alignment
+  parameter after the pattern.
+- `writeString(address, text, widechar)` writes the text alone, without an
+  ending zero, and as UTF-16 when `widechar` is true.
+- `createHotkey(f, key, ...)` and `createHotkey(f, {key, ...})` fire while the
+  keys are held anywhere, also in the game, until `destroy()`. Like
+  `isKeyPressed`, they read `/dev/input`, which needs the `input` group.
+- An address given as text is hex, with or without `0x`.
 - Methods of address lists, memory records, streams and string lists work
   with `:` and `.`: `getAddressList().getMemoryRecordByDescription("x")`.
 - `mr.OnActivate` and `mr.OnDeactivate` are separate handlers, called as
@@ -373,7 +382,7 @@ unless it is an alloc's near address, and lists the names that the target
 decides when the script is enabled.
 
 Instruction operands follow Cheat Engine's number rules: hex by default,
-including letter-first hex (`mov al,FF`, `[rax+C8]`), `#` for decimal
+including letter-first and zero-padded hex (`mov al,FF`, `[rcx+00000080]`), `#` for decimal
 (`mov eax,#1000`) and `$` as an explicit hex prefix.
 
 The Auto Assembler's injection templates use the live disassembler selection.

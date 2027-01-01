@@ -434,9 +434,9 @@ set_target_properties(ce_vulkan_overlay_layer PROPERTIES
 find_package(Qt6 6.4 COMPONENTS Widgets Network DBus)
 if(Qt6_FOUND)
     set(CMAKE_AUTOMOC ON)
-    qt_add_executable(cheatengine
-        gui/resources.qrc
-        gui/main.cpp
+    set(CMAKE_AUTORCC ON)   # gui/resources.qrc: without it the artwork is silently left out
+    # Every window of the app, compiled once: the app and the GUI tests link it.
+    set(CE_GUI_SOURCES
         gui/theme.cpp
         gui/icons.cpp
         gui/updater.cpp
@@ -500,17 +500,20 @@ if(Qt6_FOUND)
         scripting/lua_gui.cpp
         scripting/lua_bitmap.cpp
     )
-    target_include_directories(cheatengine PRIVATE ${LUA_DIR})
-    target_link_libraries(cheatengine PRIVATE cecore md4c Qt6::Widgets Qt6::Network Qt6::DBus)
+    add_library(cegui STATIC ${CE_GUI_SOURCES})
+    target_include_directories(cegui PUBLIC ${CMAKE_SOURCE_DIR} ${LUA_DIR})
+    target_link_libraries(cegui PUBLIC cecore md4c Qt6::Widgets Qt6::Network Qt6::DBus)
+    qt_add_executable(cheatengine gui/resources.qrc gui/main.cpp)
+    target_link_libraries(cheatengine PRIVATE cegui)
     if(NOT CECORE_UPDATE_CHECK)
-        target_compile_definitions(cheatengine PRIVATE CECORE_NO_UPDATE_CHECK)
+        target_compile_definitions(cegui PUBLIC CECORE_NO_UPDATE_CHECK)
     endif()
     # Global hotkeys need X11 (XGrabKey). Optional: without it, hotkeys fall back
     # to Qt::ApplicationShortcut (only active when a cheatengine window is focused).
     find_package(X11)
     if(X11_FOUND)
-        target_link_libraries(cheatengine PRIVATE X11::X11 ${X11_xcb_LIB} xcb)
-        target_compile_definitions(cheatengine PRIVATE CECORE_HAVE_X11_HOTKEYS)
+        target_link_libraries(cegui PUBLIC X11::X11 ${X11_xcb_LIB} xcb)
+        target_compile_definitions(cegui PUBLIC CECORE_HAVE_X11_HOTKEYS)
         message(STATUS "Global hotkeys: enabled (X11)")
     else()
         message(STATUS "Global hotkeys: disabled (X11 not found)")
@@ -547,200 +550,93 @@ if(Qt6_FOUND)
     # Headless offscreen smoke test for the interactive debugger window.
     if(CECORE_BUILD_TESTS)
         if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64|aarch64|arm64)$")
-            qt_add_executable(gui_register_smoke test/gui_register_smoke.cpp
-                gui/debuggerwindow.cpp gui/exceptionlists.cpp gui/changeregisters.cpp gui/registereditor.cpp gui/stackview.cpp gui/theme.cpp)
-            target_include_directories(gui_register_smoke PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
-            target_link_libraries(gui_register_smoke PRIVATE cecore Qt6::Widgets)
+            qt_add_executable(gui_register_smoke test/gui_register_smoke.cpp)
+            target_link_libraries(gui_register_smoke PRIVATE cegui)
             target_link_options(gui_register_smoke PRIVATE -rdynamic)
         endif()
         # Exercise target replacement with the same window implementation as the app.
-        get_target_property(CE_GUI_TEST_SOURCES cheatengine SOURCES)
-        list(REMOVE_ITEM CE_GUI_TEST_SOURCES gui/main.cpp gui/resources.qrc)
-        qt_add_executable(gui_lifecycle_smoke test/gui_lifecycle_smoke.cpp ${CE_GUI_TEST_SOURCES})
-        target_include_directories(gui_lifecycle_smoke PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
-        # It compiles the whole GUI, including the md4c-based Help renderer.
-        target_link_libraries(gui_lifecycle_smoke PRIVATE cecore md4c Qt6::Widgets Qt6::Network Qt6::DBus)
+        qt_add_executable(gui_lifecycle_smoke test/gui_lifecycle_smoke.cpp gui/resources.qrc)
+        target_link_libraries(gui_lifecycle_smoke PRIVATE cegui)
 
         # The AI Assistant panel with a scripted model, and its keyring client
         # against a mock Secret Service (test/secret_store_gate.py).
-        qt_add_executable(gui_agent_smoke test/gui_agent_smoke.cpp gui/agent_panel.cpp gui/secret_store.cpp)
-        target_include_directories(gui_agent_smoke PRIVATE ${CMAKE_SOURCE_DIR})
-        target_link_libraries(gui_agent_smoke PRIVATE cecore Qt6::Widgets Qt6::Network Qt6::DBus)
+        qt_add_executable(gui_agent_smoke test/gui_agent_smoke.cpp)
+        target_link_libraries(gui_agent_smoke PRIVATE cegui)
         qt_add_executable(secret_store_test test/secret_store_test.cpp gui/secret_store.cpp)
         target_include_directories(secret_store_test PRIVATE ${CMAKE_SOURCE_DIR})
         target_link_libraries(secret_store_test PRIVATE Qt6::Core Qt6::DBus)
 
-        qt_add_executable(gui_debugger_smoke
-            test/gui_debugger_smoke.cpp
-            gui/debuggerwindow.cpp
-            gui/exceptionlists.cpp
-            gui/changeregisters.cpp
-            gui/memorybrowser.cpp      # current-instruction highlight is verified here
-            gui/icons.cpp
-            gui/memviewpreferences.cpp # (memorybrowser dependency)
-            gui/theme.cpp   # debuggerwindow now uses ce::gui::editorPalette()
-        )
-        target_include_directories(gui_debugger_smoke PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
-        target_link_libraries(gui_debugger_smoke PRIVATE cecore Qt6::Widgets)
+        qt_add_executable(gui_debugger_smoke test/gui_debugger_smoke.cpp)
+        target_link_libraries(gui_debugger_smoke PRIVATE cegui)
 
         # End-to-end smoke test for the emulator guest-scan dialog.
-        qt_add_executable(gui_guest_scan_smoke
-            test/gui_guest_scan_smoke.cpp
-            gui/guest_scan_dialog.cpp
-            gui/theme.cpp   # shared table style and empty-state hints
-        )
-        target_include_directories(gui_guest_scan_smoke PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
-        target_link_libraries(gui_guest_scan_smoke PRIVATE cecore Qt6::Widgets)
+        qt_add_executable(gui_guest_scan_smoke test/gui_guest_scan_smoke.cpp)
+        target_link_libraries(gui_guest_scan_smoke PRIVATE cegui)
 
         # Offscreen smoke test for the Structure Dissector's compare mode
         # (side-by-side per-instance columns with differing cells coloured).
-        qt_add_executable(gui_structdissect_smoke
-            test/gui_structdissect_smoke.cpp
-            gui/structuredissector.cpp
-            gui/structuredissectorconfig.cpp
-            gui/theme.cpp
-        )
-        target_include_directories(gui_structdissect_smoke PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
-        target_link_libraries(gui_structdissect_smoke PRIVATE cecore Qt6::Widgets)
+        qt_add_executable(gui_structdissect_smoke test/gui_structdissect_smoke.cpp)
+        target_link_libraries(gui_structdissect_smoke PRIVATE cegui)
 
         # Offscreen smoke test: the pointer scan runs off the GUI thread.
-        qt_add_executable(gui_pointerscan_smoke
-            test/gui_pointerscan_smoke.cpp
-            gui/pointerscan_dialog.cpp
-            gui/theme.cpp
-        )
-        target_include_directories(gui_pointerscan_smoke PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
-        target_link_libraries(gui_pointerscan_smoke PRIVATE cecore Qt6::Widgets)
+        qt_add_executable(gui_pointerscan_smoke test/gui_pointerscan_smoke.cpp)
+        target_link_libraries(gui_pointerscan_smoke PRIVATE cegui)
 
         # Offscreen smoke test for the hex pane's changed-byte highlight.
-        qt_add_executable(gui_hexview_smoke
-            test/gui_hexview_smoke.cpp
-            gui/memorybrowser.cpp
-            gui/icons.cpp
-            gui/memviewpreferences.cpp
-            gui/theme.cpp
-        )
-        target_include_directories(gui_hexview_smoke PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
-        target_link_libraries(gui_hexview_smoke PRIVATE cecore Qt6::Widgets)
+        qt_add_executable(gui_hexview_smoke test/gui_hexview_smoke.cpp)
+        target_link_libraries(gui_hexview_smoke PRIVATE cegui)
 
         # Offscreen smoke test for the disassembler's multi-instruction range selection.
-        qt_add_executable(gui_disasm_smoke
-            test/gui_disasm_smoke.cpp
-            gui/memorybrowser.cpp
-            gui/icons.cpp
-            gui/memviewpreferences.cpp
-            gui/theme.cpp
-        )
-        target_include_directories(gui_disasm_smoke PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
-        target_link_libraries(gui_disasm_smoke PRIVATE cecore Qt6::Widgets)
+        qt_add_executable(gui_disasm_smoke test/gui_disasm_smoke.cpp)
+        target_link_libraries(gui_disasm_smoke PRIVATE cegui)
 
         # Offscreen smoke test for the Lua Console command history (Up/Down recall).
-        qt_add_executable(gui_luaconsole_smoke
-            test/gui_luaconsole_smoke.cpp
-            gui/luaconsole.cpp
-            gui/theme.cpp
-            scripting/lua_gui.cpp
-            gui/canvaswidget.cpp
-            scripting/lua_bitmap.cpp
-        )
-        target_include_directories(gui_luaconsole_smoke PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
-        target_link_libraries(gui_luaconsole_smoke PRIVATE cecore Qt6::Widgets)
+        qt_add_executable(gui_luaconsole_smoke test/gui_luaconsole_smoke.cpp)
+        target_link_libraries(gui_luaconsole_smoke PRIVATE cegui)
 
         # Offscreen smoke test for the find-what-writes results window actions
         # (show-in-disassembler + NOP the instruction).
-        qt_add_executable(gui_codefinder_smoke
-            test/gui_codefinder_smoke.cpp
-            gui/codefinder.cpp
-            gui/changedaddresses.cpp
-            gui/theme.cpp   # shared table style and empty-state hints
-        )
-        target_include_directories(gui_codefinder_smoke PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
-        target_link_libraries(gui_codefinder_smoke PRIVATE cecore Qt6::Widgets)
+        qt_add_executable(gui_codefinder_smoke test/gui_codefinder_smoke.cpp)
+        target_link_libraries(gui_codefinder_smoke PRIVATE cegui)
 
         # Offscreen smoke test for the memory viewer's wildcard AOB search.
-        qt_add_executable(gui_search_smoke
-            test/gui_search_smoke.cpp
-            gui/memorybrowser.cpp
-            gui/icons.cpp
-            gui/memviewpreferences.cpp
-            gui/theme.cpp
-        )
-        target_include_directories(gui_search_smoke PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
-        target_link_libraries(gui_search_smoke PRIVATE cecore Qt6::Widgets)
+        qt_add_executable(gui_search_smoke test/gui_search_smoke.cpp)
+        target_link_libraries(gui_search_smoke PRIVATE cegui)
 
         # Offscreen smoke test for the "Change address" dialog (Unicode/length folding).
-        qt_add_executable(gui_changeaddr_smoke
-            test/gui_changeaddr_smoke.cpp
-            gui/changeaddressdialog.cpp
-            gui/theme.cpp   # shared table style and empty-state hints
-        )
-        target_include_directories(gui_changeaddr_smoke PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
-        target_link_libraries(gui_changeaddr_smoke PRIVATE cecore Qt6::Widgets)
+        qt_add_executable(gui_changeaddr_smoke test/gui_changeaddr_smoke.cpp)
+        target_link_libraries(gui_changeaddr_smoke PRIVATE cegui)
 
         # Offscreen smoke test for light/dark theme switching.
-        qt_add_executable(gui_theme_smoke
-            test/gui_theme_smoke.cpp
-            gui/theme.cpp
-        )
-        target_include_directories(gui_theme_smoke PRIVATE ${CMAKE_SOURCE_DIR})
-        target_link_libraries(gui_theme_smoke PRIVATE Qt6::Widgets)
+        qt_add_executable(gui_theme_smoke test/gui_theme_smoke.cpp)
+        target_link_libraries(gui_theme_smoke PRIVATE cegui)
 
         # Offscreen smoke test for the icon set: every glyph draws at each size
         # and follows the theme. `gui_icons_smoke --shot sheet.png` saves them all.
-        qt_add_executable(gui_icons_smoke
-            test/gui_icons_smoke.cpp
-            gui/icons.cpp
-            gui/theme.cpp
-        )
-        target_include_directories(gui_icons_smoke PRIVATE ${CMAKE_SOURCE_DIR})
-        target_link_libraries(gui_icons_smoke PRIVATE Qt6::Widgets)
+        qt_add_executable(gui_icons_smoke test/gui_icons_smoke.cpp)
+        target_link_libraries(gui_icons_smoke PRIVATE cegui)
 
         # Offscreen smoke test for the Help windows: renders the shipped
         # Markdown and checks that Qt's importer no longer drops the blocks
         # after README.md's <img>. `gui_help_smoke --shot out.png` also saves
         # the page for UI review.
-        qt_add_executable(gui_help_smoke
-            test/gui_help_smoke.cpp
-            gui/helpview.cpp
-            gui/helpview.hpp
-            gui/helpmarkdown.cpp
-            gui/theme.cpp   # applyTheme() for the --shot render
-        )
-        target_include_directories(gui_help_smoke PRIVATE ${CMAKE_SOURCE_DIR})
-        target_link_libraries(gui_help_smoke PRIVATE md4c Qt6::Widgets)
+        qt_add_executable(gui_help_smoke test/gui_help_smoke.cpp)
+        target_link_libraries(gui_help_smoke PRIVATE cegui)
         target_compile_definitions(gui_help_smoke PRIVATE CE_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 
         # Offscreen render harness: grabs the real Memory Viewer to a PNG so its
         # layout + light/dark theming can be verified without a window manager.
         # Not run in CI; used for UI review. `gui_browser_shot <out.png> [dark]`.
-        qt_add_executable(gui_browser_shot
-            test/gui_browser_shot.cpp
-            gui/memorybrowser.cpp
-            gui/icons.cpp
-            gui/memviewpreferences.cpp
-            gui/theme.cpp
-        )
-        target_include_directories(gui_browser_shot PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
-        target_link_libraries(gui_browser_shot PRIVATE cecore Qt6::Widgets)
+        qt_add_executable(gui_browser_shot test/gui_browser_shot.cpp)
+        target_link_libraries(gui_browser_shot PRIVATE cegui)
 
         # Offscreen render of the Auto Assembler window, for verifying its console +
         # syntax highlighting follow light/dark. `gui_script_shot <out.png> [dark]`.
-        qt_add_executable(gui_mono_shot
-            test/gui_mono_shot.cpp
-            gui/monodissector.cpp
-            gui/theme.cpp
-        )
-        target_include_directories(gui_mono_shot PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
-        target_link_libraries(gui_mono_shot PRIVATE cecore Qt6::Widgets)
+        qt_add_executable(gui_mono_shot test/gui_mono_shot.cpp)
+        target_link_libraries(gui_mono_shot PRIVATE cegui)
 
-        qt_add_executable(gui_script_shot
-            test/gui_script_shot.cpp
-            gui/scripteditor.cpp
-            gui/icons.cpp
-            gui/theme.cpp
-        )
-        target_include_directories(gui_script_shot PRIVATE ${CMAKE_SOURCE_DIR} ${LUA_DIR})
-        target_link_libraries(gui_script_shot PRIVATE cecore Qt6::Widgets)
+        qt_add_executable(gui_script_shot test/gui_script_shot.cpp)
+        target_link_libraries(gui_script_shot PRIVATE cegui)
     endif()
 
     # Wayland global hotkeys via the XDG GlobalShortcuts portal (QtDBus). Under
@@ -748,9 +644,8 @@ if(Qt6_FOUND)
     # fire while the game is focused. Optional: needs the Qt6 DBus module.
     find_package(Qt6 COMPONENTS DBus QUIET)
     if(Qt6DBus_FOUND)
-        target_sources(cheatengine PRIVATE gui/wayland_global_shortcuts.cpp)
-        target_link_libraries(cheatengine PRIVATE Qt6::DBus)
-        target_compile_definitions(cheatengine PRIVATE CECORE_HAVE_WAYLAND_HOTKEYS)
+        target_sources(cegui PRIVATE gui/wayland_global_shortcuts.cpp)
+        target_compile_definitions(cegui PUBLIC CECORE_HAVE_WAYLAND_HOTKEYS)
         message(STATUS "Global hotkeys: Wayland portal backend enabled (Qt6::DBus)")
         if(CECORE_BUILD_TESTS)
             qt_add_executable(wayland_shortcuts_test
@@ -777,6 +672,7 @@ if(Qt6_FOUND)
         # calls get the namespaced context moc uses at runtime
         # (ce::gui::MainWindow, not MainWindow).
         qt_add_translations(cheatengine TS_FILES translations/cheatengine_zh_CN.ts
+            SOURCES gui/main.cpp ${CE_GUI_SOURCES}
             INCLUDE_DIRECTORIES ${CMAKE_SOURCE_DIR})
         if(TARGET gui_lifecycle_smoke)
             # The screenshots run honours CE_LANG, so the .qm has to exist next to

@@ -159,6 +159,7 @@ private:
 
     struct LuaTimer { double intervalMs = 1000; double lastMs = 0; int cbRef = -2 /*LUA_NOREF*/; bool enabled = true; };
     std::map<int, LuaTimer> timers_;
+    double lastHotkeyMs_ = 0;
     std::map<int, std::vector<std::string>> stringlists_;
     std::map<int, SimpleHook> hooks_;
     int nextObjectId_ = 1;   // shared id space for timers + stringlists + hooks

@@ -263,7 +263,7 @@ void HexView::contextMenuEvent(QContextMenuEvent* e) {
     menu.addAction(tr("Address: 0x%1").arg(addr, 16, 16, QChar('0')))->setEnabled(false);
     menu.addSeparator();
 
-    auto* copyAddr = menu.addAction(tr("Copy address"));
+    auto* copyAddr = menu.addAction(icon(IconId::Copy), tr("Copy address"));
     auto* copyByte = haveByte
         ? menu.addAction(tr("Copy byte (0x%1)").arg(selByte, 2, 16, QChar('0')))
         : nullptr;
@@ -278,15 +278,15 @@ void HexView::contextMenuEvent(QContextMenuEvent* e) {
     auto* copyAob = menu.addAction(tr("Copy 16 bytes as AOB"));
     auto* gotoAct = menu.addAction(tr("Goto…"));
     auto* followPtr = menu.addAction(tr("Follow pointer here (qword)"));
-    auto* addToList = menu.addAction(tr("Add address to the list"));
+    auto* addToList = menu.addAction(icon(IconId::AddAddress), tr("Add address to the list"));
     // Paste an AOB from the clipboard into memory at the cursor (patch), CE-style.
     const auto clipAob = parseAob(QApplication::clipboard()->text());
     QAction* pasteAct = clipAob.empty() ? nullptr
         : menu.addAction(tr("Paste %1 bytes here").arg(clipAob.size()));
 
     menu.addSeparator();
-    auto* findWrites = menu.addAction(tr("Find what writes this address"));
-    auto* findAccesses = menu.addAction(tr("Find what accesses this address"));
+    auto* findWrites = menu.addAction(icon(IconId::Edit), tr("Find what writes this address"));
+    auto* findAccesses = menu.addAction(icon(IconId::Scan), tr("Find what accesses this address"));
 
     // Bytes-per-row display option (CE's memory-view width). bytesPerRow_
     // parameterizes paint/hit-testing/refresh, so changing it adapts everything.
@@ -866,12 +866,15 @@ void HexView::keyPressEvent(QKeyEvent* e) {
 }
 
 void HexView::wheelEvent(QWheelEvent* e) {
-    int delta = e->angleDelta().y() / 120;
+    // Touchpads and fine wheels send steps smaller than a notch: add them up.
+    wheelRemainder_ += e->angleDelta().y();
+    const int delta = wheelRemainder_ / 40;   // three rows a notch, one at a time
+    wheelRemainder_ %= 40;
     if (delta == 0) return;
     // Wheel-up (delta>0) scrolls to lower addresses (negative rows). scrollRows()
     // clamps at 0 and only moves up onto mapped memory, so the view never wraps
     // past the bottom of the space or strands itself in an unmapped gap.
-    scrollRows(-delta * 3);
+    scrollRows(-delta);
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -1125,7 +1128,7 @@ void DisasmView::contextMenuEvent(QContextMenuEvent* e) {
     menu.addAction(tr("Address: 0x%1").arg(inst.address, 16, 16, QChar('0')))->setEnabled(false);
     menu.addSeparator();
 
-    auto* copyAddr = menu.addAction(tr("Copy address"));
+    auto* copyAddr = menu.addAction(icon(IconId::Copy), tr("Copy address"));
     auto* copyBytes = menu.addAction(multi ? tr("Copy bytes (%1 instructions)").arg(selInsts.size())
                                            : tr("Copy bytes"));
     auto* copyLine = menu.addAction(multi ? tr("Copy lines (%1)").arg(selInsts.size())
@@ -1145,18 +1148,18 @@ void DisasmView::contextMenuEvent(QContextMenuEvent* e) {
     if (haveBp) {
         removeBp = menu.addAction(tr("Remove breakpoint"));
     } else {
-        setSwBp = menu.addAction(tr("Set software breakpoint"));
+        setSwBp = menu.addAction(icon(IconId::Breakpoint), tr("Set software breakpoint"));
         setHwBp = menu.addAction(tr("Set hardware exec breakpoint"));
     }
 
     menu.addSeparator();
-    auto* labelAct = menu.addAction(tr("Label this address…"));
+    auto* labelAct = menu.addAction(icon(IconId::Bookmark), tr("Label this address…"));
     auto* commentAct = menu.addAction(tr("Set comment…"));
-    auto* addListAct = menu.addAction(tr("Add this address to the list"));
-    auto* xrefAct = menu.addAction(tr("Find references to this address"));
+    auto* addListAct = menu.addAction(icon(IconId::AddAddress), tr("Add this address to the list"));
+    auto* xrefAct = menu.addAction(icon(IconId::Scan), tr("Find references to this address"));
     auto* accessAct = menu.addAction(tr("Find out what addresses this instruction accesses"));
     auto* registersAct = menu.addAction(tr("Change register at this location..."));
-    auto* asmAct = menu.addAction(tr("Assemble instruction…"));
+    auto* asmAct = menu.addAction(icon(IconId::Code), tr("Assemble instruction…"));
     auto* nopAct = menu.addAction(multi
         ? tr("NOP %1 instructions (%2 bytes)").arg(selInsts.size()).arg(selTotalBytes)
         : inst.size == 1 ? tr("NOP this instruction (%1 byte)").arg(inst.size)
@@ -1165,8 +1168,8 @@ void DisasmView::contextMenuEvent(QContextMenuEvent* e) {
     auto* aaMenu = menu.addMenu(tr("Auto Assemble"));
     auto* codeInjAct = aaMenu->addAction(tr("Create code injection here"));
     auto* aobInjAct = aaMenu->addAction(tr("Create AOB injection here"));
-    auto* saveAct = menu.addAction(tr("Save region to file…"));
-    auto* loadAct = menu.addAction(tr("Load region from file…"));
+    auto* saveAct = menu.addAction(icon(IconId::Save), tr("Save region to file…"));
+    auto* loadAct = menu.addAction(icon(IconId::Open), tr("Load region from file…"));
 
     QAction* picked = menu.exec(e->globalPos());
     if (!picked) return;
@@ -1811,11 +1814,15 @@ void DisasmView::keyPressEvent(QKeyEvent* e) {
 }
 
 void DisasmView::wheelEvent(QWheelEvent* e) {
-    int delta = e->angleDelta().y() / 120;
+    // Touchpads and fine wheels send steps smaller than a notch: add them up.
+    wheelRemainder_ += e->angleDelta().y();
+    const int delta = wheelRemainder_ / 40;   // three rows a notch, one at a time
+    wheelRemainder_ %= 40;
+    if (delta == 0) return;
     // Wheel-up (delta>0) scrolls to lower addresses (negative rows). scrollRows()
     // is region-safe: it won't strand the pane in an unmapped gap on the way up,
     // and down-scroll always makes progress so a blank address is escapable.
-    scrollRows(-delta * 3);
+    scrollRows(-delta);
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -1834,7 +1841,7 @@ void MemoryBrowser::buildMenuBar() {
     file->addAction(tr("New window"), this, [this]() {
         // Prefer the owner's opener so the new viewer is tracked (and frozen on
         // target exit); the raw fallback is only for a browser opened standalone.
-        if (newWindowOpener_) { newWindowOpener_(currentAddr_); return; }
+        if (newWindowOpener_) { newWindowOpener_(shownAddress()); return; }
         if (!proc_) return;   // detached: a new window would have nothing to show
         auto* b = new MemoryBrowser(proc_, parentWidget());
         b->setAttribute(Qt::WA_DeleteOnClose);
@@ -1844,12 +1851,12 @@ void MemoryBrowser::buildMenuBar() {
     file->addSeparator();
     // CE keeps Save/Load memory region in the File menu too (also on the right-click);
     // these act at the address currently in view.
-    file->addAction(tr("Save region to file…"), this, [this]() { saveRegionToFile(currentAddr_); });
-    file->addAction(tr("Load region from file…"), this, [this]() { loadRegionFromFile(currentAddr_); });
+    file->addAction(icon(IconId::Save), tr("Save region to file…"), this, [this]() { saveRegionToFile(shownAddress()); });
+    file->addAction(icon(IconId::Open), tr("Load region from file…"), this, [this]() { loadRegionFromFile(shownAddress()); });
 
     auto* search = mb->addMenu(tr("&Search"));
     searchMenu_ = search;
-    { auto* a = search->addAction(tr("Find memory..."), this, [this]() { findInMemory(false); });
+    { auto* a = search->addAction(icon(IconId::Scan), tr("Find memory..."), this, [this]() { findInMemory(false); });
       a->setShortcut(QKeySequence::Find); }
     { auto* a = search->addAction(tr("Find next"), this, [this]() { findInMemory(true); });
       a->setShortcut(QKeySequence("F3")); }
@@ -1857,7 +1864,7 @@ void MemoryBrowser::buildMenuBar() {
       a->setShortcut(QKeySequence("Shift+F3")); }
 
     viewMenu_ = mb->addMenu(tr("&View"));
-    ownViewActions_.push_back(viewMenu_->addAction(tr("Disassembler preferences..."), this, [this]() {
+    ownViewActions_.push_back(viewMenu_->addAction(icon(IconId::Settings), tr("Disassembler preferences..."), this, [this]() {
         auto* dlg = new ce::gui::MemviewPreferences(this);
         connect(dlg, &ce::gui::MemviewPreferences::applied, this,
                 [this]() { disasmView_->reloadPreferences(); });
@@ -1869,20 +1876,20 @@ void MemoryBrowser::buildMenuBar() {
     debugMenu_ = mb->addMenu(tr("&Debug"));
     // Triggers the toolbar's Toggle BP (below), which owns F5: two actions with
     // the same key in one window make Qt run neither.
-    toggleBreakpointMenu_ = debugMenu_->addAction(tr("Toggle breakpoint\tF5"));   // the hint only
+    toggleBreakpointMenu_ = debugMenu_->addAction(icon(IconId::Breakpoint), tr("Toggle breakpoint\tF5"));   // the hint only
     debugMenu_->addSeparator();
     // Step / run controls (CE parity: the Memory Viewer drives the debug session).
     // Each delegates to the Debugger window that owns the session; a no-op when the
     // target is not paused. The current line re-highlights via MainWindow on stop.
-    { auto* a = debugMenu_->addAction(tr("Run"), this, [this]() { if (runFn_) runFn_(); });
+    { auto* a = debugMenu_->addAction(icon(IconId::Run), tr("Run"), this, [this]() { if (runFn_) runFn_(); });
       a->setShortcut(QKeySequence("F9")); }
-    { auto* a = debugMenu_->addAction(tr("Step into"), this, [this]() { if (stepIntoFn_) stepIntoFn_(); });
+    { auto* a = debugMenu_->addAction(icon(IconId::StepInto), tr("Step into"), this, [this]() { if (stepIntoFn_) stepIntoFn_(); });
       a->setShortcut(QKeySequence("F7")); }
-    { auto* a = debugMenu_->addAction(tr("Step over"), this, [this]() { if (stepOverFn_) stepOverFn_(); });
+    { auto* a = debugMenu_->addAction(icon(IconId::StepOver), tr("Step over"), this, [this]() { if (stepOverFn_) stepOverFn_(); });
       a->setShortcut(QKeySequence("F8")); }
-    { auto* a = debugMenu_->addAction(tr("Execute till return"), this, [this]() { if (stepOutFn_) stepOutFn_(); });
+    { auto* a = debugMenu_->addAction(icon(IconId::StepOut), tr("Execute till return"), this, [this]() { if (stepOutFn_) stepOutFn_(); });
       a->setShortcut(QKeySequence("Shift+F8")); }
-    { auto* a = debugMenu_->addAction(tr("Run to cursor"), this, [this]() {
+    { auto* a = debugMenu_->addAction(icon(IconId::RunToCursor), tr("Run to cursor"), this, [this]() {
           uintptr_t addr = disasmView_->selectedAddress();
           if (!addr) addr = currentAddr_;
           if (addr && runToCursorFn_) runToCursorFn_(addr);
@@ -1890,14 +1897,14 @@ void MemoryBrowser::buildMenuBar() {
       a->setShortcut(QKeySequence("F4")); }
 
     toolsMenu_ = mb->addMenu(tr("&Tools"));
-    toolsMenu_->addAction(tr("Auto Assemble..."), this, [this]() {
+    toolsMenu_->addAction(icon(IconId::Code), tr("Auto Assemble..."), this, [this]() {
         if (autoAssembleOpener_) {
             auto [address, size] = injectionSelection();
             autoAssembleOpener_(QString(), address, size);
         }
     });
-    toolsMenu_->addAction(tr("Dissect data/structures..."), this, [this]() {
-        if (dissectOpener_) dissectOpener_(currentAddr_);          // at the current address
+    toolsMenu_->addAction(icon(IconId::Structure), tr("Dissect data/structures..."), this, [this]() {
+        if (dissectOpener_) dissectOpener_(shownAddress());
     });
 }
 
@@ -1961,24 +1968,15 @@ void MemoryBrowser::buildToolbars() {
     connect(addressEdit_, &QLineEdit::returnPressed, this, &MemoryBrowser::onGotoAddress);
     toolbar->addWidget(addressEdit_);
 
-    auto* goBtn = new QPushButton(icon(IconId::Go), tr("Go"));
-    connect(goBtn, &QPushButton::clicked, this, &MemoryBrowser::onGotoAddress);
-    toolbar->addWidget(goBtn);
+    toolbar->setIconSize(QSize(20, 20));
+    toolbar->addAction(icon(IconId::Go), tr("Go"), this, &MemoryBrowser::onGotoAddress);
+    toolbar->addAction(icon(IconId::Refresh), tr("Refresh"), this, &MemoryBrowser::onRefresh);
 
     toolbar->addSeparator();
-    auto* refreshBtn = new QPushButton(icon(IconId::Refresh), tr("Refresh"));
-    connect(refreshBtn, &QPushButton::clicked, this, &MemoryBrowser::onRefresh);
-    toolbar->addWidget(refreshBtn);
-
-    toolbar->addSeparator();
-    auto* bmToggleBtn = new QPushButton(icon(IconId::Bookmark), QString());
-    bmToggleBtn->setToolTip(tr("Toggle bookmark at current address (Ctrl+B)"));
-    connect(bmToggleBtn, &QPushButton::clicked, this, &MemoryBrowser::toggleBookmark);
-    toolbar->addWidget(bmToggleBtn);
+    toolbar->addAction(icon(IconId::Bookmark), tr("Toggle bookmark at current address (Ctrl+B)"),
+                       this, &MemoryBrowser::toggleBookmark);
     auto* bmBtn = new QToolButton;
     bmBtn->setText(tr("Bookmarks"));
-    bmBtn->setIcon(icon(IconId::Bookmark));
-    bmBtn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     bmBtn->setPopupMode(QToolButton::InstantPopup);
     bookmarksMenu_ = new QMenu(bmBtn);
     bmBtn->setMenu(bookmarksMenu_);
@@ -2000,8 +1998,7 @@ void MemoryBrowser::buildToolbars() {
     // the window's default width.
     dbgBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
     dbgBar->setIconSize(QSize(20, 20));
-    dbgBar->setStyleSheet(QStringLiteral("QToolButton { padding: 4px 6px; }"));
-    auto* bpAct = dbgBar->addAction(icon(IconId::Breakpoint, IconTone::Danger), tr("Toggle BP"));
+    auto* bpAct = dbgBar->addAction(icon(IconId::Breakpoint), tr("Toggle BP"));
     bpAct->setToolTip(tr("Toggle breakpoint at the selected instruction (F5)"));
     bpAct->setShortcut(QKeySequence("F5"));
     if (toggleBreakpointMenu_) connect(toggleBreakpointMenu_, &QAction::triggered, bpAct, &QAction::trigger);
@@ -2022,7 +2019,7 @@ void MemoryBrowser::buildToolbars() {
     // Step / run the paused target from the Memory Viewer (F9/F7/F8). These delegate
     // to the debug session in the Debugger window; the current line re-highlights
     // here on each stop. Harmless no-ops when nothing is paused.
-    { auto* a = dbgBar->addAction(icon(IconId::Run, IconTone::Success), tr("Run"));
+    { auto* a = dbgBar->addAction(icon(IconId::Run), tr("Run"));
       a->setToolTip(tr("Continue the paused target (F9)"));
       connect(a, &QAction::triggered, this, [this]() { if (runFn_) runFn_(); }); }
     { auto* a = dbgBar->addAction(icon(IconId::StepInto), tr("Step"));
@@ -2034,7 +2031,7 @@ void MemoryBrowser::buildToolbars() {
     { auto* a = dbgBar->addAction(icon(IconId::StepOut), tr("Execute till return"));
       a->setToolTip(tr("Run until the current function returns (Shift+F8)"));
       connect(a, &QAction::triggered, this, [this]() { if (stepOutFn_) stepOutFn_(); }); }
-    { auto* a = dbgBar->addAction(icon(IconId::RunToCursor, IconTone::Success), tr("Run to cursor"));
+    { auto* a = dbgBar->addAction(icon(IconId::RunToCursor), tr("Run to cursor"));
       a->setToolTip(tr("Continue until the selected instruction (F4)"));
       connect(a, &QAction::triggered, this, [this]() {
           uintptr_t addr = disasmView_->selectedAddress();
@@ -2295,7 +2292,7 @@ void MemoryBrowser::wireViews() {
         if (!ok) return;
         const std::string trimmed = name.trimmed().toStdString();
         if (trimmed.empty()) resolver_.removeUserSymbol(addr);
-        else                 resolver_.addUserSymbol(addr, trimmed);
+        else { resolver_.removeUserSymbol(addr); resolver_.addUserSymbol(addr, trimmed); }
         // Mirror into the app-wide symbol table so the label resolves in records/Lua too.
         if (userSymbolCb_) userSymbolCb_(addr, trimmed);
         saveAnnotation(addr, /*label=*/true, trimmed);
@@ -2413,6 +2410,15 @@ std::pair<uintptr_t, size_t> MemoryBrowser::injectionSelection() const {
     return selection;
 }
 
+// Where the user is looking: scrolling moves the panes, not currentAddr_, which
+// stays at the last place gone to.
+uintptr_t MemoryBrowser::shownAddress() const {
+    if (hexView_ && hexView_->hasFocus()) return hexView_->cursorAddress() ? hexView_->cursorAddress() : hexView_->currentAddress();
+    if (!disasmView_) return currentAddr_;
+    if (const auto selected = disasmView_->selectedAddress()) return selected;
+    return disasmView_->currentAddress() ? disasmView_->currentAddress() : currentAddr_;
+}
+
 void MemoryBrowser::syncViews(uintptr_t addr) {
     currentAddr_ = addr;
     addressEdit_->setText(addressBarText(addr));
@@ -2489,7 +2495,7 @@ void MemoryBrowser::showCurrentInstruction(uintptr_t rip, bool follow, const ce:
     // doesn't flood the back/forward history with one entry per instruction.
     // A step that stays on screen only moves the marker and the cursor, so the
     // code just executed stays in view; the listing re-bases when RIP leaves it.
-    if (follow && rip && rip != currentAddr_ && !disasmView_->selectVisibleInstruction(rip)) syncViews(rip);
+    if (follow && rip && !disasmView_->selectVisibleInstruction(rip)) syncViews(rip);
 }
 
 void MemoryBrowser::clearCurrentInstruction() {
@@ -2547,7 +2553,7 @@ void MemoryBrowser::addUserSymbols(const std::map<uintptr_t, std::string>& syms)
 
 void MemoryBrowser::setUserSymbol(uintptr_t addr, const std::string& name) {
     if (name.empty()) resolver_.removeUserSymbol(addr);
-    else              resolver_.addUserSymbol(addr, name);
+    else { resolver_.removeUserSymbol(addr); resolver_.addUserSymbol(addr, name); }
     onRefresh();   // persistence is the originating view's job; here we only mirror + repaint
 }
 
@@ -2804,7 +2810,7 @@ void MemoryBrowser::findInMemory(bool findNext, bool backward) {
     }
     // First Find is inclusive of the current address; Find Next advances past it.
     // Backward search always finds the closest match strictly below the cursor.
-    uintptr_t hit = searchMemory(pat, currentAddr_, /*inclusive=*/!findNext, mask, backward);
+    uintptr_t hit = searchMemory(pat, findNext ? currentAddr_ : shownAddress(), /*inclusive=*/!findNext, mask, backward);
     if (hit) {
         navigateTo(hit);
         if (hexView_) hexView_->selectBytes(hit, static_cast<int>(pat.size()));  // highlight the match

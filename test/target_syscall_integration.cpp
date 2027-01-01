@@ -3562,8 +3562,12 @@ static void threadInspectionBackend(const char* path) {
     auto inspected=service.inspectThread(*parent,*parent,siblings.targetDescription().host,false,[&]() -> Result<void> {
         uint32_t before=0,after=0;
         const bool read=readMemory(concurrent.pid,counter,&before,sizeof(before))==sizeof(before);
-        usleep(10000);
-        progressed=read && readMemory(concurrent.pid,counter,&after,sizeof(after))==sizeof(after) && before!=after;
+        // A stopped sibling never moves; on a busy machine a running one may
+        // wait a while for its turn.
+        for (int i=0;i<200 && read && !progressed;++i) {
+            usleep(10000);
+            progressed=readMemory(concurrent.pid,counter,&after,sizeof(after))==sizeof(after) && before!=after;
+        }
         return {};
     });
     check(inspected && progressed,"inspecting one selected thread leaves its shared-code sibling running");

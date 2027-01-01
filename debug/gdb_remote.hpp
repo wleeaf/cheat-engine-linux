@@ -65,6 +65,8 @@ private:
 
     mutable std::recursive_mutex mutex_;
     int fd_ = -1;
+    std::string received_;    // bytes read from the socket and not used yet
+    size_t receivedAt_ = 0;
     bool noAck_=false;
     size_t packetSize_=1024;
     std::vector<std::string> features_;

@@ -387,6 +387,12 @@ struct CeserverServer::Connection {
     std::array<bool,4> hardwareBreakpoints{};
 
     explicit Connection(ClientState& state) : client(state), fd(state.fd) {}
+    // A step's stop reaches the client just before the step call returns: a
+    // quick client's next command waits for that instead of being refused.
+    bool stepDone() {
+        for (int i=0; deliveredStop && client.stepping && i<2000; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        return !client.stepping;
+    }
     bool removeSlot(unsigned slot) {
         if (!breakpointIds[slot]) return false;
         bool removed=hardwareBreakpoints[slot]
@@ -804,7 +810,7 @@ CeserverServer::Served CeserverServer::serveThreadCommand(Connection& c, uint8_t
             int32_t request[2] = {};   // handle, tid
             if (!recvAll(fd, request, sizeof request)) return Served::Drop;
             std::vector<uint8_t> blob;
-            if (client.dbg && request[0]==debugHandle && !client.stepping && client.dbg->isStopped()) {
+            if (client.dbg && request[0]==debugHandle && c.stepDone() && client.dbg->isStopped()) {
                 const pid_t previous=client.dbg->activeThread();
                 if (client.dbg->selectThread(request[1])) {
                     const auto context=client.dbg->getStopContext();
@@ -825,7 +831,7 @@ CeserverServer::Served CeserverServer::serveThreadCommand(Connection& c, uint8_t
             uint32_t result = 0;
             const auto handle=static_cast<int32_t>(request[0]);
             const auto tid=static_cast<pid_t>(request[1]);
-            if (client.dbg && handle==debugHandle && !client.stepping && client.dbg->isStopped()) {
+            if (client.dbg && handle==debugHandle && c.stepDone() && client.dbg->isStopped()) {
                 const pid_t previous=client.dbg->activeThread();
                 if (client.dbg->selectThread(tid)) {
                     // Start from the thread's own context: the blob does not
@@ -1005,7 +1011,8 @@ CeserverServer::Served CeserverServer::serveDebugCommand(Connection& c, uint8_t 
             // pending signal either way), and 2 single-steps the thread,
             // whose end comes back as a SIGTRAP event.
             int32_t result=0;
-            if (client.dbg && handle==debugHandle && deliveredStop && *deliveredStop==tid && !client.stepping) {
+            const bool current = client.dbg && handle==debugHandle && deliveredStop && *deliveredStop==tid;
+            if (current && c.stepDone()) {
                 deliveredStop.reset();
                 if (sig==2) {
                     if (client.stepThread.joinable()) client.stepThread.join();

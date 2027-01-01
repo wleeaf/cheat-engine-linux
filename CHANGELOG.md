@@ -38,6 +38,8 @@ reimplementation of Cheat Engine).
   the game, when the game's main thread has ended; the window no longer waits
   for a call running inside the game; a trace over ceserver leaves the
   connection free for the value list.
+- ceserver: stepping quickly no longer fails now and then with an input/output
+  error. A command right after a step was refused while the step was ending.
 - Scripts are not lost any more: an open script editor stays when the game
   exits, loading a file or a template can be undone, and closing it, or
   the main window, asks about a script that is in no table. Ctrl+S in an editor from an earlier table no

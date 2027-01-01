@@ -891,6 +891,7 @@ int main(int argc, char** argv) {
     pid_t first = target(), second = target();
     if (first < 0 || second < 0) return 1;
     QApplication app(argc, argv);
+    app.setWindowIcon(QIcon(QStringLiteral(":/icons/cheatengine-256.png")));   // as main.cpp: About shows it
     app.setOrganizationName("cecore-test");
     app.setApplicationName("gui-lifecycle");
     // The screenshot review can render another interface language: CE_LANG=zh_CN.

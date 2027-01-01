@@ -212,13 +212,24 @@ int main(int argc, char** argv) {
     waitFor([&] { return !fired.isEmpty(); }, 3000);
     const bool activatedOk = fired == QLatin1String("toggle_god");
 
+    // A service without the interface (here the bus itself) refuses the call and
+    // never sends a Response: the client has to report that too.
+    WaylandGlobalShortcuts refused(bus, QStringLiteral("org.freedesktop.DBus"));
+    QString reason;
+    QObject::connect(&refused, &WaylandGlobalShortcuts::sessionFailed, &app,
+                     [&](const QString& why) { reason = why.isEmpty() ? QStringLiteral("?") : why; });
+    refused.createSession();
+    waitFor([&] { return !reason.isEmpty(); }, 3000);
+    const bool refusedOk = !reason.isEmpty();
+
     printf("  portal available: %s\n", availOk ? "OK" : "FAILED");
     printf("  CreateSession round-trip: %s\n", sessionOk ? "OK" : "FAILED");
     printf("  BindShortcuts a(sa{sv}) marshalling: %s\n", bindOk ? "OK" : "FAILED");
     printf("  Activated signal decode: %s\n", activatedOk ? "OK" : "FAILED");
+    printf("  a refused session is reported: %s\n", refusedOk ? "OK" : "FAILED");
 
     const int failures = int(!triggerOk) + int(!availOk) + int(!sessionOk) +
-                         int(!bindOk) + int(!activatedOk);
+                         int(!bindOk) + int(!activatedOk) + int(!refusedOk);
     return failures ? 1 : 0;
 }
 

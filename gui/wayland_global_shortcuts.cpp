@@ -5,6 +5,8 @@
 #include <QDBusMessage>
 #include <QDBusObjectPath>
 #include <QDBusMetaType>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 #include <QVariant>
 #include <QStringList>
 
@@ -75,7 +77,17 @@ void WaylandGlobalShortcuts::createSession() {
     options[QStringLiteral("handle_token")] = token;
     options[QStringLiteral("session_handle_token")] = token;
     msg << options;   // a{sv}
-    bus_.asyncCall(msg);
+    callPortal(msg);
+}
+
+// A refused call (a desktop without GlobalShortcuts) never gets a Response
+// signal: only the call's own reply says so.
+void WaylandGlobalShortcuts::callPortal(const QDBusMessage& message) {
+    auto* watcher = new QDBusPendingCallWatcher(bus_.asyncCall(message), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher* call) {
+        call->deleteLater();
+        if (call->isError()) emit sessionFailed(call->error().message());
+    });
 }
 
 void WaylandGlobalShortcuts::onCreateSessionResponse(uint response,
@@ -115,7 +127,7 @@ void WaylandGlobalShortcuts::bindShortcuts(const QList<CePortalShortcut>& shortc
         << QVariant::fromValue(shortcuts)                               // a(sa{sv})
         << QString()                                                     // s parent_window
         << options;                                                      // a{sv}
-    bus_.asyncCall(msg);
+    callPortal(msg);
 }
 
 QString keySequenceToPortalTrigger(const QKeySequence& seq) {

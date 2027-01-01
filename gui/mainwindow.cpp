@@ -1001,6 +1001,12 @@ void MainWindow::buildAddressList() {
         const auto run = it->run;   // the action may rebuild the hotkeys
         run();
     });
+    connect(globalHotkeys_, &GlobalHotkeyManager::unavailable, this, [this] {
+        const bool hadHotkeys = !hotkeyActions_.isEmpty();
+        rebuildValueHotkeys();
+        if (hadHotkeys)
+            statusBar()->showMessage(tr("The desktop did not allow global hotkeys: they work while this window is focused."), 9000);
+    });
 
     connect(addressListModel_, &QAbstractItemModel::modelReset, this, &MainWindow::rebuildValueHotkeys);
     connect(addressListModel_, &QAbstractItemModel::rowsInserted, this, &MainWindow::scheduleAddressListRefresh);

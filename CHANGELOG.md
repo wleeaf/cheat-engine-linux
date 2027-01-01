@@ -55,6 +55,9 @@ reimplementation of Cheat Engine).
   octal, `[140012345]` is hex too, `"My Game.exe"+1234:` works as an address
   line, and module names compare without case. Tables keep Cheat Engine's
   comments and code list when saved.
+- Hotkeys on Wayland: when the desktop has no global shortcuts or refuses them,
+  hotkeys work while this window is focused and the status bar says so. They
+  used to do nothing at all.
 - Lua: `createHotkey` hotkeys fire, `mr.Address = "140001000"` is hex,
   `AllowIncrease`/`AllowDecrease` do what they say, the `AOBScan` functions
   honour protection flags and alignment, symbols are kept by name, and

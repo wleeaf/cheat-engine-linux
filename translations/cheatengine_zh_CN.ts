@@ -4182,6 +4182,10 @@ Applying it will grow the file (zero-filling the gap). Continue?</source>
 <context>
     <name>ce::gui::MainWindow</name>
     <message>
+        <source>The desktop did not allow global hotkeys: they work while this window is focused.</source>
+        <translation>桌面环境不允许全局热键：热键仅在本窗口获得焦点时有效。</translation>
+    </message>
+    <message>
         <location filename="../gui/mainwindow.cpp" line="207"/>
         <source>Select file</source>
         <translation>选择文件</translation>

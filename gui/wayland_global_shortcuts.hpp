@@ -82,6 +82,9 @@ signals:
     void shortcutsBound();
     void activated(const QString& shortcutId);
 
+private:
+    void callPortal(const QDBusMessage& message);
+
 private slots:
     void onCreateSessionResponse(uint response, const QVariantMap& results);
     void onBindResponse(uint response, const QVariantMap& results);

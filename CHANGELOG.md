@@ -26,6 +26,41 @@ reimplementation of Cheat Engine).
   diagnosed by Shadelynxie). It took a debugging stop of the game's main thread
   for its exit. It now also notices a game that has ended but that its launcher
   has not collected yet.
+- New icons, drawn for this program in one colourful set, in the toolbars,
+  menus, settings, debugger and message boxes. Check boxes in the tables no
+  longer show a second, ghost box, cells line up with their column titles, and
+  the toolbars, margins and the About window were tidied up.
+- Scanning: a Byte or 2 Bytes scan no longer skips three addresses in four
+  (Fast Scan's alignment now follows the value type), an unreadable page no
+  longer hides the memory after it, and Greater, Less and Between compare
+  floats the way Cheat Engine does (0.1 in the game is not "greater than 0.1").
+- Freezes: Find what writes/accesses and Break and trace no longer hang, with
+  the game, when the game's main thread has ended; the window no longer waits
+  for a call running inside the game; a trace over ceserver leaves the
+  connection free for the value list.
+- Scripts are not lost any more: an open script editor stays when the game
+  exits, loading a file or a template can be undone, and closing asks about a
+  script that is in no table. Ctrl+S in an editor from an earlier table no
+  longer overwrites a record of the current one.
+- Table: clicking away from a value you did not change no longer writes the old
+  value back to the game; Change address keeps the types it does not list and
+  lengths it does not know; dropping a record among a group's children joins
+  the group.
+- Debugger: breakpoints can be added and switched while the game runs, F5 arms
+  a switched-off breakpoint again and keeps its condition, a detached debugger
+  attaches again when reopened, and Step Out is Shift+F8.
+- Memory Viewer: commands use the address on screen after scrolling, the view
+  follows every stop, and slow touchpad scrolling works.
+- Auto Assembler: zero-padded numbers (`mov eax,00000064`) are hex instead of
+  octal, `[140012345]` is hex too, `"My Game.exe"+1234:` works as an address
+  line, and module names compare without case. Tables keep Cheat Engine's
+  comments and code list when saved.
+- Lua: `createHotkey` hotkeys fire, `mr.Address = "140001000"` is hex,
+  `AllowIncrease`/`AllowDecrease` do what they say, the `AOBScan` functions
+  honour protection flags and alignment, symbols are kept by name, and
+  `writeString` takes `widechar` and adds no ending zero.
+- Faster: thread stops in the debugger, GDB and ceserver connections, pointer
+  maps, Code Filter's list and the Stack Trace window.
 
 ---
 

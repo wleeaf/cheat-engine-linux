@@ -852,6 +852,70 @@ void test_codefinder_thread_exit_during_startup() {
            firstError.empty() ? "" : ", first error: ", firstError.c_str());
 }
 
+// A game's main thread can end while its others play on. The kernel never
+// reports that thread's stop or exit to a tracer until the last one is gone,
+// so waiting for it froze the game and this program (one way into issue #15).
+static volatile int g_main_exit_watched = 0;
+__attribute__((noinline)) static void mainExitNeverCalled() { asm volatile("nop"); }
+void test_trace_survives_main_thread_exit() {
+    printf("\n── Test: the main thread exits while the game is traced ──\n");
+    for (const bool tracing : {false, true}) {
+        int fds[2];
+        if (pipe(fds) != 0) { printf("  main thread exit: FAILED\n"); return; }
+        const pid_t child = fork();
+        if (child == 0) {
+            prctl(PR_SET_PDEATHSIG, SIGKILL);
+            std::thread([] { for (;;) { g_main_exit_watched = g_main_exit_watched + 1; usleep(500); } }).detach();
+            char go = 0;
+            (void)!read(fds[0], &go, 1);
+            pthread_exit(nullptr);
+        }
+        close(fds[0]);
+        if (child < 0) { close(fds[1]); printf("  main thread exit: FAILED\n"); return; }
+        LinuxProcessHandle proc(child);
+        LinuxDebugger dbg;
+        // The old code never came back: killing the target after 8 s ends its
+        // wait, and the time taken tells.
+        std::atomic<bool> finished{false};
+        std::thread watchdog([&] {
+            for (int i = 0; i < 800 && !finished; ++i) usleep(10000);
+            if (!finished) kill(child, SIGKILL);
+        });
+        bool ready = false;
+        std::chrono::steady_clock::time_point released;
+        const auto letMainExit = [&] {
+            (void)!write(fds[1], "x", 1);
+            usleep(200000);
+            released = std::chrono::steady_clock::now();
+        };
+        if (tracing) {
+            Tracer tracer;
+            TraceConfig config;
+            config.startAddress = reinterpret_cast<uintptr_t>(&mainExitNeverCalled);
+            std::thread worker([&] { (void)tracer.trace(proc, dbg, config); });
+            for (int i = 0; i < 400 && !tracer.ready(); ++i) usleep(5000);
+            ready = tracer.ready();
+            letMainExit();
+            tracer.cancel();
+            worker.join();
+        } else {
+            CodeFinder finder;
+            ready = finder.start(proc, dbg, reinterpret_cast<uintptr_t>(&g_main_exit_watched), true);
+            letMainExit();
+            finder.stop();
+        }
+        const double took = std::chrono::duration<double>(std::chrono::steady_clock::now() - released).count();
+        finished = true;
+        watchdog.join();
+        const bool running = kill(child, 0) == 0 && !proc.threads().empty();
+        close(fds[1]);
+        kill(child, SIGKILL);
+        waitpid(child, nullptr, 0);
+        printf("  %s lets go of the game: %s (%.2f s)\n", tracing ? "the tracer" : "find what writes",
+               ready && running && took < 4 ? "OK" : "FAILED", took);
+    }
+}
+
 #ifdef __x86_64__
 extern "C" void cecore_fs_load();
 asm(".text\n.globl cecore_fs_load\n.type cecore_fs_load,@function\ncecore_fs_load:\n"
@@ -1411,7 +1475,15 @@ void test_lua_aobScanUnique() {
         "assert(AOBScanModuleUnique('" + modName + "', "
         "       'DE AD C0 DE FE ED FA CE BA 5E BA 11 D0 0D CA FE 0B AD F0 0D') == nil,\n"
         "       'a pattern absent from the module returns nil')\n"
-        "assert(AOBScanModuleUnique('no.such.module', aob) == nil, 'an unknown module returns nil')\n");
+        "assert(AOBScanModuleUnique('no.such.module', aob) == nil, 'an unknown module returns nil')\n"
+        // Cheat Engine's protection flags and alignment arguments.
+        "assert(AOBScanModuleUnique('" + modName + "', aob, '+X-W') == " + fn + ", 'code is executable')\n"
+        "assert(AOBScanModuleUnique('" + modName + "', aob, '-X') == nil, '-X leaves code out')\n"
+        "local last = string.format('%X', " + fn + " % 256)\n"
+        "if #last == 1 then last = '0' .. last end\n"
+        "assert(AOBScanModuleUnique('" + modName + "', aob, '', 2, last) == " + fn + ", 'the address ends in its own digits')\n"
+        "assert(AOBScanModuleUnique('" + modName + "', aob, '', 2, 'F' .. last) == nil or " + fn + " % 4096 // 256 == 15)\n"
+        "assert(not pcall(AOBScanModuleUnique, '" + modName + "', aob, 'Q'), 'a bad flag is an error')\n");
     bool ok = err.empty();
     printf("  AOBScanUnique/ModuleUnique: %s%s\n", ok ? "OK" : "FAILED ", ok ? "" : err.c_str());
 }

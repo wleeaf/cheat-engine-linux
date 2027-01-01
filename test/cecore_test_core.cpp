@@ -2346,6 +2346,16 @@ void test_ct_review_fixes() {
         t.entries[4].addressString.find("unsupported offset player_ofs") != std::string::npos;
     printf("  an offset that cannot be read leaves no wrong address: %s\n", offsets ? "OK" : "FAILED");
 
+    // Cheat Engine writes <Comments>, and keeps its code list in <CheatCodes>.
+    CheatTable original, again;
+    const std::string savedPath = "/tmp/cecore_comments_" + std::to_string(getpid()) + ".ct";
+    const bool kept = original.loadFromString("<CheatTable><CheatEntries/><CheatCodes><CodeEntry><Description>Comments</Description>"
+            "<AddressString>game+10</AddressString></CodeEntry></CheatCodes><Comments>press F1</Comments></CheatTable>") &&
+        original.comment == "press F1" && original.save(savedPath) && again.load(savedPath) && again.comment == "press F1" &&
+        again.rawSectionsXml.find("<AddressString>game+10</AddressString>") != std::string::npos;
+    unlink(savedPath.c_str());
+    printf("  a table's comments and code list survive a save: %s\n", kept ? "OK" : "FAILED");
+
     std::string deep = "<CheatTable><CheatEntries>";
     for (int i = 0; i < 5000; ++i) deep += "<CheatEntry><GroupHeader>1</GroupHeader><CheatEntries>";
     for (int i = 0; i < 5000; ++i) deep += "</CheatEntries></CheatEntry>";

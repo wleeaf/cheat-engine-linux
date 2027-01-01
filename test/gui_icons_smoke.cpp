@@ -1,8 +1,8 @@
-// Offscreen smoke test for the icon set (gui/icons.cpp): every glyph draws
-// something inside its square at 16, 24 and 48 pixels, at scale 2 too, and
-// takes its colour from the theme in force when it is painted, so switching
-// between light and dark recolours it. `gui_icons_smoke --shot sheet.png`
-// also saves a sheet of every icon in both themes.
+// Offscreen smoke test for the icon set (gui/icons.cpp): every icon draws in
+// colour inside its square at 16, 24 and 48 pixels, at scale 2 too; the
+// one-colour version for primary buttons follows the theme in force when it is
+// painted; a disabled icon is grey and faint. `gui_icons_smoke --shot
+// sheet.png` also saves a sheet of every icon in both themes.
 #include "gui/icons.hpp"
 #include "gui/theme.hpp"
 
@@ -11,19 +11,12 @@
 #include <QPainter>
 #include <QPixmap>
 #include <QPalette>
+#include <QStyle>
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 
 using namespace ce::gui;
-
-static constexpr IconId kAll[] = {
-    IconId::Process, IconId::MemoryView, IconId::AddAddress, IconId::Scan, IconId::NextScan,
-    IconId::Undo, IconId::Settings, IconId::Extras, IconId::Back, IconId::Forward, IconId::Go,
-    IconId::Refresh, IconId::Bookmark, IconId::Breakpoint, IconId::Run, IconId::Pause,
-    IconId::StepInto, IconId::StepOver, IconId::StepOut, IconId::RunToCursor, IconId::Debugger,
-    IconId::Stop, IconId::Check, IconId::Open, IconId::Save, IconId::Template, IconId::Update,
-    IconId::Info, IconId::Help,
-};
 
 // Opaque pixels and their average colour.
 static int inked(const QImage& image, QColor* average = nullptr) {
@@ -51,7 +44,8 @@ int main(int argc, char** argv) {
     bool drawn = true, scaled = true, recoloured = true;
     for (bool dark : {false, true}) {
         applyTheme(dark);
-        for (IconId id : kAll) {
+        for (int i = 0; i < kIconCount; ++i) {
+            const auto id = static_cast<IconId>(i);
             for (int size : {16, 24, 48}) {
                 const QImage image = icon(id).pixmap(QSize(size, size)).toImage();
                 if (image.size() != QSize(size, size) || inked(image) < size / 2) {
@@ -63,39 +57,64 @@ int main(int argc, char** argv) {
             if (hi.devicePixelRatio() != 2.0 || hi.toImage().size() != QSize(48, 48)) scaled = false;
         }
     }
-    // The same QIcon object painted under each theme: dark text on light, light on dark.
-    const QIcon scan = icon(IconId::Scan);
+    // In colour at every size, and never touching the edge of its square.
+    bool coloured = true, inside = true;
+    for (int i = 0; i < kIconCount; ++i) {
+        const QImage image = icon(static_cast<IconId>(i)).pixmap(QSize(48, 48)).toImage();
+        int saturation = 0;
+        for (int y = 0; y < 48; ++y)
+            for (int x = 0; x < 48; ++x) {
+                const QColor c = image.pixelColor(x, y);
+                if (c.alpha() > 200) saturation = std::max(saturation, c.saturation());
+                if (c.alpha() > 200 && (x == 0 || y == 0 || x == 47 || y == 47)) {
+                    if (inside) std::printf("    icon %d touches the edge\n", i);
+                    inside = false;
+                }
+            }
+        if (saturation < 50) { std::printf("    icon %d has no colour\n", i); coloured = false; }
+    }
+    // The same QIcon object painted under each theme: white ink on the light
+    // theme's accent button, dark ink on the dark theme's.
+    const QIcon scan = icon(IconId::Scan, IconTone::OnAccent);
     applyTheme(false);
     QColor light, dark;
     inked(scan.pixmap(QSize(48, 48)).toImage(), &light);
     applyTheme(true);
     inked(scan.pixmap(QSize(48, 48)).toImage(), &dark);
-    recoloured = light.lightness() < 100 && dark.lightness() > 150;
-    // Disabled icons are visibly fainter than enabled ones on the same background.
-    QColor on, off;
-    inked(scan.pixmap(QSize(48, 48), QIcon::Normal).toImage(), &on);
-    inked(scan.pixmap(QSize(48, 48), QIcon::Disabled).toImage(), &off);
-    const bool disabledDiffers = on != off;
+    recoloured = light.lightness() > 200 && dark.lightness() < 100;
+    // Disabled icons are grey and fainter than enabled ones.
+    const QIcon stop = icon(IconId::Stop);
+    const QColor on = stop.pixmap(QSize(48, 48), QIcon::Normal).toImage().pixelColor(24, 24);
+    const QColor off = stop.pixmap(QSize(48, 48), QIcon::Disabled).toImage().pixelColor(24, 24);
+    const bool disabledDiffers = on.saturation() > 100 && off.saturation() < 60 && off.alpha() < on.alpha();
+    // Message boxes use the set too, through the application style.
+    const QImage info = QApplication::style()->standardIcon(QStyle::SP_MessageBoxInformation).pixmap(QSize(48, 48)).toImage();
+    const bool messageBox = info == icon(IconId::Info).pixmap(QSize(48, 48)).toImage();
 
     check(drawn, "every icon draws inside its square at 16, 24 and 48 px in both themes");
     check(scaled, "icons render at a device pixel ratio of 2");
-    check(recoloured, "an icon follows the theme it is painted under");
-    check(disabledDiffers, "a disabled icon is drawn differently");
+    check(coloured, "every icon has its own colour");
+    check(inside, "no icon is cut off at the edge of its square");
+    check(recoloured, "the one-colour version follows the theme it is painted under");
+    check(disabledDiffers, "a disabled icon is grey and faint");
+    check(messageBox, "message boxes use the icon set");
 
     if (argc > 2 && std::strcmp(argv[1], "--shot") == 0) {
-        const int cell = 44, columns = static_cast<int>(std::size(kAll));
-        QImage sheet(columns * cell + 16, 2 * (cell * 2) + 16, QImage::Format_ARGB32);
+        const int cell = 60, columns = 12, rows = (kIconCount + columns - 1) / columns;
+        QImage sheet(columns * cell, 2 * rows * cell, QImage::Format_ARGB32);
         QPainter painter(&sheet);
-        for (int row = 0; row < 2; ++row) {
-            applyTheme(row == 1);
-            const QColor background = QApplication::palette().color(QPalette::Window);
-            painter.fillRect(QRect(0, row * cell * 2 + (row ? 16 : 0), sheet.width(), cell * 2 + (row ? 0 : 16)), background);
-            for (int i = 0; i < columns; ++i) {
-                const int x = 8 + i * cell, y = 8 + row * cell * 2;
-                painter.drawPixmap(x + 10, y + 4, icon(kAll[i]).pixmap(24, 24));
-                painter.drawPixmap(x + 14, y + 36, icon(kAll[i]).pixmap(16, 16));
-                const IconTone tones[] = {IconTone::Accent, IconTone::Success, IconTone::Danger};
-                painter.drawPixmap(x + 10, y + 58, icon(kAll[i], tones[i % 3]).pixmap(24, 24));
+        for (int half = 0; half < 2; ++half) {
+            applyTheme(half == 1);
+            const int top = half * rows * cell;
+            painter.fillRect(QRect(0, top, sheet.width(), rows * cell), QApplication::palette().color(QPalette::Window));
+            for (int i = 0; i < kIconCount; ++i) {
+                const int x = (i % columns) * cell + 4, y = top + (i / columns) * cell + 6;
+                const QIcon shown = icon(static_cast<IconId>(i));
+                painter.drawPixmap(x, y, shown.pixmap(24, 24));
+                painter.drawPixmap(x + 30, y + 4, shown.pixmap(16, 16));
+                painter.drawPixmap(x + 4, y + 30, shown.pixmap(QSize(16, 16), QIcon::Disabled));
+                painter.fillRect(x + 28, y + 28, 22, 22, QColor(half ? "#89b4fa" : "#2f6fed"));
+                painter.drawPixmap(x + 31, y + 31, icon(static_cast<IconId>(i), IconTone::OnAccent).pixmap(16, 16));
             }
         }
         painter.end();

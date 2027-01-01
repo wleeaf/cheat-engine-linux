@@ -375,10 +375,10 @@ static void instructionTests() {
         if (ppc != "li/4 " || systemz != "lgr/4 br/2 " || !mips.starts_with("daddiu/4 jr/4"))
             std::printf("decoded: ppc=%s ppcbe=%s s390x=%s mips=%s\n", ppc.c_str(), ppcBe.c_str(), systemz.c_str(), mips.c_str());
     }
-    auto decimal = x64.assemble("mov rcx,qword [4202496]", 0x401000);
-    auto decimalInstruction = decimal ? decoder.disassembleOne(0x401000, *decimal) : std::nullopt;
-    check(decimalInstruction && decimalInstruction->ripTarget == 4202496,
-          "bare numeric assembly operands preserve NASM decimal semantics");
+    auto digits = x64.assemble("mov rcx,qword [4202496]", 0x4201000);
+    auto digitsInstruction = digits ? decoder.disassembleOne(0x4201000, *digits) : std::nullopt;
+    check(digitsInstruction && digitsInstruction->ripTarget == 0x4202496,
+          "an all-digit address operand is hex, as in Cheat Engine");
     {
         // Cheat Engine operand numbers: hex by default (also letter-first),
         // `#` decimal and `$` hex, as written in real cheat tables.
@@ -390,6 +390,13 @@ static void instructionTests() {
               bytes("mov al,FF") == std::vector<uint8_t>{0xb0, 0xff} &&
               bytes("mov eax,10") == std::vector<uint8_t>{0xb8, 0x10, 0x00, 0x00, 0x00},
               "CE operand numbers: #decimal, $hex and letter-initial hex assemble like Cheat Engine");
+        // Cheat Engine's disassembler pads displacements with zeros.
+        check(bytes("mov eax,00000064") == std::vector<uint8_t>{0xb8, 0x64, 0x00, 0x00, 0x00} &&
+              bytes("mov eax,010") == std::vector<uint8_t>{0xb8, 0x10, 0x00, 0x00, 0x00} &&
+              bytes("mov [rcx+00000100],eax") == std::vector<uint8_t>{0x89, 0x81, 0x00, 0x01, 0x00, 0x00} &&
+              bytes("mov eax,[rcx+00000080]") == std::vector<uint8_t>{0x8b, 0x81, 0x80, 0x00, 0x00, 0x00} &&
+              bytes("mov eax,09") == std::vector<uint8_t>{0xb8, 0x09, 0x00, 0x00, 0x00},
+              "zero-padded operand numbers are hex, not octal");
         auto labelled = x64.assemble("cafe:\nadd eax,1\njmp cafe", 0x401000);
         check(labelled && labelled->size() == 5 && (*labelled)[3] == 0xeb && (*labelled)[4] == 0xfb,
               "a block label spelled like hex stays a label, not a number");

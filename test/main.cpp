@@ -245,6 +245,7 @@ int main(int argc, char* argv[]) {
     test_break_and_trace_busy_threads();
     test_codefinder_software_stack_refused();
     test_codefinder_thread_exit_during_startup();
+    test_trace_survives_main_thread_exit();
 #ifdef __x86_64__
     test_instruction_access_segment();
 #endif
@@ -355,6 +356,8 @@ int main(int argc, char* argv[]) {
     test_lua_autoassemble_check();
     test_lua_utility_bindings();
     test_lua_hotkey_bindings();
+    test_scan_past_unreadable_page();
+    test_user_symbol_names();
     test_lua_thread_bindings();
     test_lua_custom_type_bindings();
     test_lua_address_list_bindings();

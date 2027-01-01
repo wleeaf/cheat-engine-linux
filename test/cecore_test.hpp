@@ -334,6 +334,7 @@ void test_break_and_trace_step_over_recursion();
 void test_break_and_trace_busy_threads();
 void test_codefinder_software_stack_refused();
 void test_codefinder_thread_exit_during_startup();
+void test_trace_survives_main_thread_exit();
 void test_instruction_access_segment();
 void test_exception_breakpoint();
 void bp_marker();   // the instruction test_software_breakpoint traps by default
@@ -433,6 +434,8 @@ void test_lua_local_memory();
 void test_lua_autoassemble_check();
 void test_lua_utility_bindings();
 void test_lua_hotkey_bindings();
+void test_scan_past_unreadable_page();
+void test_user_symbol_names();
 void test_lua_thread_bindings();
 void test_lua_custom_type_bindings();
 void test_lua_address_list_bindings();
